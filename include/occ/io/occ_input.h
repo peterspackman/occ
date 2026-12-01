@@ -75,6 +75,9 @@ struct MethodInput {
   occ::qm::GuessKind guess{occ::qm::GuessKind::Auto};
   RIPolicy ri_policy{RIPolicy::Auto}; // Automatic DF/COSX selection (see RIPolicy)
   bool use_direct_df_kernels{false}; // Store no 3-centre integrals (J by Split-RI-J)
+  // Cap on the stored 3-centre integrals in GiB; 0 keeps the engine default
+  // (512 MiB, 128 MiB in the browser)
+  double df_max_memory_gb{0.0};
   bool use_split_ri_j{false}; // Use Split-RI-J for Coulomb matrix (Neese 2003)
   bool use_cosx{false}; // Use COSX seminumerical exchange
   // COSX follows ORCA's grid schedule (GRIDX1 -> GRIDX2, final energy on

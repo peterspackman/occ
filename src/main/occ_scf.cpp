@@ -210,6 +210,13 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
                   "matched to the orbital basis.")
       ->group(gDF);
 
+  scf->add_option("--df-max-memory", config->method.df_max_memory_gb,
+                  "memory in GiB for the stored 3-centre DF integrals "
+                  "(default: 0.5); under --ri auto, exact exchange switches "
+                  "to COSX when they do not fit")
+      ->check(CLI::NonNegativeNumber)
+      ->group(gDF);
+
   // --- hidden tuning knobs (still parsed) ---
   scf->add_flag("--direct-df,--use-direct-df-kernels,--use_direct_df_kernels",
                 config->method.use_direct_df_kernels,

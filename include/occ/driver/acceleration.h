@@ -38,6 +38,8 @@ struct AccelerationPlan {
  * @param user_df_basis      explicit --df-basis/--aux value ("" if unset)
  * @param user_cosx          explicit --cosx flag
  * @param df_exchange_bytes  size of the DF-K intermediate, 0 if unknown
+ * @param df_store_bytes  size of the stored DF-K 3-centre integrals, 0 if
+ *        unknown, and df_store_limit their memory cap (0: no check)
  *
  * Explicit user settings always win; Auto only fills in choices left unset.
  * The Auto rule (ORCA-style): density-fit the Coulomb term for every SCF
@@ -80,6 +82,15 @@ inline std::size_t df_exchange_memory_budget() {
 }
 
 /// Bytes DF-K would need for its half-transformed intermediate.
+/// The cap on the stored 3-centre integrals: --df-max-memory, else the
+/// engine's default.
+inline std::size_t df_store_memory_limit(const io::OccInput &config) {
+  if (config.method.df_max_memory_gb > 0.0)
+    return static_cast<std::size_t>(config.method.df_max_memory_gb * 1024.0 *
+                                    1024.0 * 1024.0);
+  return occ::qm::IntegralEngineDF::default_integral_store_memory_limit;
+}
+
 inline std::size_t df_exchange_intermediate_bytes(std::size_t nocc,
                                                   std::size_t nbf,
                                                   std::size_t ndf) {
@@ -90,7 +101,9 @@ inline AccelerationPlan
 plan_acceleration(io::RIPolicy policy, const std::string &orbital_basis_name,
                   std::size_t nbf, double exact_exchange,
                   const std::string &user_df_basis, bool user_cosx,
-                  std::size_t df_exchange_bytes = 0) {
+                  std::size_t df_exchange_bytes = 0,
+                  std::size_t df_store_bytes = 0,
+                  std::size_t df_store_limit = 0) {
   using occ::qm::FittingKind;
   using occ::qm::resolve_fitting_basis;
 
@@ -138,6 +151,17 @@ plan_acceleration(io::RIPolicy policy, const std::string &orbital_basis_name,
             "integrals, over the {} MiB budget; using COSX instead",
             df_exchange_bytes / (1024 * 1024),
             df_exchange_memory_budget() / (1024 * 1024));
+        plan.use_cosx = true;
+      }
+      // DF-K is only fast with its 3-centre integrals stored: recomputed every
+      // iteration it is several times slower than COSX, so the store's memory
+      // limit is a crossover too.
+      if (has_exact_exchange && !plan.use_cosx && df_store_limit > 0 &&
+          df_store_bytes > df_store_limit) {
+        occ::log::info(
+            "DF exchange would need {} MiB of stored 3-centre integrals, over "
+            "the {} MiB limit (--df-max-memory); using COSX instead",
+            df_store_bytes / (1024 * 1024), df_store_limit / (1024 * 1024));
         plan.use_cosx = true;
       }
       plan.df_basis = resolve_fitting_basis(orbital_basis_name, fitting_kind());
@@ -197,7 +221,8 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
   // basis size. The fitting basis has to be resolved and loaded to count its
   // functions; that happens again in set_density_fitting_basis, but only once
   // per SCF setup rather than per iteration.
-  std::size_t df_exchange_bytes = 0;
+  std::size_t df_exchange_bytes = 0, df_store_bytes = 0;
+  const std::size_t df_store_limit = df_store_memory_limit(config);
   if (has_exact_exchange && config.method.ri_policy == io::RIPolicy::Auto &&
       config.basis.df_name.empty() && !config.method.use_cosx) {
     const auto aux_name = occ::qm::resolve_fitting_basis(
@@ -212,6 +237,9 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
             static_cast<std::size_t>(std::max(electrons, 0) + 1) / 2;
         df_exchange_bytes =
             df_exchange_intermediate_bytes(nocc, nbf, aux.nbf());
+        if (!config.method.use_direct_df_kernels)
+          df_store_bytes = occ::qm::PackedDFStore::bytes_for(
+              ao, proc.integral_engine().shellpairs(), aux.nbf());
       } catch (const std::exception &e) {
         occ::log::debug("could not size the DF exchange intermediate: {}",
                         e.what());
@@ -221,7 +249,8 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
 
   AccelerationPlan accel = plan_acceleration(
       config.method.ri_policy, config.basis.name, nbf, cosx_exchange,
-      config.basis.df_name, config.method.use_cosx, df_exchange_bytes);
+      config.basis.df_name, config.method.use_cosx, df_exchange_bytes,
+      df_store_bytes, df_store_limit);
 
   if (!allow_cosx && accel.use_cosx) {
     occ::log::warn("COSX not supported here; using DF exchange");
@@ -270,6 +299,8 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
   if (!accel.df_basis.empty()) {
     proc.set_density_fitting_basis(accel.df_basis,
                                    config.basis.df_auto_threshold);
+    if (config.method.df_max_memory_gb > 0.0)
+      proc.set_density_fitting_memory_limit(df_store_limit);
     // Natively the default stores the three-centre integrals when they fit
     // the engine's memory limit; in the browser it is direct, since the
     // nbf^2 x ndf store is what exhausted its heap. The flag forces direct.
