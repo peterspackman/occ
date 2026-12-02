@@ -3099,3 +3099,21 @@ TEST_CASE("Primitive supercell", "[crystal][supercell]") {
 
   CHECK_THROWS(Crystal::create_primitive_supercell(acetic, {0, 1, 1}));
 }
+
+TEST_CASE("A cell without its space group's symmetry is caught",
+          "[spacegroup][cell]") {
+  using occ::units::radians;
+  const occ::crystal::SpaceGroup tetragonal("P 43 21 2");
+  const occ::crystal::UnitCell square(9.0, 9.0, 12.0, radians(90.0),
+                                      radians(90.0), radians(90.0));
+  const occ::crystal::UnitCell oblong(9.0, 9.9, 12.0, radians(90.0),
+                                      radians(90.0), radians(90.0));
+  REQUIRE(occ::crystal::cell_symmetry_mismatch(tetragonal, square) < 1e-12);
+  // a != b: the four-fold swaps them, off by (b² - a²) / c²
+  REQUIRE(occ::crystal::cell_symmetry_mismatch(tetragonal, oblong) ==
+          Catch::Approx((9.9 * 9.9 - 81.0) / 144.0));
+  REQUIRE_FALSE(occ::crystal::check_cell_symmetry(tetragonal, oblong, "test"));
+  // P1 fits any cell
+  REQUIRE(occ::crystal::check_cell_symmetry(occ::crystal::SpaceGroup(1), oblong,
+                                            "test"));
+}

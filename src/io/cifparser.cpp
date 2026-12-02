@@ -515,6 +515,7 @@ CifParser::parse_crystal_from_block(const gemmi::cif::Block &block) {
     if (!found)
       occ::log::warn("Could not determine space group from CIF, using P "
                      "1 symmetry");
+    occ::crystal::check_cell_symmetry(sg, uc, "CIF block " + block.name);
     return occ::crystal::Crystal(asym, sg, uc);
   } catch (const std::exception &e) {
     m_failure_desc = e.what();
