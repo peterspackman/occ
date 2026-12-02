@@ -1,0 +1,6 @@
+set(OCC_TUI_INCLUDE_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/canvas.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/scene.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/terminal.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/viewer.h"
+    PARENT_SCOPE)

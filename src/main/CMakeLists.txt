@@ -20,6 +20,7 @@ add_library(
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_cosmors.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_surface_cuts.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_tb.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/occ_view.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/version.cpp"
     ${OCC_MAIN_INCLUDE_FILES}
 )
@@ -47,6 +48,7 @@ target_link_libraries(
         occ_gto
         occ_sht
         occ_descriptors
+        occ_tui
         occ_cg
         occ_elastic_fit
         occ_mults
@@ -72,6 +74,7 @@ target_link_libraries(
         occ_gto
         occ_sht
         occ_descriptors
+        occ_tui
         occ_cg
         occ_elastic_fit
         occ_mults

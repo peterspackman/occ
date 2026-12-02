@@ -23,6 +23,7 @@
 #include <occ/main/occ_cosmors.h>
 #include <occ/main/occ_surface_cuts.h>
 #include <occ/main/occ_tb.h>
+#include <occ/main/occ_view.h>
 
 int main(int argc, char *argv[]) {
   occ::timing::start(occ::timing::category::global);
@@ -85,6 +86,7 @@ int main(int argc, char *argv[]) {
   auto *scf = occ::main::add_scf_subcommand(app);
   auto *cuts = occ::main::add_surface_cuts_subcommand(app);
   auto *tb = occ::main::add_tb_subcommand(app);
+  auto *view = occ::main::add_view_subcommand(app);
 
   // ensure we have a subcommand
   app.require_subcommand();

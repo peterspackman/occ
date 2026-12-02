@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <occ/core/molecule.h>
 #include <occ/crystal/crystal.h>
 #include <optional>
@@ -15,6 +16,8 @@ struct CrystalBlock {
   std::string name;
   /// Position of the block in its file, from 0
   int index{0};
+  /// Blocks in the file
+  int count{1};
   /// Unset when the block could not be read as a crystal; see `error`
   std::optional<occ::crystal::Crystal> crystal;
   std::string error;
@@ -27,6 +30,11 @@ struct CrystalBlock {
 /// that cannot be read.
 /// \throws std::runtime_error if a CIF cannot be read or holds no data block.
 std::vector<CrystalBlock> load_crystal_blocks(const std::string &filename);
+
+/// As load_crystal_blocks, one block at a time, so only one crystal is in
+/// memory at once.
+void for_each_crystal_block(const std::string &filename,
+                            const std::function<void(CrystalBlock &&)> &visit);
 occ::core::Molecule load_molecule(const std::string &filename);
 
 } // namespace occ::io
