@@ -45,9 +45,23 @@ void InputWriter::write(const occ::crystal::Crystal &crystal,
     const auto &neighbors_a = neighbors[uc_idx_a];
     occ::log::debug("Generating all combinations for {} neighbors",
                     neighbors_a.size());
+    nlohmann::json components = nlohmann::json::array();
+    nlohmann::json vectors = nlohmann::json::array();
     for (const auto &[n, unique_index] : neighbors_a) {
+      const occ::Vec3 v = n.v_ab();
+      vectors.push_back({v(0), v(1), v(2)});
       j["neighbor_energies"][uc_idx_a].push_back(n.interaction_energy());
+      nlohmann::json c = nlohmann::json::object();
+      for (const auto &[key, value] : n.interaction_energies())
+        c[key] = value;
+      components.push_back(c);
     }
+    j["neighbor_energy_components"].push_back(components);
+    // centroid of A to centroid of B (Angstrom), unambiguous whatever the
+    // molecule's own cell
+    j["neighbor_vectors"].push_back(vectors);
+    const occ::Vec3 centroid = mol.centroid();
+    j["molecule_centroids"].push_back({centroid(0), centroid(1), centroid(2)});
     uc_idx_a++;
   }
   j["representation"] = repr;

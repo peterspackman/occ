@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fmt/core.h>
 #include <fstream>
+#include <numbers>
 #include <occ/core/format_matrix.h>
 #include <occ/core/units.h>
 #include <occ/crystal/spacegroup.h>
@@ -17,13 +18,14 @@
 #include <occ/io/eigen_json.h>
 #include <occ/io/gmf.h>
 #include <occ/io/json_cache.h>
+#include <occ/io/kmcpp.h>
 #include <occ/io/load_geometry.h>
 #include <occ/io/shelxfile.h>
 #include <occ/isosurface/isosurface_json.h>
 #include <occ/isosurface/ply.h>
 #include <occ/qm/io/orca_json.h>
 #include <occ/qm/io/qcschema.h>
-#include <numbers>
+#include <sstream>
 
 using occ::format_matrix;
 using occ::util::all_close;
@@ -57,6 +59,33 @@ TEST_CASE("Write acetic CrystalGrower structure file", "[write]") {
   writer.write(acetic, dimers);
   net_writer.write(acetic, dimers);
   REQUIRE(true);
+}
+
+TEST_CASE("kmcpp input carries energy components, neighbour vectors and "
+          "centroids",
+          "[write][kmcpp]") {
+  auto acetic = acetic_crystal();
+  auto dimers = acetic.unit_cell_dimers(3.8);
+  for (auto &neighbors : dimers.molecule_neighbors)
+    for (auto &[dimer, unique_idx] : neighbors) {
+      dimer.set_interaction_energy(-1.5, "Coulomb");
+      dimer.set_interaction_energy(-4.0);
+    }
+  const auto n = acetic.unit_cell_molecules().size();
+  std::ostringstream out;
+  occ::io::kmcpp::InputWriter(out).write(acetic, dimers,
+                                         std::vector<double>(n, 0.0));
+  const auto j = nlohmann::json::parse(out.str());
+  REQUIRE(j["neighbor_energy_components"].size() == n);
+  REQUIRE(j["neighbor_vectors"].size() == n);
+  REQUIRE(j["molecule_centroids"].size() == n);
+  const auto &first = dimers.molecule_neighbors[0][0].dimer;
+  const auto &c = j["neighbor_energy_components"][0][0];
+  REQUIRE(c["Coulomb"].get<double>() == Catch::Approx(-1.5));
+  REQUIRE(c["Total"].get<double>() == Catch::Approx(-4.0));
+  const auto v = j["neighbor_vectors"][0][0];
+  REQUIRE(v[0].get<double>() == Catch::Approx(first.v_ab()(0)));
+  REQUIRE(v[2].get<double>() == Catch::Approx(first.v_ab()(2)));
 }
 
 // Eigen JSON
