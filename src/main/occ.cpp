@@ -1,4 +1,5 @@
 #include <CLI/App.hpp>
+#include <algorithm>
 #include <occ/core/bondgraph.h>
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
@@ -59,6 +60,13 @@ int main(int argc, char *argv[]) {
   verbosity_option->run_callback_for_default();
   verbosity_option->force_callback();
 
+  // the version header and the timing footer: off for output meant to be
+  // read as it is (e.g. a picture), or on request
+  bool banner = true;
+  auto *banner_option =
+      app.add_flag("--no-banner{false},--banner{true}", banner,
+                   "print the version header and the timings at exit");
+
   // covalent bond tolerance: added to the sum of covalent radii (in Angstrom)
   // when assigning connectivity during automatic bond detection
   app.add_option("--bond-tolerance,--bond_tolerance",
@@ -93,9 +101,20 @@ int main(int argc, char *argv[]) {
   // ensure we have a subcommand
   app.require_subcommand();
 
+  // subcommands whose output is the point, with nothing around it
+  const std::vector<CLI::App *> without_banner{view};
+  auto show_banner = [&] {
+    if (banner_option->count() > 0)
+      return banner;
+    return std::none_of(without_banner.begin(), without_banner.end(),
+                        [](CLI::App *s) { return s->parsed(); });
+  };
+
   // identify the build in every log, so any output can be traced to a commit
-  app.parse_complete_callback(
-      [] { occ::log::info("occ {}", occ::version_string()); });
+  app.parse_complete_callback([&] {
+    if (show_banner())
+      occ::log::info("occ {}", occ::version_string());
+  });
 
   constexpr auto *error_format = "exception:\n    {}\nterminating program.\n";
   try {
@@ -119,8 +138,10 @@ int main(int argc, char *argv[]) {
   }
 
   occ::timing::stop(occ::timing::global);
-  occ::timing::print_timings();
-  occ::log::info("A job well done");
+  if (show_banner()) {
+    occ::timing::print_timings();
+    occ::log::info("A job well done");
+  }
   // flush all FILE* streams before closing
   std::fflush(nullptr);
   return 0;
