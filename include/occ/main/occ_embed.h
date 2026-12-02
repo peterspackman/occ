@@ -21,6 +21,8 @@ struct EmbedConfig {
   double charge_convergence = 1e-4;
   double energy_convergence = 1e-6;
   std::string output_prefix = "embed";
+  bool write_kmcpp =
+      false; // write <prefix>_kmcpp.json with embedded pair energies
 };
 
 CLI::App *add_embed_subcommand(CLI::App &app);

@@ -4,6 +4,8 @@
 #include <fmt/ostream.h>
 #include <fstream>
 #include <numeric>
+#include <occ/cg/interaction_mapper.h>
+#include <occ/cg/result_types.h>
 #include <occ/core/log.h>
 #include <occ/core/progress.h>
 #include <occ/core/timings.h>
@@ -11,12 +13,12 @@
 #include <occ/core/util.h>
 #include <occ/dft/dft.h>
 #include <occ/driver/single_point.h>
-#include <occ/interaction/wolf.h>
-#include <occ/interaction/coulomb.h>
 #include <occ/interaction/ce_energy_model.h>
+#include <occ/interaction/coulomb.h>
 #include <occ/interaction/wavefunction_transform.h>
+#include <occ/interaction/wolf.h>
+#include <occ/io/kmcpp.h>
 #include <occ/io/load_geometry.h>
-#include <occ/xdm/xdm.h>
 #include <occ/io/occ_input.h>
 #include <occ/main/occ_embed.h>
 #include <occ/main/version.h>
@@ -24,6 +26,7 @@
 #include <occ/qm/external_potential.h>
 #include <occ/qm/hf.h>
 #include <occ/qm/scf.h>
+#include <occ/xdm/xdm.h>
 #include <optional>
 
 namespace occ::main {
@@ -830,6 +833,12 @@ void run_self_consistent_embedding(const crystal::Crystal &crystal,
     }
   }
 
+  // per asymmetric molecule: its neighbours' embedded pair energies, and the
+  // molecule's own embedding term (Delta E_embed - V_ext), for --write-kmcpp
+  std::vector<occ::cg::DimerResults> embedded_pair_results(
+      unique_molecules.size());
+  std::vector<double> embedding_terms(unique_molecules.size(), 0.0);
+
   for (size_t i = 0; i < unique_molecules.size(); i++) {
     const auto &mol = unique_molecules[i];
     auto &wfn_a = wavefunctions[i];
@@ -1001,6 +1010,31 @@ void run_self_consistent_embedding(const crystal::Crystal &crystal,
         first_pair = false;
       }
 
+      {
+        // kJ/mol. 'Crystal Total' is the pair's share of the lattice energy:
+        // CE with embedded wavefunctions, its own polarisation term removed
+        // (the embedding carries polarisation) and the field correction added
+        constexpr double au = occ::units::AU_TO_KJ_PER_MOL;
+        const double k_pol = ce_model_embedded.polarization_scale_factor();
+        occ::cg::DimerResult r;
+        r.dimer = dimer;
+        r.unique_idx = static_cast<int>(unique_idx);
+        r.set_energy_component("Coulomb", ce_embedded.coulomb * au);
+        r.set_energy_component("Exchange", ce_embedded.exchange * au);
+        r.set_energy_component("Repulsion", ce_embedded.repulsion * au);
+        r.set_energy_component("Polarization", ce_embedded.polarization * au);
+        r.set_energy_component("Dispersion", ce_embedded.dispersion * au);
+        r.set_energy_component("CE Total", ce_embedded.total * au);
+        r.set_energy_component("Polarization field correction",
+                               pol_correction.total_correction * au);
+        const double pair = ce_embedded.total -
+                            k_pol * ce_embedded.polarization +
+                            pol_correction.total_correction;
+        r.set_energy_component(occ::cg::components::crystal_total, pair * au);
+        r.set_energy_component(occ::cg::components::total, pair * au);
+        embedded_pair_results[i].push_back(std::move(r));
+      }
+
       total_ce_embedded += ce_embedded.total;
       total_ce_gas += ce_gas.total;
       total_wolf_classical += wolf_classical;
@@ -1050,6 +1084,8 @@ void run_self_consistent_embedding(const crystal::Crystal &crystal,
     double pol_field_correction = 0.5 * total_polarization_correction;
 
     double latt_final = latt_corrected - ce_pol_correction + pol_field_correction;
+    embedding_terms[i] = (embed_energy - external_potential_energies[i]) *
+                         occ::units::AU_TO_KJ_PER_MOL;
 
     // Summary for this molecule
     occ::log::info("");
@@ -1118,6 +1154,22 @@ void run_self_consistent_embedding(const crystal::Crystal &crystal,
     occ::log::info("");
   }
 
+  if (config.write_kmcpp) {
+    // map the asymmetric molecules' neighbours onto every unit cell molecule;
+    // the per-molecule 'solution term' slot carries the embedding term.
+    // Symmetry-unique dimers, so inversion-related pairs map onto each other,
+    // as in occ cg
+    auto uc_dimers = crystal.unit_cell_dimers(config.pair_energy_radius);
+    occ::cg::InteractionMapper mapper(crystal, crystal_dimers, uc_dimers, true);
+    auto terms_uc =
+        mapper.map_interactions(embedding_terms, embedded_pair_results);
+    const std::string filename =
+        fmt::format("{}_kmcpp.json", config.output_prefix);
+    occ::log::info("Writing embedded pair energies to {}", filename);
+    occ::io::kmcpp::InputWriter writer(filename);
+    writer.write(crystal, uc_dimers, terms_uc);
+  }
+
   // Write output files
   for (size_t i = 0; i < unique_molecules.size(); i++) {
     std::string filename =
@@ -1173,6 +1225,9 @@ CLI::App *add_embed_subcommand(CLI::App &app) {
                     "Radius for computing CE pair energies (Angstroms)");
   embed->add_option("--max-cycles", config->max_embed_cycles,
                     "maximum embedding cycles");
+  embed->add_flag("--write-kmcpp", config->write_kmcpp,
+                  "write <prefix>_kmcpp.json: embedded pair energies on every "
+                  "unit cell molecule's neighbours");
   embed->add_option("--output-prefix", config->output_prefix,
                     "output file prefix");
 
