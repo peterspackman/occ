@@ -496,11 +496,16 @@ void Crystal::update_unit_cell_connectivity() const {
     num_connections++;
   };
 
+  const auto &numbers = m_asymmetric_unit.atomic_numbers;
   for (size_t uc_idx_l = 0; uc_idx_l < n_uc; uc_idx_l++) {
     size_t asym_idx_l = m_unit_cell_atoms.asym_idx(uc_idx_l);
+    if (!occ::core::forms_bonds(numbers(asym_idx_l)))
+      continue;
     double cov_a = covalent_radii(asym_idx_l);
     for (size_t uc_idx_r = uc_idx_l + 1; uc_idx_r < n_uc; uc_idx_r++) {
       size_t asym_idx_r = m_unit_cell_atoms.asym_idx(uc_idx_r);
+      if (!occ::core::forms_bonds(numbers(asym_idx_r)))
+        continue;
       double cov_b = covalent_radii(asym_idx_r);
       double d =
           (cart_uc_pos.col(uc_idx_l) - cart_uc_pos.col(uc_idx_r)).squaredNorm();
@@ -523,6 +528,8 @@ void Crystal::update_unit_cell_connectivity() const {
       if (uc_idx_r < uc_idx_l)
         continue;
       size_t asym_idx_r = m_unit_cell_atoms.asym_idx(uc_idx_r);
+      if (!occ::core::forms_bonds(numbers(asym_idx_r)))
+        continue;
       double cov_b = covalent_radii(asym_idx_r);
       if (d < ((cov_a + cov_b + bond_tolerance) *
                (cov_a + cov_b + bond_tolerance))) {

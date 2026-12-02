@@ -1,13 +1,14 @@
 #include <CLI/App.hpp>
 #include <algorithm>
 #include <occ/core/bondgraph.h>
+#include <occ/core/element.h>
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
 #include <occ/core/timings.h>
 #include <occ/core/version.h>
 #include <occ/main/occ_cg.h>
-#include <occ/main/occ_cube.h>
 #include <occ/main/occ_compack.h>
+#include <occ/main/occ_cube.h>
 #include <occ/main/occ_describe.h>
 #include <occ/main/occ_dimers.h>
 #include <occ/main/occ_dma.h>
@@ -74,6 +75,22 @@ int main(int argc, char *argv[]) {
                  "covalent bond tolerance in Angstrom, added to the sum of "
                  "covalent radii when assigning bonds")
       ->capture_default_str();
+
+  // elements that never take part in automatic bond detection
+  app.add_option_function<std::vector<std::string>>(
+         "--no-bonds,--no_bonds",
+         [](const std::vector<std::string> &symbols) {
+           for (const auto &symbol : symbols) {
+             const int z = occ::core::Element(symbol, true).atomic_number();
+             if (z < 1)
+               throw CLI::ValidationError(
+                   "--no-bonds", fmt::format("unknown element '{}'", symbol));
+             occ::core::elements_without_bonds.push_back(z);
+           }
+         },
+         "elements excluded from automatic bond detection, e.g. Ca for "
+         "calcite (Ca2+ and CO3^2- units)")
+      ->delimiter(',');
 
   // add all the subcommands here
   auto *cg = occ::main::add_cg_subcommand(app);

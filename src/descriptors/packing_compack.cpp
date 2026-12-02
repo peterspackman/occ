@@ -60,15 +60,12 @@ LabelledGraph molecular_graph(const IVec &numbers, const Mat3N &positions,
                               bool heavy_only) {
   const int n = static_cast<int>(numbers.size());
   std::vector<std::pair<size_t, size_t>> bonds;
-  const double tolerance = occ::core::covalent_bond_tolerance;
-  for (int i = 0; i < n; i++) {
-    const double ri = occ::core::Element(numbers(i)).covalent_radius();
-    for (int j = i + 1; j < n; j++) {
-      const double rj = occ::core::Element(numbers(j)).covalent_radius();
-      if ((positions.col(i) - positions.col(j)).norm() < ri + rj + tolerance)
+  for (int i = 0; i < n; i++)
+    for (int j = i + 1; j < n; j++)
+      if (occ::core::covalently_bonded(
+              numbers(i), numbers(j),
+              (positions.col(i) - positions.col(j)).norm()))
         bonds.push_back({static_cast<size_t>(i), static_cast<size_t>(j)});
-    }
-  }
   std::vector<int> hydrogens(n, 0);
   for (auto [i, j] : bonds) {
     hydrogens[i] += numbers(j) == 1;

@@ -136,15 +136,11 @@ Mat3 rotation_matrix(double yaw, double pitch, double roll) {
 std::vector<std::pair<int, int>> guess_bonds(const IVec &numbers,
                                              const Mat3N &positions) {
   std::vector<std::pair<int, int>> bonds;
-  const double tolerance = core::covalent_bond_tolerance;
-  for (int i = 0; i < numbers.size(); i++) {
-    const double ri = core::Element(numbers(i)).covalent_radius();
-    for (int j = i + 1; j < numbers.size(); j++) {
-      const double rj = core::Element(numbers(j)).covalent_radius();
-      if ((positions.col(i) - positions.col(j)).norm() < ri + rj + tolerance)
+  for (int i = 0; i < numbers.size(); i++)
+    for (int j = i + 1; j < numbers.size(); j++)
+      if (core::covalently_bonded(numbers(i), numbers(j),
+                                  (positions.col(i) - positions.col(j)).norm()))
         bonds.push_back({i, j});
-    }
-  }
   return bonds;
 }
 

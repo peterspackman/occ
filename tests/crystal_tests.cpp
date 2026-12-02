@@ -5,6 +5,7 @@
 #include <catch2/matchers/catch_matchers_vector.hpp>
 #include <fmt/ostream.h>
 #include <iostream>
+#include <occ/core/bondgraph.h>
 #include <occ/core/format_matrix.h>
 #include <occ/core/molecular_symmetry.h>
 #include <occ/core/point_group.h>
@@ -3116,4 +3117,38 @@ TEST_CASE("A cell without its space group's symmetry is caught",
   // P1 fits any cell
   REQUIRE(occ::crystal::check_cell_symmetry(occ::crystal::SpaceGroup(1), oblong,
                                             "test"));
+}
+
+TEST_CASE("Elements without bonds split calcite into its ions",
+          "[crystal][bonds]") {
+  using occ::units::radians;
+  occ::IVec numbers(3);
+  numbers << 20, 6, 8;
+  occ::Mat3N frac(3, 3);
+  frac << 0.0, 0.0, 0.2578, //
+      0.0, 0.0, 0.0,        //
+      0.0, 0.25, 0.25;
+  const occ::crystal::AsymmetricUnit asym(frac, numbers, {"Ca1", "C1", "O1"});
+  const occ::crystal::UnitCell cell(4.9896, 4.9896, 17.061, radians(90.0),
+                                    radians(90.0), radians(120.0));
+  const occ::crystal::SpaceGroup group("R -3 c:H");
+
+  // by default Ca-O counts as a bond: one framework
+  const occ::crystal::Crystal framework(asym, group, cell);
+  REQUIRE(framework.unit_cell_molecules().size() < 12);
+
+  occ::core::elements_without_bonds = {20};
+  const occ::crystal::Crystal ionic(asym, group, cell);
+  const auto molecules = ionic.unit_cell_molecules();
+  // the same criterion the viewer and COMPACK use
+  const bool ca_o_excluded = occ::core::covalently_bonded(20, 8, 2.36);
+  occ::core::elements_without_bonds.clear();
+  REQUIRE_FALSE(ca_o_excluded);
+  REQUIRE(occ::core::covalently_bonded(20, 8, 2.36));
+  // six Ca2+ and six CO3^2- in the hexagonal cell
+  REQUIRE(molecules.size() == 12);
+  int carbonates = 0;
+  for (const auto &m : molecules)
+    carbonates += m.size() == 4;
+  REQUIRE(carbonates == 6);
 }
