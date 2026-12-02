@@ -39,6 +39,7 @@ occ> mol.positions     -- bare expression auto-pretty-prints the matrix
 | Geometry optimization + freqs  | `geometry_optimization.py`      | `geometry_optimization.lua`    |
 | Transition state (saddle point)| `transition_state.py`           | `transition_state.lua`         |
 | Nudged elastic band + TS       | `neb.py`                        | `neb.lua`                      |
+| Packing similarity (COMPACK)   | `packing_similarity.py`         | `packing_similarity.lua`       |
 | Wavefunction analysis          | `wavefunction_analysis.py`      | `wavefunction_analysis.lua`    |
 | Isosurface (PLY mesh)          | `isosurface.py`                 | `isosurface.lua`               |
 | Cube files (density / ESP)     | `cube.py`                       | `cube.lua`                     |

@@ -2,6 +2,12 @@ add_library(occ_descriptors_obj
     OBJECT
     "${CMAKE_CURRENT_SOURCE_DIR}/promolecule_shape.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/steinhardt.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packing_cluster.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packing_compack.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packing_overlay.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packing_rigid.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packing_rigid_body.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/packing_similarity.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/pdd_amd.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/rinse.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/rinse_hash.cpp"

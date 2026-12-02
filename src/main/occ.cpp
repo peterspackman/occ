@@ -6,6 +6,7 @@
 #include <occ/core/version.h>
 #include <occ/main/occ_cg.h>
 #include <occ/main/occ_cube.h>
+#include <occ/main/occ_compack.h>
 #include <occ/main/occ_describe.h>
 #include <occ/main/occ_dimers.h>
 #include <occ/main/occ_dma.h>
@@ -68,6 +69,7 @@ int main(int argc, char *argv[]) {
 
   // add all the subcommands here
   auto *cg = occ::main::add_cg_subcommand(app);
+  auto *compack = occ::main::add_compack_subcommand(app);
   auto *cube = occ::main::add_cube_subcommand(app);
   auto *describe = occ::main::add_describe_subcommand(app);
   auto *cosmors = occ::main::add_cosmors_subcommand(app);

@@ -7,6 +7,7 @@ add_library(
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_isosurface.cpp"
     $<$<BOOL:${WITH_LUA_BINDINGS}>:${CMAKE_CURRENT_SOURCE_DIR}/occ_lua.cpp>
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_cg.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/occ_compack.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_cube.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_dimers.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_describe.cpp"

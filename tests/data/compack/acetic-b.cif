@@ -1,0 +1,31 @@
+data_final-fix-QR-14-9147-2
+_cell_length_a 7.579476
+_cell_length_b 4.367129
+_cell_length_c 10.793504
+_cell_angle_alpha 90.0000
+_cell_angle_beta 61.8885
+_cell_angle_gamma 90.0000
+_space_group_IT_number 14
+_space_group_name_H-M_alt 'P 1 21/c 1'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+C1_1 C 0.68064221 0.33765254 0.81695569
+C2_1 C 0.81526077 0.22284969 0.67395207
+H3_1 H 0.42083433 0.28040045 0.97266380
+H4_1 H 0.94977434 0.36103892 0.62928989
+H5_1 H 0.86213407 -0.01080126 0.67528145
+H6_1 H 0.74773668 0.23667848 0.60526025
+O7_1 O 0.50609376 0.19804728 0.87815573
+O8_1 O 0.72520662 0.53864526 0.87561081
+
+loop_
+_space_group_symop_id
+_space_group_symop_operation_xyz
+1 'x, y, z'
+2 '-x, -y, -z'
+3 '-x, y+1/2, -z+1/2'
+4 'x, -y+1/2, z+1/2'

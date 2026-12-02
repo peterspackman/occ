@@ -1,10 +1,12 @@
 #include "descriptors_bindings.h"
+#include <fmt/core.h>
 #include <nanobind/eigen/dense.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/string_view.h>
 #include <nanobind/stl/vector.h>
 #include <occ/crystal/crystal.h>
+#include <occ/descriptors/packing_similarity.h>
 #include <occ/descriptors/pdd_amd.h>
 #include <occ/descriptors/promolecule_shape.h>
 #include <occ/descriptors/rinse.h>
@@ -177,6 +179,120 @@ nb::module_ register_descriptors_bindings(nb::module_ &m) {
         "A locality-sensitive hash of a descriptor, as proquint words");
   m.def("rinse_hash_to_bits", &rinse_hash_to_bits, "hash"_a,
         "Decode a proquint hash back to its bits, most significant first");
+
+  // Packing similarity (COMPACK)
+  nb::enum_<PackingMethod>(m, "PackingMethod")
+      .value("Compack", PackingMethod::Compack,
+             "As published: distances between molecules in contact, matched "
+             "within a relative tolerance by exhaustive search")
+      .value("Rigid", PackingMethod::Rigid,
+             "Every molecule fitted to one rigid body (klasp)")
+      .value("Overlay", PackingMethod::Overlay,
+             "Per-molecule RMSD over each pair's own atoms (cebuns)");
+
+  nb::class_<PackingSimilarityOptions>(m, "PackingSimilarityOptions")
+      .def(nb::init<>())
+      .def_rw("method", &PackingSimilarityOptions::method)
+      .def_rw("n_neighbours", &PackingSimilarityOptions::n_neighbours,
+              "Molecules in the reference cluster (COMPACK uses 15)")
+      .def_rw("radius", &PackingSimilarityOptions::radius,
+              "Centroid search radius, Angstrom")
+      .def_rw("heavy_only", &PackingSimilarityOptions::heavy_only,
+              "Compare heavy atoms only, where they fix the orientation")
+      .def_rw("allow_inversion", &PackingSimilarityOptions::allow_inversion,
+              "Also try overlays through an inversion")
+      .def_rw("match_tolerance", &PackingSimilarityOptions::match_tolerance,
+              "Rigid and Overlay: per-molecule RMSD within which a neighbour "
+              "matches, Angstrom")
+      .def_rw("distance_tolerance",
+              &PackingSimilarityOptions::distance_tolerance,
+              "Compack: relative tolerance on intermolecular distances")
+      .def_rw("max_rmsd", &PackingSimilarityOptions::max_rmsd,
+              "Largest cluster RMSD of the same packing (0: any)")
+      .def_rw("max_iterations", &PackingSimilarityOptions::max_iterations)
+      .def_rw("max_fit_rmsd", &PackingSimilarityOptions::max_fit_rmsd,
+              "Rigid: worst fit of a molecule to the reference body");
+
+  nb::class_<MoleculeImage>(m, "MoleculeImage")
+      .def_ro("molecule", &MoleculeImage::molecule,
+              "Index into the crystal's unit cell molecules")
+      .def_ro("shift", &MoleculeImage::shift, "Lattice translation")
+      .def("__repr__", [](const MoleculeImage &i) {
+        return fmt::format("<MoleculeImage {} + [{} {} {}]>", i.molecule,
+                           i.shift(0), i.shift(1), i.shift(2));
+      });
+
+  nb::class_<PackingMatch>(m, "PackingMatch")
+      .def_ro("reference", &PackingMatch::reference)
+      .def_ro("candidate", &PackingMatch::candidate)
+      .def_ro("rmsd", &PackingMatch::rmsd)
+      .def_ro("matched", &PackingMatch::matched)
+      .def_ro("reference_image", &PackingMatch::reference_image,
+              "Which molecule of A this is")
+      .def_ro("candidate_image", &PackingMatch::candidate_image,
+              "Which molecule of B it was matched to (molecule -1: none)")
+      .def("__repr__", [](const PackingMatch &p) {
+        return fmt::format("<PackingMatch {} -> {} rmsd={:.3f}{}>", p.reference,
+                           p.candidate, p.rmsd, p.matched ? "" : " unmatched");
+      });
+
+  nb::class_<PackingSimilarity>(m, "PackingSimilarity")
+      .def_ro("n_matched", &PackingSimilarity::n_matched)
+      .def_ro("n_neighbours", &PackingSimilarity::n_neighbours)
+      .def_ro("rmsd", &PackingSimilarity::rmsd,
+              "Over the central molecule and the matched neighbours")
+      .def_ro("same_packing", &PackingSimilarity::same_packing)
+      .def_ro("inverted", &PackingSimilarity::inverted)
+      .def_ro("rotation", &PackingSimilarity::rotation,
+              "Overlay of A onto B: x_b = rotation x_a + translation")
+      .def_ro("translation", &PackingSimilarity::translation)
+      .def_ro("matches", &PackingSimilarity::matches)
+      .def_ro("reference_central", &PackingSimilarity::reference_central)
+      .def_ro("candidate_central", &PackingSimilarity::candidate_central)
+      .def("__repr__", [](const PackingSimilarity &p) {
+        return fmt::format("<PackingSimilarity {}/{} rmsd={:.4f}{}>",
+                           p.n_matched, p.n_neighbours, p.rmsd,
+                           p.inverted ? " inverted" : "");
+      });
+
+  nb::class_<PreparedPacking>(m, "PreparedPacking",
+                              "A crystal ready to compare: keep one per "
+                              "structure and drop the crystal")
+      .def_prop_ro("valid", &PreparedPacking::valid)
+      .def_prop_ro("improper_symmetry", &PreparedPacking::improper_symmetry,
+                   "Whether the space group has an inversion, mirror or "
+                   "glide")
+      .def_prop_ro("size", &PreparedPacking::size,
+                   "Molecules in the unit cell");
+
+  nb::class_<PackingComparer>(
+      m, "PackingComparer",
+      "Compares crystals of one compound, each prepared once: for many "
+      "comparisons, prepare every structure and compare the prepared ones")
+      .def(nb::init<const Crystal &, const PackingSimilarityOptions &>(),
+           "reference"_a, "options"_a = PackingSimilarityOptions{},
+           "The reference supplies the molecule the rigid method fits every "
+           "molecule to")
+      .def("prepare", &PackingComparer::prepare, "crystal"_a)
+      .def("compare",
+           nb::overload_cast<const PreparedPacking &, const PreparedPacking &,
+                             std::optional<bool>>(&PackingComparer::compare,
+                                                  nb::const_),
+           "a"_a, "b"_a, "allow_inversion"_a = nb::none(),
+           "A's clusters overlaid on B's; allow_inversion overrides the "
+           "options' for this pair")
+      .def("compare",
+           nb::overload_cast<const Crystal &, const Crystal &>(
+               &PackingComparer::compare, nb::const_),
+           "a"_a, "b"_a, "Prepare both, then compare")
+      .def_prop_ro("options", &PackingComparer::options);
+
+  m.def("compare_packing", &compare_packing, "a"_a, "b"_a,
+        "options"_a = PackingSimilarityOptions{},
+        "Overlay coordination clusters of crystal a on crystal b and count "
+        "the reference neighbours that find a counterpart");
+  m.def("has_improper_symmetry", &has_improper_symmetry, "crystal"_a,
+        "Whether the space group has an inversion, mirror or glide");
 
   return m;
 }
