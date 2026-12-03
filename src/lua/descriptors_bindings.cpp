@@ -1,6 +1,7 @@
 #include "descriptors_bindings.h"
 #include "eigen_conv.h"
 #include <occ/crystal/crystal.h>
+#include <occ/descriptors/packing_similarity.h>
 #include <occ/descriptors/pdd_amd.h>
 #include <occ/descriptors/promolecule_shape.h>
 #include <occ/descriptors/rinse.h>
@@ -58,7 +59,8 @@ void register_descriptors_bindings(lua_State *L) {
       .addProperty("size", &PointwiseDistanceDistribution::size)
       .addProperty("k", &PointwiseDistanceDistribution::k)
       .addProperty(
-          "groups", +[](const PointwiseDistanceDistribution *p) -> occ::IMat {
+          "groups",
+          +[](const PointwiseDistanceDistribution *p) -> occ::IMat {
             return p->groups();
           })
       .endClass()
@@ -178,6 +180,134 @@ void register_descriptors_bindings(lua_State *L) {
             return rinse_hash(r->compute(c), num_words);
           })
       .endClass()
+
+      // Packing similarity (COMPACK). The method is a string ("compack",
+      // "rigid" or "overlay"): LuaBridge would need a Stack specialisation
+      // for the enum.
+      .beginClass<PackingSimilarityOptions>("PackingSimilarityOptions")
+      .addConstructor<void (*)()>()
+      .addProperty(
+          "method",
+          +[](const PackingSimilarityOptions *o) -> std::string {
+            switch (o->method) {
+            case PackingMethod::Compack:
+              return "compack";
+            case PackingMethod::Rigid:
+              return "rigid";
+            case PackingMethod::Overlay:
+              return "overlay";
+            }
+            return "";
+          },
+          +[](PackingSimilarityOptions *o, std::string name) {
+            if (name == "compack")
+              o->method = PackingMethod::Compack;
+            else if (name == "rigid")
+              o->method = PackingMethod::Rigid;
+            else if (name == "overlay")
+              o->method = PackingMethod::Overlay;
+            else
+              throw std::runtime_error("unknown packing method: " + name);
+          })
+      .addPropertyReadWrite("n_neighbours",
+                            &PackingSimilarityOptions::n_neighbours)
+      .addPropertyReadWrite("radius", &PackingSimilarityOptions::radius)
+      .addPropertyReadWrite("heavy_only", &PackingSimilarityOptions::heavy_only)
+      .addPropertyReadWrite("allow_inversion",
+                            &PackingSimilarityOptions::allow_inversion)
+      .addPropertyReadWrite("match_tolerance",
+                            &PackingSimilarityOptions::match_tolerance)
+      .addPropertyReadWrite("distance_tolerance",
+                            &PackingSimilarityOptions::distance_tolerance)
+      .addPropertyReadWrite("max_rmsd", &PackingSimilarityOptions::max_rmsd)
+      .addPropertyReadWrite("max_fit_rmsd",
+                            &PackingSimilarityOptions::max_fit_rmsd)
+      .endClass()
+
+      // which molecule of a crystal: a unit cell molecule (0-based) and a
+      // lattice translation
+      .beginClass<MoleculeImage>("MoleculeImage")
+      .addProperty("molecule", &MoleculeImage::molecule)
+      .addFunction(
+          "shift",
+          +[](const MoleculeImage *i, lua_State *S) {
+            lb::LuaRef t = lb::newTable(S);
+            for (int k = 0; k < 3; k++)
+              t[k + 1] = i->shift(k);
+            return t;
+          })
+      .endClass()
+
+      .beginClass<PackingMatch>("PackingMatch")
+      .addProperty("reference", &PackingMatch::reference)
+      .addProperty("candidate", &PackingMatch::candidate)
+      .addProperty("rmsd", &PackingMatch::rmsd)
+      .addProperty("matched", &PackingMatch::matched)
+      .addProperty("reference_image", &PackingMatch::reference_image)
+      .addProperty("candidate_image", &PackingMatch::candidate_image)
+      .endClass()
+
+      .beginClass<PackingSimilarity>("PackingSimilarity")
+      .addProperty("n_matched", &PackingSimilarity::n_matched)
+      .addProperty("n_neighbours", &PackingSimilarity::n_neighbours)
+      .addProperty("rmsd", &PackingSimilarity::rmsd)
+      .addProperty("same_packing", &PackingSimilarity::same_packing)
+      .addProperty("inverted", &PackingSimilarity::inverted)
+      .addProperty("reference_central", &PackingSimilarity::reference_central)
+      .addProperty("candidate_central", &PackingSimilarity::candidate_central)
+      .addFunction(
+          "matches",
+          +[](const PackingSimilarity *p, lua_State *S) {
+            lb::LuaRef table = lb::newTable(S);
+            for (size_t i = 0; i < p->matches.size(); i++)
+              table[static_cast<int>(i + 1)] = p->matches[i];
+            return table;
+          })
+      .addFunction(
+          "__tostring",
+          +[](const PackingSimilarity *p) {
+            return std::to_string(p->n_matched) + "/" +
+                   std::to_string(p->n_neighbours) +
+                   " rmsd=" + std::to_string(p->rmsd);
+          })
+      .endClass()
+
+      // a crystal ready to compare: keep one per structure, drop the crystal
+      .beginClass<PreparedPacking>("PreparedPacking")
+      .addProperty("valid", &PreparedPacking::valid)
+      .addProperty("improper_symmetry", &PreparedPacking::improper_symmetry)
+      .addProperty("size", &PreparedPacking::size)
+      .endClass()
+
+      // compares crystals of one compound, each prepared once
+      .beginClass<PackingComparer>("PackingComparer")
+      .addConstructor<void (*)(const Crystal &,
+                               const PackingSimilarityOptions &)>()
+      .addFunction("prepare", &PackingComparer::prepare)
+      // compare(a, b [, allow_inversion]) on prepared crystals
+      .addFunction(
+          "compare",
+          +[](const PackingComparer *c, const PreparedPacking &a,
+              const PreparedPacking &b, const lb::LuaRef &inversion) {
+            std::optional<bool> allow;
+            if (inversion.isBool())
+              allow = inversion.unsafe_cast<bool>();
+            return c->compare(a, b, allow);
+          })
+      .addFunction(
+          "compare_crystals",
+          +[](const PackingComparer *c, const Crystal &a, const Crystal &b) {
+            return c->compare(a, b);
+          })
+      .endClass()
+
+      .addFunction(
+          "compare_packing",
+          +[](const Crystal &a, const Crystal &b,
+              const PackingSimilarityOptions &o) {
+            return compare_packing(a, b, o);
+          })
+      .addFunction("has_improper_symmetry", &has_improper_symmetry)
 
       .endNamespace();
 }

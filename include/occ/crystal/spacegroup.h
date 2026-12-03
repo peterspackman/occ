@@ -4,6 +4,7 @@
 #include <map>
 #include <occ/crystal/hkl.h>
 #include <occ/crystal/symmetryoperation.h>
+#include <occ/crystal/unitcell.h>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -180,5 +181,17 @@ private:
   const SGData *m_sgdata{nullptr};
   std::vector<SymmetryOperation> m_symops;
 };
+
+/// How far the cell is from having the group's symmetry: the largest change
+/// any operation makes to the metric tensor, relative to its largest
+/// element. Zero (to rounding) for a consistent cell; a tetragonal group on a
+/// cell with a != b, say, gives roughly |a - b| / a.
+double cell_symmetry_mismatch(const SpaceGroup &group, const UnitCell &cell);
+
+/// Logs a warning naming `what` when the cell does not have the group's
+/// symmetry (beyond `tolerance`, relative): the operations will then build
+/// molecules that do not hold together. Returns whether it fits.
+bool check_cell_symmetry(const SpaceGroup &group, const UnitCell &cell,
+                         const std::string &what, double tolerance = 1e-3);
 
 } // namespace occ::crystal

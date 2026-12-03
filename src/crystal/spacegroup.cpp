@@ -227,4 +227,31 @@ std::vector<Eigen::Matrix3i> SpaceGroup::laue_rotations() const {
   return result;
 }
 
+double cell_symmetry_mismatch(const SpaceGroup &group, const UnitCell &cell) {
+  const Mat3 g = cell.metric_tensor();
+  const double scale = g.cwiseAbs().maxCoeff();
+  double worst = 0.0;
+  for (const auto &op : group.symmetry_operations()) {
+    const Mat3 r = op.rotation();
+    worst = std::max(worst, (r.transpose() * g * r - g).cwiseAbs().maxCoeff());
+  }
+  return scale > 0.0 ? worst / scale : 0.0;
+}
+
+bool check_cell_symmetry(const SpaceGroup &group, const UnitCell &cell,
+                         const std::string &what, double tolerance) {
+  const double mismatch = cell_symmetry_mismatch(group, cell);
+  if (mismatch <= tolerance)
+    return true;
+  occ::log::warn("{}: the cell (a={:.4f} b={:.4f} c={:.4f} alpha={:.2f} "
+                 "beta={:.2f} gamma={:.2f}) does not have the symmetry of {} "
+                 "(off by {:.1e}); molecules built from it may not hold "
+                 "together",
+                 what, cell.a(), cell.b(), cell.c(),
+                 occ::units::degrees(cell.alpha()),
+                 occ::units::degrees(cell.beta()),
+                 occ::units::degrees(cell.gamma()), group.symbol(), mismatch);
+  return false;
+}
+
 } // namespace occ::crystal

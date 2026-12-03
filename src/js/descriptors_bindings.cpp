@@ -4,6 +4,7 @@
 #include <occ/descriptors/pdd_amd.h>
 #include <occ/descriptors/steinhardt.h>
 #include <occ/descriptors/promolecule_shape.h>
+#include <occ/descriptors/packing_similarity.h>
 #include <occ/descriptors/rinse.h>
 #include <occ/crystal/crystal.h>
 
@@ -18,6 +19,19 @@ val to_float64(const Vec &v) {
   for (Eigen::Index i = 0; i < v.size(); ++i)
     result.set(i, v(i));
   return result;
+}
+} // namespace
+
+namespace {
+// a molecule of a crystal as {molecule, shift: [h, k, l]}
+val image_object(const occ::descriptors::MoleculeImage &image) {
+  val o = val::object();
+  o.set("molecule", image.molecule);
+  val shift = val::array();
+  for (int k = 0; k < 3; k++)
+    shift.call<void>("push", image.shift(k));
+  o.set("shift", shift);
+  return o;
 }
 } // namespace
 
@@ -155,6 +169,89 @@ void register_descriptors_bindings() {
            }));
   constant("rinseReferenceVersion",
            std::string(rinse_reference_version));
+
+  // Packing similarity (COMPACK)
+  enum_<PackingMethod>("PackingMethod")
+      .value("Compack", PackingMethod::Compack)
+      .value("Rigid", PackingMethod::Rigid)
+      .value("Overlay", PackingMethod::Overlay);
+
+  class_<PackingSimilarityOptions>("PackingSimilarityOptions")
+      .constructor<>()
+      .property("method", &PackingSimilarityOptions::method)
+      .property("nNeighbours", &PackingSimilarityOptions::n_neighbours)
+      .property("radius", &PackingSimilarityOptions::radius)
+      .property("heavyOnly", &PackingSimilarityOptions::heavy_only)
+      .property("allowInversion", &PackingSimilarityOptions::allow_inversion)
+      .property("matchTolerance", &PackingSimilarityOptions::match_tolerance)
+      .property("distanceTolerance",
+                &PackingSimilarityOptions::distance_tolerance)
+      .property("maxRmsd", &PackingSimilarityOptions::max_rmsd)
+      .property("maxFitRmsd", &PackingSimilarityOptions::max_fit_rmsd);
+
+  class_<PackingSimilarity>("PackingSimilarity")
+      .property("nMatched", &PackingSimilarity::n_matched)
+      .property("nNeighbours", &PackingSimilarity::n_neighbours)
+      .property("rmsd", &PackingSimilarity::rmsd)
+      .property("samePacking", &PackingSimilarity::same_packing)
+      .property("inverted", &PackingSimilarity::inverted)
+      // One object per scored reference neighbour
+      .function("matches", optional_override([](const PackingSimilarity &p) {
+                  val result = val::array();
+                  for (const auto &m : p.matches) {
+                    val o = val::object();
+                    o.set("reference", m.reference);
+                    o.set("candidate", m.candidate);
+                    o.set("rmsd", m.rmsd);
+                    o.set("matched", m.matched);
+                    o.set("referenceImage", image_object(m.reference_image));
+                    o.set("candidateImage", image_object(m.candidate_image));
+                    result.call<void>("push", o);
+                  }
+                  return result;
+                }))
+      // which molecules the clusters were built around
+      .function("referenceCentral",
+                optional_override([](const PackingSimilarity &p) {
+                  return image_object(p.reference_central);
+                }))
+      .function("candidateCentral",
+                optional_override([](const PackingSimilarity &p) {
+                  return image_object(p.candidate_central);
+                }));
+
+  // A crystal ready to compare: keep one per structure, drop the crystal
+  class_<PreparedPacking>("PreparedPacking")
+      .function("valid", &PreparedPacking::valid)
+      .function("improperSymmetry", &PreparedPacking::improper_symmetry)
+      .function("size", &PreparedPacking::size);
+
+  // Compares crystals of one compound, each prepared once
+  class_<PackingComparer>("PackingComparer")
+      .constructor<const Crystal &, const PackingSimilarityOptions &>()
+      .function("prepare", &PackingComparer::prepare)
+      // compare(a, b) on prepared crystals; an optional third argument
+      // overrides the options' allowInversion for this pair
+      .function("compare",
+                optional_override(
+                    [](const PackingComparer &c, const PreparedPacking &a,
+                       const PreparedPacking &b, const val &inversion) {
+                      std::optional<bool> allow;
+                      if (inversion.isTrue() || inversion.isFalse())
+                        allow = inversion.as<bool>();
+                      return c.compare(a, b, allow);
+                    }))
+      .function(
+          "compareCrystals",
+          optional_override([](const PackingComparer &c, const Crystal &a,
+                               const Crystal &b) { return c.compare(a, b); }));
+
+  function("comparePacking",
+           optional_override([](const Crystal &a, const Crystal &b,
+                                const PackingSimilarityOptions &o) {
+             return compare_packing(a, b, o);
+           }));
+  function("hasImproperSymmetry", &has_improper_symmetry);
 
   // Steinhardt descriptors
   class_<Steinhardt>("Steinhardt")

@@ -1877,6 +1877,21 @@ TEST_CASE("plan_acceleration applies the ORCA-style policy", "[acceleration]") {
     REQUIRE(hyb.use_cosx);
   }
 
+  SECTION("Auto switches to COSX below the crossover when the DF-K store "
+          "would not fit") {
+    const std::size_t limit = 512 * 1024 * 1024;
+    auto fits = plan_acceleration(RIPolicy::Auto, "cc-pvtz", small, 1.0, "",
+                                  false, 0, limit, limit);
+    REQUIRE_FALSE(fits.use_cosx);
+    auto over = plan_acceleration(RIPolicy::Auto, "cc-pvtz", small, 1.0, "",
+                                  false, 0, limit + 1, limit);
+    REQUIRE(over.use_cosx);
+    // --ri jk keeps DF-K whatever the store needs
+    auto jk = plan_acceleration(RIPolicy::JK, "cc-pvtz", small, 1.0, "", false,
+                                0, limit + 1, limit);
+    REQUIRE_FALSE(jk.use_cosx);
+  }
+
   SECTION("explicit user settings win over Auto") {
     // user-specified DF basis is respected and COSX is not auto-added
     auto p = plan_acceleration(RIPolicy::Auto, "def2-tzvp", large, 1.0,

@@ -72,6 +72,19 @@ public:
   }
   inline Policy integral_policy() const { return m_policy; }
 
+  /// Ceiling on the stored 3-centre integrals, only consulted by
+  /// `Policy::Choose`. The browser gets a much smaller share: its whole heap
+  /// is capped at 1 GB and the wavefunction, grids and Fock matrices have to
+  /// live there too, so half a gigabyte of integrals is not affordable even
+  /// when the allocation nominally succeeds.
+#ifdef __EMSCRIPTEN__
+  static constexpr size_t default_integral_store_memory_limit{128 * 1024 *
+                                                              1024};
+#else
+  static constexpr size_t default_integral_store_memory_limit{512 * 1024 *
+                                                              1024};
+#endif
+
   /// Bytes the packed 3-centre store may take under `Policy::Choose`; what
   /// does not fit is recomputed every build.
   inline void set_integral_store_memory_limit(size_t bytes) {
@@ -164,16 +177,7 @@ private:
 #else
   Policy m_policy{Policy::Choose};
 #endif
-  /// Ceiling on the stored 3-centre integrals, only consulted by
-  /// `Policy::Choose`. The browser gets a much smaller share: its whole heap
-  /// is capped at 1 GB and the wavefunction, grids and Fock matrices have to
-  /// live there too, so half a gigabyte of integrals is not affordable even
-  /// when the allocation nominally succeeds.
-#ifdef __EMSCRIPTEN__
-  size_t m_integral_store_memory_limit{128 * 1024 * 1024}; // 128 MiB
-#else
-  size_t m_integral_store_memory_limit{512 * 1024 * 1024}; // 512 MiB
-#endif
+  size_t m_integral_store_memory_limit{default_integral_store_memory_limit};
 
   // Coulomb method selection
   CoulombMethod m_coulomb_method{CoulombMethod::Traditional};

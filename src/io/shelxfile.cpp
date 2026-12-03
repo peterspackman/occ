@@ -289,6 +289,7 @@ ShelxFile::read_crystal_from_string(const std::string &contents) {
       }
     }
 
+    occ::crystal::check_cell_symmetry(sg, uc, "SHELX file");
     return occ::crystal::Crystal(asym, sg, uc);
 
   } catch (const std::exception &e) {

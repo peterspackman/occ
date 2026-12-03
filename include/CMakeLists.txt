@@ -18,6 +18,7 @@ add_subdirectory(occ/qm/cc)
 add_subdirectory(occ/scrf)
 add_subdirectory(occ/sht)
 add_subdirectory(occ/slater)
+add_subdirectory(occ/tui)
 add_subdirectory(occ/xdm)
 add_subdirectory(occ/3rdparty)
 
@@ -47,6 +48,7 @@ set(OCC_INCLUDE_FILES
     ${OCC_SCRF_INCLUDE_FILES}
     ${OCC_SHT_INCLUDE_FILES}
     ${OCC_SLATER_INCLUDE_FILES}
+    ${OCC_TUI_INCLUDE_FILES}
     ${OCC_XDM_INCLUDE_FILES}
     ${OCC_3RDPARTY_INCLUDE_FILES}
     ${OCC_XTB_INCLUDE_FILES}

@@ -149,6 +149,16 @@ target_link_libraries(rinse_tests PRIVATE occ_descriptors occ_io occ_main Catch2
 target_compile_definitions(rinse_tests PRIVATE OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 occ_discover_tests(rinse_tests)
 
+add_executable(packing_similarity_tests "${CMAKE_CURRENT_SOURCE_DIR}/packing_similarity_tests.cpp")
+target_link_libraries(packing_similarity_tests PRIVATE occ_descriptors occ_io Catch2::Catch2WithMain Threads::Threads)
+target_compile_definitions(packing_similarity_tests PRIVATE OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+occ_discover_tests(packing_similarity_tests)
+
+add_executable(tui_tests "${CMAKE_CURRENT_SOURCE_DIR}/tui_tests.cpp")
+target_link_libraries(tui_tests PRIVATE occ_tui occ_io Catch2::Catch2WithMain Threads::Threads)
+target_compile_definitions(tui_tests PRIVATE OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+occ_discover_tests(tui_tests)
+
 add_executable(solvent_tests "${CMAKE_CURRENT_SOURCE_DIR}/solvent_tests.cpp")
 target_link_libraries(solvent_tests PRIVATE occ_solvent occ_driver occ_cg occ_crystal occ_dft occ_qm occ_io Catch2::Catch2WithMain Threads::Threads)
 target_compile_definitions(solvent_tests PRIVATE OCC_DATA_DIR="${CMAKE_SOURCE_DIR}/share" OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
@@ -265,6 +275,8 @@ add_custom_target(all_tests ALL
         slater_tests
         descriptors_tests
         rinse_tests
+        packing_similarity_tests
+        tui_tests
         solvent_tests
         xdm_tests
         xtb_tests
@@ -304,4 +316,6 @@ if(WITH_LUA_BINDINGS)
     occ_lua_test(lua_rinse rinse_tests.lua
         "${CMAKE_CURRENT_SOURCE_DIR}/data/rinse"
         "${CMAKE_CURRENT_SOURCE_DIR}/rinse_reference_data.h")
+    occ_lua_test(lua_packing_similarity packing_similarity_tests.lua
+        "${CMAKE_CURRENT_SOURCE_DIR}/data/compack")
 endif()

@@ -34,7 +34,8 @@ occ::crystal::Crystal load_crystal(const std::string &filename) {
         "Unknown filetype when reading crystal from '{}'", filename));
 }
 
-std::vector<CrystalBlock> load_crystal_blocks(const std::string &filename) {
+void for_each_crystal_block(const std::string &filename,
+                            const std::function<void(CrystalBlock &&)> &visit) {
   if (!CifParser::is_likely_cif_filename(filename)) {
     CrystalBlock block{std::filesystem::path(filename).stem().string()};
     try {
@@ -42,23 +43,31 @@ std::vector<CrystalBlock> load_crystal_blocks(const std::string &filename) {
     } catch (const std::exception &e) {
       block.error = e.what();
     }
-    return {std::move(block)};
+    visit(std::move(block));
+    return;
   }
 
   const auto doc = gemmi::cif::read_file(filename);
-  std::vector<CrystalBlock> result;
-  result.reserve(doc.blocks.size());
+  if (doc.blocks.empty())
+    throw std::runtime_error(
+        fmt::format("No data block found in CIF '{}'", filename));
+  int index = 0;
+  const int count = static_cast<int>(doc.blocks.size());
   for (const auto &cif_block : doc.blocks) {
-    CrystalBlock block{cif_block.name, static_cast<int>(result.size())};
+    CrystalBlock block{cif_block.name, index++, count};
     CifParser parser;
     block.crystal = parser.parse_crystal_from_block(cif_block);
     if (!block.crystal)
       block.error = parser.failure_description();
-    result.push_back(std::move(block));
+    visit(std::move(block));
   }
-  if (result.empty())
-    throw std::runtime_error(
-        fmt::format("No data block found in CIF '{}'", filename));
+}
+
+std::vector<CrystalBlock> load_crystal_blocks(const std::string &filename) {
+  std::vector<CrystalBlock> result;
+  for_each_crystal_block(filename, [&](CrystalBlock &&block) {
+    result.push_back(std::move(block));
+  });
   return result;
 }
 

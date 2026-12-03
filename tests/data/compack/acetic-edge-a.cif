@@ -1,0 +1,59 @@
+data_final-fix-QR-14-9580-2
+_klasp_name final-fix
+_klasp_generator QR
+_klasp_seed 9580
+_klasp_stage 2
+_cell_length_a 4.903111
+_cell_length_b 9.037030
+_cell_length_c 8.681435
+_cell_angle_alpha 90.0000
+_cell_angle_beta 120.2028
+_cell_angle_gamma 90.0000
+_cell_volume 332.4516
+_cell_formula_units_Z 4
+_exptl_crystal_density_diffrn 1.1998
+_space_group_IT_number 14
+_space_group_name_H-M_alt 'P 1 21/c 1'
+_space_group_crystal_system monoclinic
+_chemical_formula_sum 'C2 H4 O2'
+_klasp_energy_kj_per_mol -54.412945
+_ccdc_csp_density_calc 1.19980
+_ccdc_csp_simulation_type static
+_ccdc_csp_simulation_temperature 0.0
+_ccdc_csp_structure_clustering_method
+'klasp online dedup: energy 5.0 kJ/mol and density 0.05 g/cm^3 bins, AMD L-inf 1.00 A, powder cosine 0.80, powder CDTW 10.0'
+_ccdc_csp_classification_energy_lattice_absolute -54.4129
+_ccdc_csp_classification_energy_lattice_relative 2.5264
+
+loop_
+_ccdc_csp_structure_optimisation_method
+_ccdc_csp_structure_optimisation_force_field_name
+_ccdc_csp_structure_optimisation_force_field_description
+_ccdc_csp_structure_optimisation_software
+_ccdc_csp_structure_optimisation_software_version
+_ccdc_csp_structure_optimisation_stage
+'Force field' klasp 'atom-atom exp-6 repulsion-dispersion with distributed multipole electrostatics' klasp 89311a6 F
+
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+C1_1 C 0.92615350 0.60213105 0.78534301
+C2_1 C 0.88324412 0.67653215 0.62271784
+H3_1 H 0.69791735 0.50878065 0.88335459
+H4_1 H 1.11071243 0.71630240 0.64834958
+H5_1 H 0.79833214 0.60111507 0.51098585
+H6_1 H 0.72410024 0.77003854 0.58483168
+O7_1 O 0.66022358 0.55741473 0.77304816
+O8_1 O 1.18171158 0.58077146 0.91856431
+
+loop_
+_space_group_symop_id
+_space_group_symop_operation_xyz
+1 'x, y, z'
+2 '-x, -y, -z'
+3 '-x, y+1/2, -z+1/2'
+4 'x, -y+1/2, z+1/2'
+

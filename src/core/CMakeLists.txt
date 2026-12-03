@@ -24,6 +24,8 @@ add_library(
     "${CMAKE_CURRENT_SOURCE_DIR}/dimer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/eem.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/eigh.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/graph_isomorphism.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/linear_assignment.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/eeq.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/elastic_tensor.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/element.cpp"
