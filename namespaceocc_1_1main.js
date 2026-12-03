@@ -3,6 +3,7 @@ var namespaceocc_1_1main =
     [ "validator", "namespaceocc_1_1main_1_1validator.html", null ],
     [ "MultiplicityValidator", "structocc_1_1main_1_1MultiplicityValidator.html", "structocc_1_1main_1_1MultiplicityValidator" ],
     [ "SpinorbitalKindValidator", "structocc_1_1main_1_1SpinorbitalKindValidator.html", "structocc_1_1main_1_1SpinorbitalKindValidator" ],
+    [ "CompackConfig", "structocc_1_1main_1_1CompackConfig.html", "structocc_1_1main_1_1CompackConfig" ],
     [ "CosmoRSConfig", "structocc_1_1main_1_1CosmoRSConfig.html", "structocc_1_1main_1_1CosmoRSConfig" ],
     [ "CubeConfig", "structocc_1_1main_1_1CubeConfig.html", "structocc_1_1main_1_1CubeConfig" ],
     [ "DescribeConfig", "structocc_1_1main_1_1DescribeConfig.html", "structocc_1_1main_1_1DescribeConfig" ],
@@ -17,6 +18,7 @@ var namespaceocc_1_1main =
     [ "RoptSettings", "structocc_1_1main_1_1RoptSettings.html", "structocc_1_1main_1_1RoptSettings" ],
     [ "SurfaceCutsConfig", "structocc_1_1main_1_1SurfaceCutsConfig.html", "structocc_1_1main_1_1SurfaceCutsConfig" ],
     [ "TbConfig", "structocc_1_1main_1_1TbConfig.html", "structocc_1_1main_1_1TbConfig" ],
+    [ "ViewConfig", "structocc_1_1main_1_1ViewConfig.html", "structocc_1_1main_1_1ViewConfig" ],
     [ "DMAConfig", "structocc_1_1main_1_1DMAConfig.html", "structocc_1_1main_1_1DMAConfig" ],
     [ "LJ_AWrapper", "classocc_1_1main_1_1LJ__AWrapper.html", "classocc_1_1main_1_1LJ__AWrapper" ],
     [ "LJWrapper", "classocc_1_1main_1_1LJWrapper.html", "classocc_1_1main_1_1LJWrapper" ],
@@ -29,6 +31,7 @@ var namespaceocc_1_1main =
     [ "LinearSolverType", "namespaceocc_1_1main.html#ac3e8c91ec2f8e6a091ce339e4f700e97", null ],
     [ "PotentialType", "namespaceocc_1_1main.html#a2bc5d23df97676c1c631687652ef45bd", null ],
     [ "add_cg_subcommand", "namespaceocc_1_1main.html#a55540e4c994b6cc65ca1ef88f030bc1a", null ],
+    [ "add_compack_subcommand", "namespaceocc_1_1main.html#a638c9723015f327950bb630a1e732093", null ],
     [ "add_cosmors_subcommand", "namespaceocc_1_1main.html#a37c8dfabe747bce04879efcbdf2cea5b", null ],
     [ "add_cube_subcommand", "namespaceocc_1_1main.html#a204ffd238382becc84fee24a3048d20b", null ],
     [ "add_describe_subcommand", "namespaceocc_1_1main.html#aab9daeef6e8a7ad1a534cb6c2006a309", null ],
@@ -45,6 +48,7 @@ var namespaceocc_1_1main =
     [ "add_scf_subcommand", "namespaceocc_1_1main.html#ae511686fd65aa890b10a84b0e8b04aa7", null ],
     [ "add_surface_cuts_subcommand", "namespaceocc_1_1main.html#a7a8058df9272536fed16b6029325eb18", null ],
     [ "add_tb_subcommand", "namespaceocc_1_1main.html#a35e2d0acde986a11e755d5edc09131a7", null ],
+    [ "add_view_subcommand", "namespaceocc_1_1main.html#ad0db23c03972cbecd48e0b18c795fbb1", null ],
     [ "calculate_dispersion", "namespaceocc_1_1main.html#a5bcdc235883e285c89c65c39072780f5", null ],
     [ "calculate_properties", "namespaceocc_1_1main.html#a0b6643aee3051aa1eea447c1f1225282", null ],
     [ "compute_crystal_face_properties", "namespaceocc_1_1main.html#ab38ec46ca51062894246b862c580c42e", null ],
@@ -52,6 +56,7 @@ var namespaceocc_1_1main =
     [ "print_header", "namespaceocc_1_1main.html#ae6120cd9d924a194e7f3a1decd5cb6d8", null ],
     [ "read_input_file", "namespaceocc_1_1main.html#a696e8d3cc65b1c7e4c9bf7c517b2e706", null ],
     [ "run_cg_subcommand", "namespaceocc_1_1main.html#a4f45de1659f29ce03f7bf87d74b7c7d4", null ],
+    [ "run_compack_subcommand", "namespaceocc_1_1main.html#a4eda6dfc1dbf31997e43c5da475295ad", null ],
     [ "run_cosmors_subcommand", "namespaceocc_1_1main.html#ae3d646581c18259097d2010ed57ea886", null ],
     [ "run_cube_subcommand", "namespaceocc_1_1main.html#a45566c667887d1fe07b48523a1189a09", null ],
     [ "run_describe_subcommand", "namespaceocc_1_1main.html#a6d83b8a52ad8058c79d226ae9862255d", null ],
@@ -68,5 +73,6 @@ var namespaceocc_1_1main =
     [ "run_scf_external", "namespaceocc_1_1main.html#a640588d16f48b5e0b22aa76154a8415e", null ],
     [ "run_scf_subcommand", "namespaceocc_1_1main.html#a8b464dac3ba2fc93daca687d9442a352", null ],
     [ "run_surface_cuts_subcommand", "namespaceocc_1_1main.html#aae3df6594d05a9ba23c3faa1775bf850", null ],
-    [ "run_tb_subcommand", "namespaceocc_1_1main.html#a0312636d2f94705235b6febc1eb6cdc9", null ]
+    [ "run_tb_subcommand", "namespaceocc_1_1main.html#a0312636d2f94705235b6febc1eb6cdc9", null ],
+    [ "run_view_subcommand", "namespaceocc_1_1main.html#ada8d4d810cd38e0111f81def83645cca", null ]
 ];

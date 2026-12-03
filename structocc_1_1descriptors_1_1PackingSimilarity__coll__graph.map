@@ -1,0 +1,5 @@
+<map id="occ::descriptors::PackingSimilarity" name="occ::descriptors::PackingSimilarity">
+<area shape="rect" id="Node000001" title=" " alt="" coords="10,145,191,190"/>
+<area shape="rect" id="Node000002" href="$structocc_1_1descriptors_1_1MoleculeImage.html" title="A molecule of a crystal: one of its unit cell molecules, moved by a lattice translation." alt="" coords="5,5,196,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,64,103,146,98,144,98,67"/>
+</map>

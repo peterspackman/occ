@@ -1,0 +1,21 @@
+<map id="/home/runner/work/occ/occ/include/occ/tui/canvas.h" name="/home/runner/work/occ/occ/include/occ/tui/canvas.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="336,5,506,67"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,115,61,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="333,56,217,83,77,117,75,112,216,78,338,53"/>
+<area shape="rect" id="Node000003" href="$linear__algebra_8h.html" title=" " alt="" coords="85,115,269,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="337,69,227,112,225,107,342,66"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="293,115,368,143"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="393,66,356,106,353,102,388,69"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="392,115,450,143"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="423,65,423,101,419,98,419,70"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="474,115,570,143"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="456,65,499,105,494,104,454,70"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="594,115,653,143"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="489,65,583,108,578,108,488,70"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="678,115,740,143"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="507,62,666,113,660,113,506,67"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="65,191,156,218"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="168,142,134,181,131,177,163,144"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="181,191,304,218"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="190,141,224,179,218,179,188,146"/>
+</map>

@@ -111,6 +111,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:af1c8390afd65a95844aecd6a98eb0241"><td class="mdescLeft">&#160;</td><td class="mdescRight">The CIF data block name, or the file's stem for single-structure formats.  <br /></td></tr>
 <tr class="memitem:a5e608cee7ccb4862b4c62e33cc40607e" id="r_a5e608cee7ccb4862b4c62e33cc40607e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e608cee7ccb4862b4c62e33cc40607e">index</a> {0}</td></tr>
 <tr class="memdesc:a5e608cee7ccb4862b4c62e33cc40607e"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespaceocc_1_1io.html#a41d05f49ee8184a9e79e70d25d32a213">Position</a> of the block in its file, from 0.  <br /></td></tr>
+<tr class="memitem:a3f3c154858ee067d76fd68fb0d4317f5" id="r_a3f3c154858ee067d76fd68fb0d4317f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f3c154858ee067d76fd68fb0d4317f5">count</a> {1}</td></tr>
+<tr class="memdesc:a3f3c154858ee067d76fd68fb0d4317f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Blocks in the file.  <br /></td></tr>
 <tr class="memitem:a9ee8ca3ea7839a3dc8f0bbb4f411ea69" id="r_a9ee8ca3ea7839a3dc8f0bbb4f411ea69"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="classocc_1_1crystal_1_1Crystal.html">occ::crystal::Crystal</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ee8ca3ea7839a3dc8f0bbb4f411ea69">crystal</a></td></tr>
 <tr class="memdesc:a9ee8ca3ea7839a3dc8f0bbb4f411ea69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unset when the block could not be read as a crystal; see <span class="tt"><a class="el" href="#af115409fc2ca53cd38245e71c91d8789">error</a></span>.  <br /></td></tr>
 <tr class="memitem:af115409fc2ca53cd38245e71c91d8789" id="r_af115409fc2ca53cd38245e71c91d8789"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af115409fc2ca53cd38245e71c91d8789">error</a></td></tr>
@@ -118,6 +120,22 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>One structure from a file that may hold several, such as a multi-block CIF. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a3f3c154858ee067d76fd68fb0d4317f5" name="a3f3c154858ee067d76fd68fb0d4317f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f3c154858ee067d76fd68fb0d4317f5">&#9670;&#160;</a></span>count</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int occ::io::CrystalBlock::count {1}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Blocks in the file. </p>
+
+</div>
+</div>
 <a id="a9ee8ca3ea7839a3dc8f0bbb4f411ea69" name="a9ee8ca3ea7839a3dc8f0bbb4f411ea69"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9ee8ca3ea7839a3dc8f0bbb4f411ea69">&#9670;&#160;</a></span>crystal</h2>
 

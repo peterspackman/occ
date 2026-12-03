@@ -100,31 +100,106 @@ $(function(){initNavTree('classocc_1_1core_1_1ProgressTracker.html','','classocc
 </div><!--header-->
 <div class="contents">
 
+<p>A progress bar on standard error, redrawn in place:  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;progress.h&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a42400cc0e605b24eb1980d06b9f7df96" id="r_a42400cc0e605b24eb1980d06b9f7df96"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42400cc0e605b24eb1980d06b9f7df96">ProgressTracker</a> (int total)</td></tr>
-<tr class="memitem:a4cc08a589836481e62c656a1ec7ed552" id="r_a4cc08a589836481e62c656a1ec7ed552"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cc08a589836481e62c656a1ec7ed552">set_tty</a> (bool)</td></tr>
-<tr class="memitem:a6d3d3c1a970968ef57a60fa91f700d04" id="r_a6d3d3c1a970968ef57a60fa91f700d04"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d3d3c1a970968ef57a60fa91f700d04">update</a> (int progress, int total, const std::string description=&quot;&quot;)</td></tr>
-<tr class="memitem:a9e557e9ea4b11b10417e0423f0a07e5e" id="r_a9e557e9ea4b11b10417e0423f0a07e5e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e557e9ea4b11b10417e0423f0a07e5e">reset</a> ()</td></tr>
+<tr class="memitem:aa865f5d61b1b24e2192f7513b105f235" id="r_aa865f5d61b1b24e2192f7513b105f235"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa865f5d61b1b24e2192f7513b105f235">ProgressTracker</a> (size_t total, std::string description=&quot;&quot;)</td></tr>
+<tr class="memitem:a69df5c9edad5a11067bb1bc64776c0dd" id="r_a69df5c9edad5a11067bb1bc64776c0dd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69df5c9edad5a11067bb1bc64776c0dd">~ProgressTracker</a> ()</td></tr>
+<tr class="memitem:a7c9b1084753de0e38f273dc2e92be98c" id="r_a7c9b1084753de0e38f273dc2e92be98c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c9b1084753de0e38f273dc2e92be98c">ProgressTracker</a> (const ProgressTracker &amp;)=delete</td></tr>
+<tr class="memitem:a74486cb1766f3a14d8fc63cb5ac09a08" id="r_a74486cb1766f3a14d8fc63cb5ac09a08"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#aa865f5d61b1b24e2192f7513b105f235">ProgressTracker</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74486cb1766f3a14d8fc63cb5ac09a08">operator=</a> (const <a class="el" href="#aa865f5d61b1b24e2192f7513b105f235">ProgressTracker</a> &amp;)=delete</td></tr>
+<tr class="memitem:a485b0ac9f709c6ab1087678a55d9f901" id="r_a485b0ac9f709c6ab1087678a55d9f901"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a485b0ac9f709c6ab1087678a55d9f901">update</a> (size_t progress, size_t total, const std::string &amp;description)</td></tr>
+<tr class="memdesc:a485b0ac9f709c6ab1087678a55d9f901"><td class="mdescLeft">&#160;</td><td class="mdescRight">Progress is <span class="tt">progress</span> of <span class="tt">total</span>, optionally with a new description.  <br /></td></tr>
+<tr class="memitem:a218621d7d5cc6e28039c13291e2b5163" id="r_a218621d7d5cc6e28039c13291e2b5163"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a218621d7d5cc6e28039c13291e2b5163">update</a> (size_t progress, size_t total)</td></tr>
+<tr class="memitem:a63c649dfe33be3423be048db6609a9eb" id="r_a63c649dfe33be3423be048db6609a9eb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63c649dfe33be3423be048db6609a9eb">increment</a> (size_t n=1)</td></tr>
+<tr class="memdesc:a63c649dfe33be3423be048db6609a9eb"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">n</span> more done.  <br /></td></tr>
 <tr class="memitem:a3b93c9a17af748ffe67d622969dcfc26" id="r_a3b93c9a17af748ffe67d622969dcfc26"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b93c9a17af748ffe67d622969dcfc26">clear</a> ()</td></tr>
+<tr class="memdesc:a3b93c9a17af748ffe67d622969dcfc26"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear the bar from the terminal (it is redrawn on the next update).  <br /></td></tr>
+<tr class="memitem:a9e557e9ea4b11b10417e0423f0a07e5e" id="r_a9e557e9ea4b11b10417e0423f0a07e5e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e557e9ea4b11b10417e0423f0a07e5e">reset</a> ()</td></tr>
+<tr class="memdesc:a9e557e9ea4b11b10417e0423f0a07e5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start over at zero.  <br /></td></tr>
+<tr class="memitem:a500a089e6485220fe3031961a91ea103" id="r_a500a089e6485220fe3031961a91ea103"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a500a089e6485220fe3031961a91ea103">set_style</a> (<a class="el" href="namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902">ProgressStyle</a> style)</td></tr>
+<tr class="memdesc:a500a089e6485220fe3031961a91ea103"><td class="mdescLeft">&#160;</td><td class="mdescRight">Force a style: e.g. Log in place of a bar.  <br /></td></tr>
+<tr class="memitem:a4b084d5cced16567997d4fa4b045f687" id="r_a4b084d5cced16567997d4fa4b045f687"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4b084d5cced16567997d4fa4b045f687">set_tty</a> (bool tty)</td></tr>
+<tr class="memdesc:a4b084d5cced16567997d4fa4b045f687"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kept for existing callers: false is Log, true the default bar style.  <br /></td></tr>
 <tr class="memitem:a9db06c00a72e742bbc1be8d2c5550556" id="r_a9db06c00a72e742bbc1be8d2c5550556"><td class="memItemLeft" align="right" valign="top">std::chrono::duration&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9db06c00a72e742bbc1be8d2c5550556">time_taken</a> () const</td></tr>
+<tr class="memitem:af24a7c9879b9769388780002a973b6ce" id="r_af24a7c9879b9769388780002a973b6ce"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af24a7c9879b9769388780002a973b6ce">redraw</a> ()</td></tr>
+<tr class="memdesc:af24a7c9879b9769388780002a973b6ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the bar again if it is showing (the log hook calls this).  <br /></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a42400cc0e605b24eb1980d06b9f7df96" name="a42400cc0e605b24eb1980d06b9f7df96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42400cc0e605b24eb1980d06b9f7df96">&#9670;&#160;</a></span>ProgressTracker()</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>A progress bar on standard error, redrawn in place: </p>
+<pre class="fragment">E[0|1]: ...  ████████████▌        42%  1260/3000  0:12&lt;0:16  105/s
+</pre><p><a class="el" href="#a485b0ac9f709c6ab1087678a55d9f901" title="Progress is progress of total, optionally with a new description.">update()</a> and <a class="el" href="#a63c649dfe33be3423be048db6609a9eb" title="n more done.">increment()</a> may be called from any thread; the bar redraws at most every 100 ms. While it is shown, log messages clear it, print, and redraw it below them. The remaining time comes from the rate over a window of recent progress, so it follows a run that speeds up or slows down. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="aa865f5d61b1b24e2192f7513b105f235" name="aa865f5d61b1b24e2192f7513b105f235"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa865f5d61b1b24e2192f7513b105f235">&#9670;&#160;</a></span>ProgressTracker() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">occ::core::ProgressTracker::ProgressTracker </td>
+          <td>(</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>total</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string</td>          <td class="paramname"><span class="paramname"><em>description</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a69df5c9edad5a11067bb1bc64776c0dd" name="a69df5c9edad5a11067bb1bc64776c0dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69df5c9edad5a11067bb1bc64776c0dd">&#9670;&#160;</a></span>~ProgressTracker()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">occ::core::ProgressTracker::ProgressTracker </td>
+          <td class="memname">occ::core::ProgressTracker::~ProgressTracker </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>total</em></span></td><td>)</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7c9b1084753de0e38f273dc2e92be98c" name="a7c9b1084753de0e38f273dc2e92be98c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c9b1084753de0e38f273dc2e92be98c">&#9670;&#160;</a></span>ProgressTracker() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">occ::core::ProgressTracker::ProgressTracker </td>
+          <td>(</td>
+          <td class="paramtype">const ProgressTracker &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -145,6 +220,71 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Clear the bar from the terminal (it is redrawn on the next update). </p>
+
+</div>
+</div>
+<a id="a63c649dfe33be3423be048db6609a9eb" name="a63c649dfe33be3423be048db6609a9eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63c649dfe33be3423be048db6609a9eb">&#9670;&#160;</a></span>increment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::core::ProgressTracker::increment </td>
+          <td>(</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>n</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><span class="tt">n</span> more done. </p>
+
+</div>
+</div>
+<a id="a74486cb1766f3a14d8fc63cb5ac09a08" name="a74486cb1766f3a14d8fc63cb5ac09a08"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74486cb1766f3a14d8fc63cb5ac09a08">&#9670;&#160;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aa865f5d61b1b24e2192f7513b105f235">ProgressTracker</a> &amp; occ::core::ProgressTracker::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#aa865f5d61b1b24e2192f7513b105f235">ProgressTracker</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af24a7c9879b9769388780002a973b6ce" name="af24a7c9879b9769388780002a973b6ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af24a7c9879b9769388780002a973b6ce">&#9670;&#160;</a></span>redraw()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::core::ProgressTracker::redraw </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Draw the bar again if it is showing (the log hook calls this). </p>
+
 </div>
 </div>
 <a id="a9e557e9ea4b11b10417e0423f0a07e5e" name="a9e557e9ea4b11b10417e0423f0a07e5e"></a>
@@ -162,10 +302,31 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Start over at zero. </p>
+
 </div>
 </div>
-<a id="a4cc08a589836481e62c656a1ec7ed552" name="a4cc08a589836481e62c656a1ec7ed552"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4cc08a589836481e62c656a1ec7ed552">&#9670;&#160;</a></span>set_tty()</h2>
+<a id="a500a089e6485220fe3031961a91ea103" name="a500a089e6485220fe3031961a91ea103"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a500a089e6485220fe3031961a91ea103">&#9670;&#160;</a></span>set_style()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::core::ProgressTracker::set_style </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902">ProgressStyle</a></td>          <td class="paramname"><span class="paramname"><em>style</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Force a style: e.g. Log in place of a bar. </p>
+
+</div>
+</div>
+<a id="a4b084d5cced16567997d4fa4b045f687" name="a4b084d5cced16567997d4fa4b045f687"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b084d5cced16567997d4fa4b045f687">&#9670;&#160;</a></span>set_tty()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -173,11 +334,13 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void occ::core::ProgressTracker::set_tty </td>
           <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>tty</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Kept for existing callers: false is Log, true the default bar style. </p>
 
 </div>
 </div>
@@ -198,8 +361,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a6d3d3c1a970968ef57a60fa91f700d04" name="a6d3d3c1a970968ef57a60fa91f700d04"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6d3d3c1a970968ef57a60fa91f700d04">&#9670;&#160;</a></span>update()</h2>
+<a id="a218621d7d5cc6e28039c13291e2b5163" name="a218621d7d5cc6e28039c13291e2b5163"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a218621d7d5cc6e28039c13291e2b5163">&#9670;&#160;</a></span>update() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -207,20 +370,43 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void occ::core::ProgressTracker::update </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>progress</em></span>, </td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>progress</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>total</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string</td>          <td class="paramname"><span class="paramname"><em>description</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;)</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>total</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a485b0ac9f709c6ab1087678a55d9f901" name="a485b0ac9f709c6ab1087678a55d9f901"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a485b0ac9f709c6ab1087678a55d9f901">&#9670;&#160;</a></span>update() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::core::ProgressTracker::update </td>
+          <td>(</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>progress</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>total</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>description</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Progress is <span class="tt">progress</span> of <span class="tt">total</span>, optionally with a new description. </p>
 
 </div>
 </div>

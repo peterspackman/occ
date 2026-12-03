@@ -232,6 +232,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a7fb33629fa205abb730a047f5968e93f" id="r_a7fb33629fa205abb730a047f5968e93f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classocc_1_1crystal_1_1Crystal.html">occ::crystal::Crystal</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fb33629fa205abb730a047f5968e93f">load_crystal</a> (const std::string &amp;filename)</td></tr>
 <tr class="memitem:a7354e81ddc00b89ce9fa990bffd3ef86" id="r_a7354e81ddc00b89ce9fa990bffd3ef86"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structocc_1_1io_1_1CrystalBlock.html">CrystalBlock</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7354e81ddc00b89ce9fa990bffd3ef86">load_crystal_blocks</a> (const std::string &amp;filename)</td></tr>
 <tr class="memdesc:a7354e81ddc00b89ce9fa990bffd3ef86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every crystal in the file: one per data block of a CIF, otherwise the single structure <a class="el" href="#a7fb33629fa205abb730a047f5968e93f">load_crystal()</a> reads.  <br /></td></tr>
+<tr class="memitem:a75e2711f769f1f3c88703c936bc2cd74" id="r_a75e2711f769f1f3c88703c936bc2cd74"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75e2711f769f1f3c88703c936bc2cd74">for_each_crystal_block</a> (const std::string &amp;filename, const std::function&lt; void(<a class="el" href="structocc_1_1io_1_1CrystalBlock.html">CrystalBlock</a> &amp;&amp;)&gt; &amp;visit)</td></tr>
+<tr class="memdesc:a75e2711f769f1f3c88703c936bc2cd74"><td class="mdescLeft">&#160;</td><td class="mdescRight">As load_crystal_blocks, one block at a time, so only one crystal is in memory at once.  <br /></td></tr>
 <tr class="memitem:a07416418ded69a01d477d8c00ef8a825" id="r_a07416418ded69a01d477d8c00ef8a825"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classocc_1_1core_1_1Molecule.html">occ::core::Molecule</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07416418ded69a01d477d8c00ef8a825">load_molecule</a> (const std::string &amp;filename)</td></tr>
 <tr class="memitem:a0b4154c8ab12aa7b60925e2a2b6acbe2" id="r_a0b4154c8ab12aa7b60925e2a2b6acbe2"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a0b4154c8ab12aa7b60925e2a2b6acbe2 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1io_1_1OccInput.html">OccInput</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b4154c8ab12aa7b60925e2a2b6acbe2">build</a> (const std::string &amp;filename)</td></tr>
@@ -492,6 +494,29 @@ template&lt;typename T&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a75e2711f769f1f3c88703c936bc2cd74" name="a75e2711f769f1f3c88703c936bc2cd74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75e2711f769f1f3c88703c936bc2cd74">&#9670;&#160;</a></span>for_each_crystal_block()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::io::for_each_crystal_block </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>filename</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::function&lt; void(<a class="el" href="structocc_1_1io_1_1CrystalBlock.html">CrystalBlock</a> &amp;&amp;)&gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>visit</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>As load_crystal_blocks, one block at a time, so only one crystal is in memory at once. </p>
 
 </div>
 </div>

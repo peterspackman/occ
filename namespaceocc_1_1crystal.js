@@ -66,6 +66,8 @@ var namespaceocc_1_1crystal =
       [ "Translationengleiche", "namespaceocc_1_1crystal.html#a09f76dd95223241e4a17e32f9a361fdbaad32509bacda2fb1762ab22819ce7913", null ],
       [ "Klassengleiche", "namespaceocc_1_1crystal.html#a09f76dd95223241e4a17e32f9a361fdba424861ca66c736ce8a15239516f713ae", null ]
     ] ],
+    [ "cell_symmetry_mismatch", "namespaceocc_1_1crystal.html#a02887befa216b53758712a5fc8f2393e", null ],
+    [ "check_cell_symmetry", "namespaceocc_1_1crystal.html#a1823826c229c6847113c8769facc37ca", null ],
     [ "compose", "namespaceocc_1_1crystal.html#aef2e149b4347613d19226988c45436d5", null ],
     [ "compute_powder_pattern", "namespaceocc_1_1crystal.html#ad0b338320e0437ad446e21bfdf406444", null ],
     [ "cubic_cell", "namespaceocc_1_1crystal.html#a78a9c35cd26a715ea7cfbee259ea95e5", null ],

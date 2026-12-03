@@ -30,6 +30,7 @@ var namespaceocc_1_1core =
     [ "EnergyComponents", "classocc_1_1core_1_1EnergyComponents.html", "classocc_1_1core_1_1EnergyComponents" ],
     [ "Fraction", "classocc_1_1core_1_1Fraction.html", "classocc_1_1core_1_1Fraction" ],
     [ "GenSqrtInvResult", "structocc_1_1core_1_1GenSqrtInvResult.html", "structocc_1_1core_1_1GenSqrtInvResult" ],
+    [ "LabelledGraph", "structocc_1_1core_1_1LabelledGraph.html", "structocc_1_1core_1_1LabelledGraph" ],
     [ "Interpolator1D", "classocc_1_1core_1_1Interpolator1D.html", "classocc_1_1core_1_1Interpolator1D" ],
     [ "KalmanEstimator", "structocc_1_1core_1_1KalmanEstimator.html", "structocc_1_1core_1_1KalmanEstimator" ],
     [ "MolecularAxisResult", "structocc_1_1core_1_1MolecularAxisResult.html", "structocc_1_1core_1_1MolecularAxisResult" ],
@@ -123,6 +124,12 @@ var namespaceocc_1_1core =
       [ "I", "namespaceocc_1_1core.html#a116490d5f388f6e526b65a85d1c7e8a5add7536794b63bf90eccfd37f9b147d7f", null ],
       [ "Ih", "namespaceocc_1_1core.html#a116490d5f388f6e526b65a85d1c7e8a5a88c76da6f1765be3b493b1a553401488", null ]
     ] ],
+    [ "ProgressStyle", "namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902", [
+      [ "Off", "namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902ad15305d7a4e34e02489c74a5ef542f36", null ],
+      [ "Log", "namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902ace0be71e33226e4c1db2bcea5959f16b", null ],
+      [ "Ascii", "namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902a76b8d0dcd02ccaf203c167ced6d7ef31", null ],
+      [ "Unicode", "namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902a7f6c02d96265dd1d37b1101de1101541", null ]
+    ] ],
     [ "Rotor", "namespaceocc_1_1core.html#ae72a79f0509c18c91fbbe23883c2c2c6", null ],
     [ "SpinorbitalKind", "namespaceocc_1_1core.html#a3af0c5c2ee6a3580eba6e1338efa0406", [
       [ "Restricted", "namespaceocc_1_1core.html#a3af0c5c2ee6a3580eba6e1338efa0406a88a7224cbd336625fbcc1d66d6a8b04b", null ],
@@ -138,16 +145,20 @@ var namespaceocc_1_1core =
     [ "construct_rotation_vectors", "namespaceocc_1_1core.html#a98df51c8dcf0be97bfcddbb1d7d78998", null ],
     [ "construct_translation_vectors", "namespaceocc_1_1core.html#a1b2c2a481466519b1da41f719ac1a343", null ],
     [ "construct_translation_vectors", "namespaceocc_1_1core.html#a9e48a034cc5104a7adc812bcff1edc99", null ],
+    [ "covalently_bonded", "namespaceocc_1_1core.html#a076bd193807fc091ff13ff7def59aced", null ],
     [ "cyclic_group", "namespaceocc_1_1core.html#ac6db91e18131313dac99bf8aab66fa20", null ],
+    [ "default_progress_style", "namespaceocc_1_1core.html#aa40af53ec28100675c7cb8931037b2aa", null ],
     [ "dihedral_group", "namespaceocc_1_1core.html#ab561d38b11fc9c420c92a46a8dfea6ce", null ],
     [ "eigenvalues_to_frequencies_cm", "namespaceocc_1_1core.html#a06a240e779eaa548375385b7238e978e", null ],
     [ "eigh", "namespaceocc_1_1core.html#a362ece1e2560ba9a7d3aee5319dea2c8", null ],
+    [ "forms_bonds", "namespaceocc_1_1core.html#aab309f720ba279c6fa4bdd99520e3fde", null ],
     [ "frequencies_cm_to_hartree", "namespaceocc_1_1core.html#a4154a71b9289a3cfad52fad1c6898dd0", null ],
     [ "from_json", "namespaceocc_1_1core.html#a1c406006d16bbbc2d540805ed9343103", null ],
     [ "from_json", "namespaceocc_1_1core.html#a9f197daa6f9b876aa2e0879aeab14563", null ],
     [ "gensqrtinv", "namespaceocc_1_1core.html#ab25be21637f89ed6ac96910483c65e51", null ],
     [ "get_bond_tolerance", "namespaceocc_1_1core.html#a80ea5632e2f6e7ab784b0168c3b67d10", null ],
     [ "get_spinorbital_kind_from_string", "namespaceocc_1_1core.html#adcd95445a6daa5e169a0560d80443fca", null ],
+    [ "graph_isomorphisms", "namespaceocc_1_1core.html#a795bca78ce1b57f6c4a4d3c19d5aaccf", null ],
     [ "inertia_tensor", "namespaceocc_1_1core.html#a9201f84a536bf7194bf669c250db4707", null ],
     [ "label_molecules_by_chemical_formula", "namespaceocc_1_1core.html#a06bd80d9c43fa53a3494e04f9bbb79c6", null ],
     [ "lerp", "namespaceocc_1_1core.html#aec7ecfa2dc83b10e2e48637fdb4726e8", null ],
@@ -155,6 +166,7 @@ var namespaceocc_1_1core =
     [ "mass_weighted_hessian", "namespaceocc_1_1core.html#afebef1d58165fc3dbf4eb491ab7b35ce", null ],
     [ "mass_weighted_hessian", "namespaceocc_1_1core.html#a2c3308fae8d31755038867d0c1447bb3", null ],
     [ "meshgrid", "namespaceocc_1_1core.html#a4cc97fbc54a1356d04d6d643516f1c03", null ],
+    [ "min_cost_assignment", "namespaceocc_1_1core.html#a6f93fb66cfec5d3b258c13b382e162b4", null ],
     [ "num_multipole_components", "namespaceocc_1_1core.html#a7f3fa1f660631563bb333498dd2b6f2d", null ],
     [ "num_multipole_components_tensor", "namespaceocc_1_1core.html#a81996a954007c566ed079bb15a274ba4", null ],
     [ "num_unique_multipole_components", "namespaceocc_1_1core.html#aa9090dcf8213bf9e23ac3851ed4f5e52", null ],
@@ -174,6 +186,7 @@ var namespaceocc_1_1core =
     [ "try_transformation_with_grouped_permutations", "namespaceocc_1_1core.html#ab12b7da8178f1cbb8c077cfb9592c4c5", null ],
     [ "validate_geometry", "namespaceocc_1_1core.html#ac4283753a00823f1a742f5c269429378", null ],
     [ "covalent_bond_tolerance", "namespaceocc_1_1core.html#a5ab8e34cdda6bb4f9065e51d0a930d2b", null ],
+    [ "elements_without_bonds", "namespaceocc_1_1core.html#a0199a31627f810ca7cea6969394aaf65", null ],
     [ "max_leaf", "namespaceocc_1_1core.html#a19df90100f5a4ddba86433c350fa160a", null ],
     [ "multipole_component_names", "namespaceocc_1_1core.html#a2c13a8ff8a8712711388809ff8ca9aec", null ]
 ];

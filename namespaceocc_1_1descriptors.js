@@ -1,6 +1,16 @@
 var namespaceocc_1_1descriptors =
 [
+    [ "rigid", "namespaceocc_1_1descriptors_1_1rigid.html", "namespaceocc_1_1descriptors_1_1rigid" ],
+    [ "detail", "namespaceocc_1_1descriptors_1_1detail.html", null ],
     [ "FastNeighborFinder", "classocc_1_1descriptors_1_1FastNeighborFinder.html", "classocc_1_1descriptors_1_1FastNeighborFinder" ],
+    [ "PackingSimilarityOptions", "structocc_1_1descriptors_1_1PackingSimilarityOptions.html", "structocc_1_1descriptors_1_1PackingSimilarityOptions" ],
+    [ "MoleculeImage", "structocc_1_1descriptors_1_1MoleculeImage.html", "structocc_1_1descriptors_1_1MoleculeImage" ],
+    [ "PackingMatch", "structocc_1_1descriptors_1_1PackingMatch.html", "structocc_1_1descriptors_1_1PackingMatch" ],
+    [ "PackingSimilarity", "structocc_1_1descriptors_1_1PackingSimilarity.html", "structocc_1_1descriptors_1_1PackingSimilarity" ],
+    [ "ClusterMolecule", "structocc_1_1descriptors_1_1ClusterMolecule.html", "structocc_1_1descriptors_1_1ClusterMolecule" ],
+    [ "PackingCluster", "structocc_1_1descriptors_1_1PackingCluster.html", "structocc_1_1descriptors_1_1PackingCluster" ],
+    [ "PreparedPacking", "classocc_1_1descriptors_1_1PreparedPacking.html", "classocc_1_1descriptors_1_1PreparedPacking" ],
+    [ "PackingComparer", "classocc_1_1descriptors_1_1PackingComparer.html", "classocc_1_1descriptors_1_1PackingComparer" ],
     [ "PointwiseDistanceDistributionConfig", "structocc_1_1descriptors_1_1PointwiseDistanceDistributionConfig.html", "structocc_1_1descriptors_1_1PointwiseDistanceDistributionConfig" ],
     [ "PointwiseDistanceDistribution", "classocc_1_1descriptors_1_1PointwiseDistanceDistribution.html", "classocc_1_1descriptors_1_1PointwiseDistanceDistribution" ],
     [ "PromoleculeDensityShape", "structocc_1_1descriptors_1_1PromoleculeDensityShape.html", "structocc_1_1descriptors_1_1PromoleculeDensityShape" ],
@@ -9,6 +19,7 @@ var namespaceocc_1_1descriptors =
     [ "Rinse", "classocc_1_1descriptors_1_1Rinse.html", "classocc_1_1descriptors_1_1Rinse" ],
     [ "SortedKDistances", "classocc_1_1descriptors_1_1SortedKDistances.html", "classocc_1_1descriptors_1_1SortedKDistances" ],
     [ "Steinhardt", "classocc_1_1descriptors_1_1Steinhardt.html", "classocc_1_1descriptors_1_1Steinhardt" ],
+    [ "Crystal", "classocc_1_1descriptors_1_1Crystal.html", "classocc_1_1descriptors_1_1Crystal" ],
     [ "PDD", "namespaceocc_1_1descriptors.html#a10f9001c04ed8e46578e0deaecbd2d05", null ],
     [ "PDDConfig", "namespaceocc_1_1descriptors.html#aec179e209fff93dc5e679fbb9ab26b20", null ],
     [ "SortedK100Distances", "namespaceocc_1_1descriptors.html#a3aef781f0c9e4c75ecc728eadb36b1c2", null ],
@@ -17,11 +28,21 @@ var namespaceocc_1_1descriptors =
     [ "SortedK20Distances", "namespaceocc_1_1descriptors.html#ac96d004b1c56dde326805d7443f92155", null ],
     [ "SortedK50Distances", "namespaceocc_1_1descriptors.html#a9c7041e01b5fa897671d418918165b66", null ],
     [ "SortedK5Distances", "namespaceocc_1_1descriptors.html#a48bfc891fca164aa9605d912ca22f75a", null ],
+    [ "PackingMethod", "namespaceocc_1_1descriptors.html#aab2fe8b61f1d9bc61da07496c01f8998", [
+      [ "Compack", "namespaceocc_1_1descriptors.html#aab2fe8b61f1d9bc61da07496c01f8998ac91f1aa2f7e89690894a42a33d65c3d5", null ],
+      [ "Rigid", "namespaceocc_1_1descriptors.html#aab2fe8b61f1d9bc61da07496c01f8998ac7207657aba5dfd2e5b0ca3f35cd8c26", null ],
+      [ "Overlay", "namespaceocc_1_1descriptors.html#aab2fe8b61f1d9bc61da07496c01f8998a6b551379c3c0b59326abdaf3b4395bd3", null ]
+    ] ],
     [ "RinseRadialBasis", "namespaceocc_1_1descriptors.html#a4e8a7d6b50935cc2afc1b10755dbb5e8", [
       [ "CVGaussian", "namespaceocc_1_1descriptors.html#a4e8a7d6b50935cc2afc1b10755dbb5e8adef2c8cd253525ae0323e17f18a22c89", null ],
       [ "LinGaussian", "namespaceocc_1_1descriptors.html#a4e8a7d6b50935cc2afc1b10755dbb5e8ac0cd52d31b392de6a21855cbfb0d49a8", null ]
     ] ],
+    [ "candidate_pool_size", "namespaceocc_1_1descriptors.html#af1061817442ad509ff7e1bfd7104b269", null ],
+    [ "compare_packing", "namespaceocc_1_1descriptors.html#abf9e2baa9ae27ae78b4516bbd09a7a53", null ],
     [ "find_multiple_k_nearest", "namespaceocc_1_1descriptors.html#acaba97e817771dcad72be736ad51c1b9", null ],
+    [ "has_improper_symmetry", "namespaceocc_1_1descriptors.html#a4dbf1de8124901837d203bbb3f8e0b3c", null ],
+    [ "heavy_atoms_suffice", "namespaceocc_1_1descriptors.html#ab435490abc8d4bb28be0db38d9e249f0", null ],
+    [ "packing_cluster", "namespaceocc_1_1descriptors.html#ac7589e489eeb9dc9b7f7a9c3ae906a29", null ],
     [ "rinse_hash", "namespaceocc_1_1descriptors.html#a5c4028fcc7da1a5896c610a8c078dd43", null ],
     [ "rinse_hash_to_bits", "namespaceocc_1_1descriptors.html#af94eec18ef29a4d764d8ed5735c1595d", null ],
     [ "rinse_radial_basis", "namespaceocc_1_1descriptors.html#ad0cb76e4e52003ae984c0a314dcc539a", null ],

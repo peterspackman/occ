@@ -130,5 +130,6 @@ var searchData=
   ['quadrupole_5fpotential_127',['quadrupole_potential',['../classocc_1_1scrf_1_1ReactionFieldEngine.html#a0365237fb60850bd58fd90bd28af04d6',1,'occ::scrf::ReactionFieldEngine::quadrupole_potential()'],['../classocc_1_1xtb_1_1SmdSolvationModel.html#a7996a499c67f223bf7d11ee9afcb95cb',1,'occ::xtb::SmdSolvationModel::quadrupole_potential()'],['../classocc_1_1xtb_1_1XtbSolvationModel.html#a4bd48bbc7643843722dce65d7af06a11',1,'occ::xtb::XtbSolvationModel::quadrupole_potential()']]],
   ['quasirandom_5fkgf_128',['quasirandom_kgf',['../namespaceocc_1_1core.html#abeb0483db6e31121318847e734ed6cf5',1,'occ::core']]],
   ['quaternion_5fgradient_129',['quaternion_gradient',['../namespaceocc_1_1mults.html#ada42070e9a63aeb777b600aad6cad9c7',1,'occ::mults']]],
-  ['quaternion_5fto_5frotation_130',['quaternion_to_rotation',['../namespaceocc_1_1mults_1_1rotation__utils.html#ad9ae0f7e279cd51929a396d96aaf07af',1,'occ::mults::rotation_utils']]]
+  ['quaternion_5fto_5frotation_130',['quaternion_to_rotation',['../namespaceocc_1_1mults_1_1rotation__utils.html#ad9ae0f7e279cd51929a396d96aaf07af',1,'occ::mults::rotation_utils']]],
+  ['query_5fbackground_131',['query_background',['../namespaceocc_1_1tui_1_1terminal.html#a5570ee05b2342845951631a372f43160',1,'occ::tui::terminal']]]
 ];

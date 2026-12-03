@@ -11,7 +11,7 @@ var searchData=
   ['weights_5ffor_5fatom_8',['weights_for_atom',['../classocc_1_1numint_1_1MolecularGridPoints.html#a783041d8d092276cca01cfcbd29f5e30',1,'occ::numint::MolecularGridPoints']]],
   ['weighttable_9',['WeightTable',['../structocc_1_1mults_1_1kernel__detail_1_1WeightTable.html#ab6aafa5adfd1b0ae2ae7a8fac34a15fd',1,'occ::mults::kernel_detail::WeightTable']]],
   ['weld_5fvertices_10',['weld_vertices',['../namespaceocc_1_1isosurface.html#a405d60de29fdd39813119368e9c6ddbc',1,'occ::isosurface']]],
-  ['width_11',['width',['../classocc_1_1io_1_1Table.html#a977fff32d383617f76a183a41ea96e4c',1,'occ::io::Table']]],
+  ['width_11',['width',['../classocc_1_1io_1_1Table.html#a977fff32d383617f76a183a41ea96e4c',1,'occ::io::Table::width()'],['../classocc_1_1tui_1_1Pixels.html#a5e0495ba104e5cbdfdeedcdc44c0129a',1,'occ::tui::Pixels::width()']]],
   ['wigner3j_12',['wigner3j',['../namespaceocc_1_1sht.html#a274e4a7913c9ef3062dc6f1abd98ddd6',1,'occ::sht']]],
   ['wigner3j_5fsingle_13',['wigner3j_single',['../namespaceocc_1_1sht.html#a7a0282146506fc4dccafcd660f1c41de',1,'occ::sht']]],
   ['wigner_5fd_5fmatrix_14',['wigner_d_matrix',['../namespaceocc_1_1mults.html#acff8739a23e082abfec5617c62263ca5',1,'occ::mults']]],

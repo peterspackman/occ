@@ -99,16 +99,19 @@ $(function(){initNavTree('bondgraph_8h.html','',''); });
   <div class="headertitle"><div class="title">bondgraph.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="graph_8h.html">occ/core/graph.h</a>&gt;</code><br />
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;<a class="el" href="element_8h.html">occ/core/element.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="graph_8h.html">occ/core/graph.h</a>&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for bondgraph.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="bondgraph_8h__incl.svg" width="464" height="224"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="bondgraph_8h__incl.svg" width="842" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="bondgraph_8h__dep__incl.svg" width="6666" height="950"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="bondgraph_8h__dep__incl.svg" width="7047" height="731"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -133,10 +136,14 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a062390827251be4cdda8275f26d42230" id="r_a062390827251be4cdda8275f26d42230"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1core.html#a062390827251be4cdda8275f26d42230">occ::core::set_bond_tolerance</a> (float t)</td></tr>
 <tr class="memitem:a80ea5632e2f6e7ab784b0168c3b67d10" id="r_a80ea5632e2f6e7ab784b0168c3b67d10"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1core.html#a80ea5632e2f6e7ab784b0168c3b67d10">occ::core::get_bond_tolerance</a> ()</td></tr>
+<tr class="memitem:aab309f720ba279c6fa4bdd99520e3fde" id="r_aab309f720ba279c6fa4bdd99520e3fde"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1core.html#aab309f720ba279c6fa4bdd99520e3fde">occ::core::forms_bonds</a> (int atomic_number)</td></tr>
+<tr class="memitem:a076bd193807fc091ff13ff7def59aced" id="r_a076bd193807fc091ff13ff7def59aced"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1core.html#a076bd193807fc091ff13ff7def59aced">occ::core::covalently_bonded</a> (int atomic_number_a, int atomic_number_b, double distance)</td></tr>
+<tr class="memdesc:a076bd193807fc091ff13ff7def59aced"><td class="mdescLeft">&#160;</td><td class="mdescRight">occ's automatic bond criterion: closer than the sum of the covalent radii plus covalent_bond_tolerance, between elements that form bonds.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a5ab8e34cdda6bb4f9065e51d0a930d2b" id="r_a5ab8e34cdda6bb4f9065e51d0a930d2b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1core.html#a5ab8e34cdda6bb4f9065e51d0a930d2b">occ::core::covalent_bond_tolerance</a> = 0.4</td></tr>
+<tr class="memitem:a0199a31627f810ca7cea6969394aaf65" id="r_a0199a31627f810ca7cea6969394aaf65"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1core.html#a0199a31627f810ca7cea6969394aaf65">occ::core::elements_without_bonds</a> {}</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

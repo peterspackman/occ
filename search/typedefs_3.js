@@ -11,9 +11,10 @@ var searchData=
   ['cmat3n_8',['CMat3N',['../namespaceocc.html#a5a6527000b14b1ace9754fbbe6736234',1,'occ']]],
   ['cmat4_9',['CMat4',['../namespaceocc.html#a5e2791cb6ce3d45380507cd811b5f1ee',1,'occ']]],
   ['cmatn3_10',['CMatN3',['../namespaceocc.html#a5aafdfb6c5b10d3f49f3b5b09f331138',1,'occ']]],
-  ['complex_11',['Complex',['../classocc_1_1sht_1_1SHT.html#acada23bcbd9d2c2bd357e1e920b36ecc',1,'occ::sht::SHT']]],
-  ['cosxgridschedule_12',['COSXGridSchedule',['../classocc_1_1qm_1_1HartreeFock.html#aa34d829a2e4ab0906699c09a333b5620',1,'occ::qm::HartreeFock::COSXGridSchedule'],['../classocc_1_1interaction_1_1HartreeFock.html#aa34d829a2e4ab0906699c09a333b5620',1,'occ::interaction::HartreeFock::COSXGridSchedule']]],
-  ['crystal_13',['Crystal',['../namespaceocc_1_1cg.html#adca50b8be64b102f7c1bc22e8af8cb1a',1,'occ::cg']]],
-  ['crystaldimers_14',['CrystalDimers',['../namespaceocc_1_1cg.html#a08f8f9ad75e9a1db641a77db42eeeba0',1,'occ::cg']]],
-  ['cvec_15',['CVec',['../namespaceocc.html#a01367fc1f8e7f9309c2e421edebc50c1',1,'occ']]]
+  ['color_11',['Color',['../namespaceocc_1_1tui.html#ad887e7c771b751176dc3b127d96e7f10',1,'occ::tui']]],
+  ['complex_12',['Complex',['../classocc_1_1sht_1_1SHT.html#acada23bcbd9d2c2bd357e1e920b36ecc',1,'occ::sht::SHT']]],
+  ['cosxgridschedule_13',['COSXGridSchedule',['../classocc_1_1qm_1_1HartreeFock.html#aa34d829a2e4ab0906699c09a333b5620',1,'occ::qm::HartreeFock::COSXGridSchedule'],['../classocc_1_1interaction_1_1HartreeFock.html#aa34d829a2e4ab0906699c09a333b5620',1,'occ::interaction::HartreeFock::COSXGridSchedule']]],
+  ['crystal_14',['Crystal',['../namespaceocc_1_1cg.html#adca50b8be64b102f7c1bc22e8af8cb1a',1,'occ::cg']]],
+  ['crystaldimers_15',['CrystalDimers',['../namespaceocc_1_1cg.html#a08f8f9ad75e9a1db641a77db42eeeba0',1,'occ::cg']]],
+  ['cvec_16',['CVec',['../namespaceocc.html#a01367fc1f8e7f9309c2e421edebc50c1',1,'occ']]]
 ];

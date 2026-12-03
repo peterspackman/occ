@@ -72,6 +72,7 @@ var annotated_dup =
         [ "EnergyComponents", "classocc_1_1core_1_1EnergyComponents.html", "classocc_1_1core_1_1EnergyComponents" ],
         [ "Fraction", "classocc_1_1core_1_1Fraction.html", "classocc_1_1core_1_1Fraction" ],
         [ "GenSqrtInvResult", "structocc_1_1core_1_1GenSqrtInvResult.html", "structocc_1_1core_1_1GenSqrtInvResult" ],
+        [ "LabelledGraph", "structocc_1_1core_1_1LabelledGraph.html", "structocc_1_1core_1_1LabelledGraph" ],
         [ "Interpolator1D", "classocc_1_1core_1_1Interpolator1D.html", "classocc_1_1core_1_1Interpolator1D" ],
         [ "KalmanEstimator", "structocc_1_1core_1_1KalmanEstimator.html", "structocc_1_1core_1_1KalmanEstimator" ],
         [ "MolecularAxisResult", "structocc_1_1core_1_1MolecularAxisResult.html", "structocc_1_1core_1_1MolecularAxisResult" ],
@@ -211,7 +212,19 @@ var annotated_dup =
         [ "Molecule", "classocc_1_1crystal_1_1Molecule.html", "classocc_1_1crystal_1_1Molecule" ]
       ] ],
       [ "descriptors", "namespaceocc_1_1descriptors.html", [
+        [ "rigid", "namespaceocc_1_1descriptors_1_1rigid.html", [
+          [ "RigidBody", "structocc_1_1descriptors_1_1rigid_1_1RigidBody.html", "structocc_1_1descriptors_1_1rigid_1_1RigidBody" ],
+          [ "BodyPlacement", "structocc_1_1descriptors_1_1rigid_1_1BodyPlacement.html", "structocc_1_1descriptors_1_1rigid_1_1BodyPlacement" ]
+        ] ],
         [ "FastNeighborFinder", "classocc_1_1descriptors_1_1FastNeighborFinder.html", "classocc_1_1descriptors_1_1FastNeighborFinder" ],
+        [ "PackingSimilarityOptions", "structocc_1_1descriptors_1_1PackingSimilarityOptions.html", "structocc_1_1descriptors_1_1PackingSimilarityOptions" ],
+        [ "MoleculeImage", "structocc_1_1descriptors_1_1MoleculeImage.html", "structocc_1_1descriptors_1_1MoleculeImage" ],
+        [ "PackingMatch", "structocc_1_1descriptors_1_1PackingMatch.html", "structocc_1_1descriptors_1_1PackingMatch" ],
+        [ "PackingSimilarity", "structocc_1_1descriptors_1_1PackingSimilarity.html", "structocc_1_1descriptors_1_1PackingSimilarity" ],
+        [ "ClusterMolecule", "structocc_1_1descriptors_1_1ClusterMolecule.html", "structocc_1_1descriptors_1_1ClusterMolecule" ],
+        [ "PackingCluster", "structocc_1_1descriptors_1_1PackingCluster.html", "structocc_1_1descriptors_1_1PackingCluster" ],
+        [ "PreparedPacking", "classocc_1_1descriptors_1_1PreparedPacking.html", "classocc_1_1descriptors_1_1PreparedPacking" ],
+        [ "PackingComparer", "classocc_1_1descriptors_1_1PackingComparer.html", "classocc_1_1descriptors_1_1PackingComparer" ],
         [ "PointwiseDistanceDistributionConfig", "structocc_1_1descriptors_1_1PointwiseDistanceDistributionConfig.html", "structocc_1_1descriptors_1_1PointwiseDistanceDistributionConfig" ],
         [ "PointwiseDistanceDistribution", "classocc_1_1descriptors_1_1PointwiseDistanceDistribution.html", "classocc_1_1descriptors_1_1PointwiseDistanceDistribution" ],
         [ "PromoleculeDensityShape", "structocc_1_1descriptors_1_1PromoleculeDensityShape.html", "structocc_1_1descriptors_1_1PromoleculeDensityShape" ],
@@ -219,7 +232,8 @@ var annotated_dup =
         [ "ReflectionList", "structocc_1_1descriptors_1_1ReflectionList.html", "structocc_1_1descriptors_1_1ReflectionList" ],
         [ "Rinse", "classocc_1_1descriptors_1_1Rinse.html", "classocc_1_1descriptors_1_1Rinse" ],
         [ "SortedKDistances", "classocc_1_1descriptors_1_1SortedKDistances.html", "classocc_1_1descriptors_1_1SortedKDistances" ],
-        [ "Steinhardt", "classocc_1_1descriptors_1_1Steinhardt.html", "classocc_1_1descriptors_1_1Steinhardt" ]
+        [ "Steinhardt", "classocc_1_1descriptors_1_1Steinhardt.html", "classocc_1_1descriptors_1_1Steinhardt" ],
+        [ "Crystal", "classocc_1_1descriptors_1_1Crystal.html", "classocc_1_1descriptors_1_1Crystal" ]
       ] ],
       [ "dft", "namespaceocc_1_1dft.html", [
         [ "kernels", "namespaceocc_1_1dft_1_1kernels.html", [
@@ -609,6 +623,7 @@ var annotated_dup =
       [ "main", "namespaceocc_1_1main.html", [
         [ "MultiplicityValidator", "structocc_1_1main_1_1MultiplicityValidator.html", "structocc_1_1main_1_1MultiplicityValidator" ],
         [ "SpinorbitalKindValidator", "structocc_1_1main_1_1SpinorbitalKindValidator.html", "structocc_1_1main_1_1SpinorbitalKindValidator" ],
+        [ "CompackConfig", "structocc_1_1main_1_1CompackConfig.html", "structocc_1_1main_1_1CompackConfig" ],
         [ "CosmoRSConfig", "structocc_1_1main_1_1CosmoRSConfig.html", "structocc_1_1main_1_1CosmoRSConfig" ],
         [ "CubeConfig", "structocc_1_1main_1_1CubeConfig.html", "structocc_1_1main_1_1CubeConfig" ],
         [ "DescribeConfig", "structocc_1_1main_1_1DescribeConfig.html", "structocc_1_1main_1_1DescribeConfig" ],
@@ -623,6 +638,7 @@ var annotated_dup =
         [ "RoptSettings", "structocc_1_1main_1_1RoptSettings.html", "structocc_1_1main_1_1RoptSettings" ],
         [ "SurfaceCutsConfig", "structocc_1_1main_1_1SurfaceCutsConfig.html", "structocc_1_1main_1_1SurfaceCutsConfig" ],
         [ "TbConfig", "structocc_1_1main_1_1TbConfig.html", "structocc_1_1main_1_1TbConfig" ],
+        [ "ViewConfig", "structocc_1_1main_1_1ViewConfig.html", "structocc_1_1main_1_1ViewConfig" ],
         [ "DMAConfig", "structocc_1_1main_1_1DMAConfig.html", "structocc_1_1main_1_1DMAConfig" ],
         [ "LJ_AWrapper", "classocc_1_1main_1_1LJ__AWrapper.html", "classocc_1_1main_1_1LJ__AWrapper" ],
         [ "LJWrapper", "classocc_1_1main_1_1LJWrapper.html", "classocc_1_1main_1_1LJWrapper" ],
@@ -791,6 +807,27 @@ var annotated_dup =
         [ "ContinuumSolvationModel", "classocc_1_1solvent_1_1ContinuumSolvationModel.html", "classocc_1_1solvent_1_1ContinuumSolvationModel" ],
         [ "SolvationCorrectedProcedure", "classocc_1_1solvent_1_1SolvationCorrectedProcedure.html", "classocc_1_1solvent_1_1SolvationCorrectedProcedure" ],
         [ "MolecularOrbitals", "structocc_1_1solvent_1_1MolecularOrbitals.html", "structocc_1_1solvent_1_1MolecularOrbitals" ]
+      ] ],
+      [ "tui", "namespaceocc_1_1tui.html", [
+        [ "terminal", "namespaceocc_1_1tui_1_1terminal.html", [
+          [ "Fullscreen", "classocc_1_1tui_1_1terminal_1_1Fullscreen.html", "classocc_1_1tui_1_1terminal_1_1Fullscreen" ]
+        ] ],
+        [ "Canvas", "classocc_1_1tui_1_1Canvas.html", "classocc_1_1tui_1_1Canvas" ],
+        [ "Pixels", "classocc_1_1tui_1_1Pixels.html", "classocc_1_1tui_1_1Pixels" ],
+        [ "ZBuffer", "structocc_1_1tui_1_1ZBuffer.html", "structocc_1_1tui_1_1ZBuffer" ],
+        [ "Shading", "structocc_1_1tui_1_1Shading.html", "structocc_1_1tui_1_1Shading" ],
+        [ "Projection", "structocc_1_1tui_1_1Projection.html", "structocc_1_1tui_1_1Projection" ],
+        [ "Terminal", "structocc_1_1tui_1_1Terminal.html", "structocc_1_1tui_1_1Terminal" ],
+        [ "KittyOptions", "structocc_1_1tui_1_1KittyOptions.html", "structocc_1_1tui_1_1KittyOptions" ],
+        [ "Theme", "structocc_1_1tui_1_1Theme.html", "structocc_1_1tui_1_1Theme" ],
+        [ "Bond", "structocc_1_1tui_1_1Bond.html", "structocc_1_1tui_1_1Bond" ],
+        [ "Arrow", "structocc_1_1tui_1_1Arrow.html", "structocc_1_1tui_1_1Arrow" ],
+        [ "Scene", "structocc_1_1tui_1_1Scene.html", "structocc_1_1tui_1_1Scene" ],
+        [ "RenderSettings", "structocc_1_1tui_1_1RenderSettings.html", "structocc_1_1tui_1_1RenderSettings" ],
+        [ "Direction", "structocc_1_1tui_1_1Direction.html", "structocc_1_1tui_1_1Direction" ],
+        [ "RenderOptions", "structocc_1_1tui_1_1RenderOptions.html", "structocc_1_1tui_1_1RenderOptions" ],
+        [ "Frame", "structocc_1_1tui_1_1Frame.html", "structocc_1_1tui_1_1Frame" ],
+        [ "ViewerOptions", "structocc_1_1tui_1_1ViewerOptions.html", "structocc_1_1tui_1_1ViewerOptions" ]
       ] ],
       [ "xdm", "namespaceocc_1_1xdm.html", [
         [ "XDMAtomList", "structocc_1_1xdm_1_1XDMAtomList.html", "structocc_1_1xdm_1_1XDMAtomList" ],

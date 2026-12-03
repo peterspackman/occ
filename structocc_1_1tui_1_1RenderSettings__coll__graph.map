@@ -1,0 +1,5 @@
+<map id="occ::tui::RenderSettings" name="occ::tui::RenderSettings">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,181,134"/>
+<area shape="rect" id="Node000002" href="$structocc_1_1tui_1_1Theme.html" title="Chrome colours that read against the terminal&#39;s background." alt="" coords="32,5,154,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,47,96,106,90,105,91,50"/>
+</map>

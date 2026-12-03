@@ -199,6 +199,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:adbc998c55723f4de7d813ff3f01ac3e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lorentz-polarization factor for an unpolarized source.  <br /></td></tr>
 <tr class="memitem:ad0b338320e0437ad446e21bfdf406444" id="r_ad0b338320e0437ad446e21bfdf406444"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classocc_1_1crystal_1_1PowderPattern.html">PowderPattern</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0b338320e0437ad446e21bfdf406444">compute_powder_pattern</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>, const <a class="el" href="structocc_1_1crystal_1_1PowderPatternSettings.html">PowderPatternSettings</a> &amp;settings={})</td></tr>
 <tr class="memdesc:ad0b338320e0437ad446e21bfdf406444"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a powder pattern for the given crystal.  <br /></td></tr>
+<tr class="memitem:a02887befa216b53758712a5fc8f2393e" id="r_a02887befa216b53758712a5fc8f2393e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02887befa216b53758712a5fc8f2393e">cell_symmetry_mismatch</a> (const <a class="el" href="classocc_1_1crystal_1_1SpaceGroup.html">SpaceGroup</a> &amp;group, const <a class="el" href="classocc_1_1crystal_1_1UnitCell.html">UnitCell</a> &amp;cell)</td></tr>
+<tr class="memdesc:a02887befa216b53758712a5fc8f2393e"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far the cell is from having the group's symmetry: the largest change any operation makes to the metric tensor, relative to its largest element.  <br /></td></tr>
+<tr class="memitem:a1823826c229c6847113c8769facc37ca" id="r_a1823826c229c6847113c8769facc37ca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1823826c229c6847113c8769facc37ca">check_cell_symmetry</a> (const <a class="el" href="classocc_1_1crystal_1_1SpaceGroup.html">SpaceGroup</a> &amp;group, const <a class="el" href="classocc_1_1crystal_1_1UnitCell.html">UnitCell</a> &amp;cell, const std::string &amp;what, double tolerance=1e-3)</td></tr>
+<tr class="memdesc:a1823826c229c6847113c8769facc37ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logs a warning naming <span class="tt">what</span> when the cell does not have the group's symmetry (beyond <span class="tt">tolerance</span>, relative): the operations will then build molecules that do not hold together.  <br /></td></tr>
 <tr class="memitem:a3b7f0203ec0d8b393e116f7ac3edc647" id="r_a3b7f0203ec0d8b393e116f7ac3edc647"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="structocc_1_1crystal_1_1MaximalSubgroup.html">MaximalSubgroup</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b7f0203ec0d8b393e116f7ac3edc647">maximal_subgroups</a> (int space_group_number)</td></tr>
 <tr class="memdesc:a3b7f0203ec0d8b393e116f7ac3edc647"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximal subgroups of a space group.  <br /></td></tr>
 <tr class="memitem:a76b96528532878d488497b19b64374e8" id="r_a76b96528532878d488497b19b64374e8"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structocc_1_1crystal_1_1MaximalSubgroup.html">MaximalSubgroup</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76b96528532878d488497b19b64374e8">maximal_subgroups</a> (int space_group_number, <a class="el" href="#a09f76dd95223241e4a17e32f9a361fdb">SubgroupType</a> type)</td></tr>
@@ -410,6 +414,64 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a02887befa216b53758712a5fc8f2393e" name="a02887befa216b53758712a5fc8f2393e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02887befa216b53758712a5fc8f2393e">&#9670;&#160;</a></span>cell_symmetry_mismatch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double occ::crystal::cell_symmetry_mismatch </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1SpaceGroup.html">SpaceGroup</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>group</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1UnitCell.html">UnitCell</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cell</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>How far the cell is from having the group's symmetry: the largest change any operation makes to the metric tensor, relative to its largest element. </p>
+<p>Zero (to rounding) for a consistent cell; a tetragonal group on a cell with a != b, say, gives roughly |a - b| / a. </p>
+
+</div>
+</div>
+<a id="a1823826c229c6847113c8769facc37ca" name="a1823826c229c6847113c8769facc37ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1823826c229c6847113c8769facc37ca">&#9670;&#160;</a></span>check_cell_symmetry()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool occ::crystal::check_cell_symmetry </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1SpaceGroup.html">SpaceGroup</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>group</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1UnitCell.html">UnitCell</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cell</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>what</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>tolerance</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1e-3</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Logs a warning naming <span class="tt">what</span> when the cell does not have the group's symmetry (beyond <span class="tt">tolerance</span>, relative): the operations will then build molecules that do not hold together. </p>
+<p>Returns whether it fits. </p>
+
+</div>
+</div>
 <a id="aef2e149b4347613d19226988c45436d5" name="aef2e149b4347613d19226988c45436d5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aef2e149b4347613d19226988c45436d5">&#9670;&#160;</a></span>compose()</h2>
 

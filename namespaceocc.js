@@ -124,6 +124,7 @@ var namespaceocc =
     [ "sht", "namespaceocc_1_1sht.html", "namespaceocc_1_1sht" ],
     [ "slater", "namespaceocc_1_1slater.html", "namespaceocc_1_1slater" ],
     [ "solvent", "namespaceocc_1_1solvent.html", "namespaceocc_1_1solvent" ],
+    [ "tui", "namespaceocc_1_1tui.html", "namespaceocc_1_1tui" ],
     [ "xdm", "namespaceocc_1_1xdm.html", "namespaceocc_1_1xdm" ],
     [ "scf", "namespaceocc_1_1scf.html", null ],
     [ "MatTriple", "structocc_1_1MatTriple.html", "structocc_1_1MatTriple" ],

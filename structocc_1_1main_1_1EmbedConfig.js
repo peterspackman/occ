@@ -15,5 +15,6 @@ var structocc_1_1main_1_1EmbedConfig =
     [ "pair_energy_radius", "structocc_1_1main_1_1EmbedConfig.html#af6dc89ad2df6c85dbceb0f140f0cd852", null ],
     [ "use_wolf_sum", "structocc_1_1main_1_1EmbedConfig.html#acd55ea13ed1a701cd2381a5090451e1f", null ],
     [ "wolf_alpha", "structocc_1_1main_1_1EmbedConfig.html#a601873c8ad18a96436b7ada6517c93e4", null ],
-    [ "wolf_cutoff", "structocc_1_1main_1_1EmbedConfig.html#a4de89cea8eca2012fcde7f12d50ddb2b", null ]
+    [ "wolf_cutoff", "structocc_1_1main_1_1EmbedConfig.html#a4de89cea8eca2012fcde7f12d50ddb2b", null ],
+    [ "write_kmcpp", "structocc_1_1main_1_1EmbedConfig.html#a671c6c95bb338d07e57b23d37e815652", null ]
 ];

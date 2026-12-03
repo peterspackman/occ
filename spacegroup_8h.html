@@ -103,18 +103,19 @@ $(function(){initNavTree('spacegroup_8h.html','',''); });
 <code>#include &lt;map&gt;</code><br />
 <code>#include &lt;<a class="el" href="hkl_8h.html">occ/crystal/hkl.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="symmetryoperation_8h.html">occ/crystal/symmetryoperation.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="unitcell_8h.html">occ/crystal/unitcell.h</a>&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;tuple&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for spacegroup.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="spacegroup_8h__incl.svg" width="1386" height="451"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="spacegroup_8h__incl.svg" width="1410" height="451"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="spacegroup_8h__dep__incl.svg" width="6666" height="950"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="spacegroup_8h__dep__incl.svg" width="7047" height="731"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -134,6 +135,13 @@ Typedefs</h2></td></tr>
 <tr class="memitem:adde80b2176f8547db1bc556e8eeb3846" id="r_adde80b2176f8547db1bc556e8eeb3846"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1crystal.html#adde80b2176f8547db1bc556e8eeb3846">occ::crystal::SGData</a> = gemmi::SpaceGroup</td></tr>
 <tr class="memitem:ac6e3d82e4db5caf8abce0f2c0ca6a501" id="r_ac6e3d82e4db5caf8abce0f2c0ca6a501"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1crystal.html#ac6e3d82e4db5caf8abce0f2c0ca6a501">occ::crystal::IVec</a></td></tr>
 <tr class="memitem:ab6d17e19d8356947a061a4923326ab1a" id="r_ab6d17e19d8356947a061a4923326ab1a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1crystal.html#ab6d17e19d8356947a061a4923326ab1a">occ::crystal::Mat3N</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a02887befa216b53758712a5fc8f2393e" id="r_a02887befa216b53758712a5fc8f2393e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1crystal.html#a02887befa216b53758712a5fc8f2393e">occ::crystal::cell_symmetry_mismatch</a> (const <a class="el" href="classocc_1_1crystal_1_1SpaceGroup.html">SpaceGroup</a> &amp;group, const <a class="el" href="classocc_1_1crystal_1_1UnitCell.html">UnitCell</a> &amp;cell)</td></tr>
+<tr class="memdesc:a02887befa216b53758712a5fc8f2393e"><td class="mdescLeft">&#160;</td><td class="mdescRight">How far the cell is from having the group's symmetry: the largest change any operation makes to the metric tensor, relative to its largest element.  <br /></td></tr>
+<tr class="memitem:a1823826c229c6847113c8769facc37ca" id="r_a1823826c229c6847113c8769facc37ca"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1crystal.html#a1823826c229c6847113c8769facc37ca">occ::crystal::check_cell_symmetry</a> (const <a class="el" href="classocc_1_1crystal_1_1SpaceGroup.html">SpaceGroup</a> &amp;group, const <a class="el" href="classocc_1_1crystal_1_1UnitCell.html">UnitCell</a> &amp;cell, const std::string &amp;what, double tolerance=1e-3)</td></tr>
+<tr class="memdesc:a1823826c229c6847113c8769facc37ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Logs a warning naming <span class="tt">what</span> when the cell does not have the group's symmetry (beyond <span class="tt">tolerance</span>, relative): the operations will then build molecules that do not hold together.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

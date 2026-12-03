@@ -44,12 +44,13 @@ var searchData=
   ['linear_41',['Linear',['../structocc_1_1qm_1_1OrbitalSmearing.html#a26515ea8a13c53b346bfdd953513c0dca32a843da6ea40ab3b17a3421ccdf671b',1,'occ::qm::OrbitalSmearing::Linear'],['../namespaceocc_1_1core.html#af6f9457912400951cbbcec98cc5b2e35acfbaf4c160987f5ac229af3f525afb36',1,'occ::core::Linear'],['../namespaceocc_1_1core_1_1rotor.html#ae72a79f0509c18c91fbbe23883c2c2c6a47dca7f6bec6de240a2ddf49d0b85a5f',1,'occ::core::rotor::Linear']]],
   ['linearbend_42',['LinearBend',['../structocc_1_1opt_1_1Primitive.html#af24fa2ac4bab96429d2f7b728f412c1eaadaf9951f3c7551234bafcb73eea6bfc',1,'occ::opt::Primitive']]],
   ['lingaussian_43',['LinGaussian',['../namespaceocc_1_1descriptors.html#a4e8a7d6b50935cc2afc1b10755dbb5e8ac0cd52d31b392de6a21855cbfb0d49a8',1,'occ::descriptors']]],
-  ['lj_44',['LJ',['../namespaceocc_1_1elastic__fit.html#a2bc5d23df97676c1c631687652ef45bda388d9e1171b3e4aeae9adc4e26ca15ae',1,'occ::elastic_fit']]],
-  ['lj_5fa_45',['LJ_A',['../namespaceocc_1_1elastic__fit.html#a2bc5d23df97676c1c631687652ef45bda684cce8e597d42fa061d1369dc222171',1,'occ::elastic_fit']]],
-  ['lmg_46',['LMG',['../namespaceocc_1_1numint.html#adfae001d345ff26f124a72c71d63856fac6acc5eb0596138dc4ae5a2c3108bbb6',1,'occ::numint']]],
-  ['log_47',['Log',['../namespaceocc_1_1core.html#af6f9457912400951cbbcec98cc5b2e35a2b2df24d50ce1857a720db0836d538b8',1,'occ::core']]],
-  ['lowdin_48',['Lowdin',['../namespaceocc_1_1qm.html#a7f3e3a648da5b41710c02b5e839f7164a827897bed51ff121df81b3171808220d',1,'occ::qm']]],
-  ['lst_49',['LST',['../classocc_1_1io_1_1FchkWriter.html#adef69bf2291f5e23817021844e874db1a9ee00d0786f3f3e8803edf6e8416946d',1,'occ::io::FchkWriter::LST'],['../classocc_1_1qm_1_1FchkWriter.html#adef69bf2291f5e23817021844e874db1a9ee00d0786f3f3e8803edf6e8416946d',1,'occ::qm::FchkWriter::LST']]],
-  ['lu_50',['LU',['../namespaceocc_1_1elastic__fit.html#ac3e8c91ec2f8e6a091ce339e4f700e97a920d0c66f3d2ad926a6d590a5d244bd9',1,'occ::elastic_fit']]],
-  ['lumo_51',['LUMO',['../structocc_1_1isosurface_1_1OrbitalIndex.html#a7de04a530b8bbf2e95cca3ed9992f6f8abcffe56f50ef869386d23838602f9308',1,'occ::isosurface::OrbitalIndex']]]
+  ['lit_44',['Lit',['../namespaceocc_1_1tui.html#ad44f0efb1ada717af3b3ff931edcf992ae5e556ecf935270736f5e46e73db06e4',1,'occ::tui']]],
+  ['lj_45',['LJ',['../namespaceocc_1_1elastic__fit.html#a2bc5d23df97676c1c631687652ef45bda388d9e1171b3e4aeae9adc4e26ca15ae',1,'occ::elastic_fit']]],
+  ['lj_5fa_46',['LJ_A',['../namespaceocc_1_1elastic__fit.html#a2bc5d23df97676c1c631687652ef45bda684cce8e597d42fa061d1369dc222171',1,'occ::elastic_fit']]],
+  ['lmg_47',['LMG',['../namespaceocc_1_1numint.html#adfae001d345ff26f124a72c71d63856fac6acc5eb0596138dc4ae5a2c3108bbb6',1,'occ::numint']]],
+  ['log_48',['Log',['../namespaceocc_1_1core.html#af6f9457912400951cbbcec98cc5b2e35a2b2df24d50ce1857a720db0836d538b8',1,'occ::core::Log'],['../namespaceocc_1_1core.html#a0aa610e892c04535922bfbe02801c902ace0be71e33226e4c1db2bcea5959f16b',1,'occ::core::Log']]],
+  ['lowdin_49',['Lowdin',['../namespaceocc_1_1qm.html#a7f3e3a648da5b41710c02b5e839f7164a827897bed51ff121df81b3171808220d',1,'occ::qm']]],
+  ['lst_50',['LST',['../classocc_1_1io_1_1FchkWriter.html#adef69bf2291f5e23817021844e874db1a9ee00d0786f3f3e8803edf6e8416946d',1,'occ::io::FchkWriter::LST'],['../classocc_1_1qm_1_1FchkWriter.html#adef69bf2291f5e23817021844e874db1a9ee00d0786f3f3e8803edf6e8416946d',1,'occ::qm::FchkWriter::LST']]],
+  ['lu_51',['LU',['../namespaceocc_1_1elastic__fit.html#ac3e8c91ec2f8e6a091ce339e4f700e97a920d0c66f3d2ad926a6d590a5d244bd9',1,'occ::elastic_fit']]],
+  ['lumo_52',['LUMO',['../structocc_1_1isosurface_1_1OrbitalIndex.html#a7de04a530b8bbf2e95cca3ed9992f6f8abcffe56f50ef869386d23838602f9308',1,'occ::isosurface::OrbitalIndex']]]
 ];

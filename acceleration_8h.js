@@ -11,5 +11,6 @@ var acceleration_8h =
     [ "occ::driver::cosx_grid_description", "namespaceocc_1_1driver.html#a576f3a453f97d1959c360a1d7069650c", null ],
     [ "occ::driver::df_exchange_intermediate_bytes", "namespaceocc_1_1driver.html#a81c748b17dfd3e10e6b07d9183b5a77e", null ],
     [ "occ::driver::df_exchange_memory_budget", "namespaceocc_1_1driver.html#a872da57e2f48d36d2c5c5d31a6ac64d1", null ],
-    [ "occ::driver::plan_acceleration", "namespaceocc_1_1driver.html#a5829b88f4cdf883e791fa3884a6e3ddf", null ]
+    [ "occ::driver::df_store_memory_limit", "namespaceocc_1_1driver.html#af3bf5549c12671c443a7b22a9bb5ad99", null ],
+    [ "occ::driver::plan_acceleration", "namespaceocc_1_1driver.html#aca684804e5001072dd81eb597b59634c", null ]
 ];

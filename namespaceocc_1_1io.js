@@ -102,6 +102,7 @@ var namespaceocc_1_1io =
     [ "SpinorbitalKind", "namespaceocc_1_1io.html#a3af0c5c2ee6a3580eba6e1338efa0406", null ],
     [ "build", "namespaceocc_1_1io.html#a0b4154c8ab12aa7b60925e2a2b6acbe2", null ],
     [ "build", "namespaceocc_1_1io.html#a0b19dda27e50ff77a11e8e61654b1569", null ],
+    [ "for_each_crystal_block", "namespaceocc_1_1io.html#a75e2711f769f1f3c88703c936bc2cd74", null ],
     [ "from_json", "namespaceocc_1_1io.html#a8ecf2b848dc81cdc263090ae0e6c9b34", null ],
     [ "from_json", "namespaceocc_1_1io.html#a02b3b3e75ea7fd936a443c279045e74e", null ],
     [ "from_json", "namespaceocc_1_1io.html#a0438f4799abf07f15d22e71a5adac661", null ],

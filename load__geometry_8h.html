@@ -99,7 +99,8 @@ $(function(){initNavTree('load__geometry_8h.html','',''); });
   <div class="headertitle"><div class="title">load_geometry.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="molecule_8h.html">occ/core/molecule.h</a>&gt;</code><br />
+<div class="textblock"><code>#include &lt;functional&gt;</code><br />
+<code>#include &lt;<a class="el" href="molecule_8h.html">occ/core/molecule.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="crystal_8h.html">occ/crystal/crystal.h</a>&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
@@ -107,7 +108,7 @@ $(function(){initNavTree('load__geometry_8h.html','',''); });
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for load_geometry.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="load__geometry_8h__incl.svg" width="2175" height="636"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="load__geometry_8h__incl.svg" width="2288" height="636"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -126,6 +127,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a7fb33629fa205abb730a047f5968e93f" id="r_a7fb33629fa205abb730a047f5968e93f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classocc_1_1crystal_1_1Crystal.html">occ::crystal::Crystal</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1io.html#a7fb33629fa205abb730a047f5968e93f">occ::io::load_crystal</a> (const std::string &amp;filename)</td></tr>
 <tr class="memitem:a7354e81ddc00b89ce9fa990bffd3ef86" id="r_a7354e81ddc00b89ce9fa990bffd3ef86"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structocc_1_1io_1_1CrystalBlock.html">CrystalBlock</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1io.html#a7354e81ddc00b89ce9fa990bffd3ef86">occ::io::load_crystal_blocks</a> (const std::string &amp;filename)</td></tr>
 <tr class="memdesc:a7354e81ddc00b89ce9fa990bffd3ef86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every crystal in the file: one per data block of a CIF, otherwise the single structure <a class="el" href="namespaceocc_1_1io.html#a7fb33629fa205abb730a047f5968e93f">load_crystal()</a> reads.  <br /></td></tr>
+<tr class="memitem:a75e2711f769f1f3c88703c936bc2cd74" id="r_a75e2711f769f1f3c88703c936bc2cd74"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1io.html#a75e2711f769f1f3c88703c936bc2cd74">occ::io::for_each_crystal_block</a> (const std::string &amp;filename, const std::function&lt; void(<a class="el" href="structocc_1_1io_1_1CrystalBlock.html">CrystalBlock</a> &amp;&amp;)&gt; &amp;visit)</td></tr>
+<tr class="memdesc:a75e2711f769f1f3c88703c936bc2cd74"><td class="mdescLeft">&#160;</td><td class="mdescRight">As load_crystal_blocks, one block at a time, so only one crystal is in memory at once.  <br /></td></tr>
 <tr class="memitem:a07416418ded69a01d477d8c00ef8a825" id="r_a07416418ded69a01d477d8c00ef8a825"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classocc_1_1core_1_1Molecule.html">occ::core::Molecule</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1io.html#a07416418ded69a01d477d8c00ef8a825">occ::io::load_molecule</a> (const std::string &amp;filename)</td></tr>
 </table>
 </div><!-- contents -->

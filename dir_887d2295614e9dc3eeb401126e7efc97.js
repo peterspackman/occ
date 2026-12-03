@@ -2,6 +2,7 @@ var dir_887d2295614e9dc3eeb401126e7efc97 =
 [
     [ "cli_validators.h", "cli__validators_8h.html", "cli__validators_8h" ],
     [ "occ_cg.h", "occ__cg_8h.html", "occ__cg_8h" ],
+    [ "occ_compack.h", "occ__compack_8h.html", "occ__compack_8h" ],
     [ "occ_cosmors.h", "occ__cosmors_8h.html", "occ__cosmors_8h" ],
     [ "occ_cube.h", "occ__cube_8h.html", "occ__cube_8h" ],
     [ "occ_describe.h", "occ__describe_8h.html", "occ__describe_8h" ],
@@ -18,6 +19,7 @@ var dir_887d2295614e9dc3eeb401126e7efc97 =
     [ "occ_scf.h", "occ__scf_8h.html", "occ__scf_8h" ],
     [ "occ_surface_cuts.h", "occ__surface__cuts_8h.html", "occ__surface__cuts_8h" ],
     [ "occ_tb.h", "occ__tb_8h.html", "occ__tb_8h" ],
+    [ "occ_view.h", "occ__view_8h.html", "occ__view_8h" ],
     [ "properties.h", "properties_8h.html", "properties_8h" ],
     [ "version.h", "main_2version_8h.html", "main_2version_8h" ]
 ];

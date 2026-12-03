@@ -1,0 +1,5 @@
+<map id="occ::descriptors::PackingCluster" name="occ::descriptors::PackingCluster">
+<area shape="rect" id="Node000001" title="A central molecule and the molecules around it, nearest first." alt="" coords="5,123,187,168"/>
+<area shape="rect" id="Node000002" href="$structocc_1_1descriptors_1_1ClusterMolecule.html" title="One molecule of a coordination cluster." alt="" coords="7,5,185,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,64,99,123,93,122,94,68"/>
+</map>

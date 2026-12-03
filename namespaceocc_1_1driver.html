@@ -203,9 +203,10 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a872da57e2f48d36d2c5c5d31a6ac64d1" id="r_a872da57e2f48d36d2c5c5d31a6ac64d1"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a872da57e2f48d36d2c5c5d31a6ac64d1">df_exchange_memory_budget</a> ()</td></tr>
 <tr class="memdesc:a872da57e2f48d36d2c5c5d31a6ac64d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decide SCF acceleration (density fitting / COSX) for a calculation.  <br /></td></tr>
+<tr class="memitem:af3bf5549c12671c443a7b22a9bb5ad99" id="r_af3bf5549c12671c443a7b22a9bb5ad99"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3bf5549c12671c443a7b22a9bb5ad99">df_store_memory_limit</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config)</td></tr>
+<tr class="memdesc:af3bf5549c12671c443a7b22a9bb5ad99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bytes DF-K would need for its half-transformed intermediate.  <br /></td></tr>
 <tr class="memitem:a81c748b17dfd3e10e6b07d9183b5a77e" id="r_a81c748b17dfd3e10e6b07d9183b5a77e"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81c748b17dfd3e10e6b07d9183b5a77e">df_exchange_intermediate_bytes</a> (std::size_t nocc, std::size_t nbf, std::size_t ndf)</td></tr>
-<tr class="memdesc:a81c748b17dfd3e10e6b07d9183b5a77e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bytes DF-K would need for its half-transformed intermediate.  <br /></td></tr>
-<tr class="memitem:a5829b88f4cdf883e791fa3884a6e3ddf" id="r_a5829b88f4cdf883e791fa3884a6e3ddf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1driver_1_1AccelerationPlan.html">AccelerationPlan</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5829b88f4cdf883e791fa3884a6e3ddf">plan_acceleration</a> (<a class="el" href="namespaceocc_1_1io.html#a894c92adce9e11c8a1b87d617a658b50">io::RIPolicy</a> policy, const std::string &amp;orbital_basis_name, std::size_t nbf, double exact_exchange, const std::string &amp;user_df_basis, bool user_cosx, std::size_t df_exchange_bytes=0)</td></tr>
+<tr class="memitem:aca684804e5001072dd81eb597b59634c" id="r_aca684804e5001072dd81eb597b59634c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1driver_1_1AccelerationPlan.html">AccelerationPlan</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca684804e5001072dd81eb597b59634c">plan_acceleration</a> (<a class="el" href="namespaceocc_1_1io.html#a894c92adce9e11c8a1b87d617a658b50">io::RIPolicy</a> policy, const std::string &amp;orbital_basis_name, std::size_t nbf, double exact_exchange, const std::string &amp;user_df_basis, bool user_cosx, std::size_t df_exchange_bytes=0, std::size_t df_store_bytes=0, std::size_t df_store_limit=0)</td></tr>
 <tr class="memitem:a576f3a453f97d1959c360a1d7069650c" id="r_a576f3a453f97d1959c360a1d7069650c"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a576f3a453f97d1959c360a1d7069650c">cosx_grid_description</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, <a class="el" href="#aaccd909ab5d3a55c24b656951ce43ed7">AccelerationUse</a> use)</td></tr>
 <tr class="memdesc:a576f3a453f97d1959c360a1d7069650c"><td class="mdescLeft">&#160;</td><td class="mdescRight">The COSX grid apply_acceleration sets up, for the log.  <br /></td></tr>
 <tr class="memitem:a80761992c3993e1c45bb7dd35b0a7dae" id="r_a80761992c3993e1c45bb7dd35b0a7dae"><td class="memTemplParams" colspan="2">template&lt;typename Proc&gt; </td></tr>
@@ -1117,8 +1118,6 @@ template&lt;typename Proc&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Bytes DF-K would need for its half-transformed intermediate. </p>
-
 </div>
 </div>
 <a id="a872da57e2f48d36d2c5c5d31a6ac64d1" name="a872da57e2f48d36d2c5c5d31a6ac64d1"></a>
@@ -1153,7 +1152,8 @@ template&lt;typename Proc&gt; </div>
     <tr><td class="paramname">exact_exchange</td><td>fraction of exact (HF) exchange: 1.0 for HF, the hybrid mixing fraction for DFT, 0.0 for a pure GGA </td></tr>
     <tr><td class="paramname">user_df_basis</td><td>explicit &ndash;df-basis/&ndash;aux value ("" if unset) </td></tr>
     <tr><td class="paramname">user_cosx</td><td>explicit &ndash;cosx flag </td></tr>
-    <tr><td class="paramname">df_exchange_bytes</td><td>size of the DF-K intermediate, 0 if unknown</td></tr>
+    <tr><td class="paramname">df_exchange_bytes</td><td>size of the DF-K intermediate, 0 if unknown </td></tr>
+    <tr><td class="paramname">df_store_bytes</td><td>size of the stored DF-K 3-centre integrals, 0 if unknown, and df_store_limit their memory cap (0: no check)</td></tr>
   </table>
   </dd>
 </dl>
@@ -1161,6 +1161,34 @@ template&lt;typename Proc&gt; </div>
 <p>Memory budget for the DF exchange intermediate, in bytes.</p>
 <p>DF-K half-transforms the three-centre integrals into B[i][mu][P], which is nocc x nbf x ndf doubles. That intermediate cannot be blocked over the auxiliary index &ndash; K = sum_i B_i V^-1 B_i^T, and V^-1 couples every auxiliary function to every other &ndash; so its size is a hard requirement of the method rather than something an implementation can trade away.</p>
 <p>COSX needs no such intermediate, which makes it the right choice once the DF-K workspace stops fitting, independent of how many basis functions there are. </p>
+
+</div>
+</div>
+<a id="af3bf5549c12671c443a7b22a9bb5ad99" name="af3bf5549c12671c443a7b22a9bb5ad99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3bf5549c12671c443a7b22a9bb5ad99">&#9670;&#160;</a></span>df_store_memory_limit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t occ::driver::df_store_memory_limit </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>config</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Bytes DF-K would need for its half-transformed intermediate. </p>
+<p>The cap on the stored 3-centre integrals: &ndash;df-max-memory, else the engine's default. </p>
 
 </div>
 </div>
@@ -1496,8 +1524,8 @@ template&lt;typename Proc&gt; </div>
 
 </div>
 </div>
-<a id="a5829b88f4cdf883e791fa3884a6e3ddf" name="a5829b88f4cdf883e791fa3884a6e3ddf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5829b88f4cdf883e791fa3884a6e3ddf">&#9670;&#160;</a></span>plan_acceleration()</h2>
+<a id="aca684804e5001072dd81eb597b59634c" name="aca684804e5001072dd81eb597b59634c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca684804e5001072dd81eb597b59634c">&#9670;&#160;</a></span>plan_acceleration()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1538,7 +1566,17 @@ template&lt;typename Proc&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>df_exchange_bytes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>df_exchange_bytes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>df_store_bytes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>df_store_limit</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
   </td>

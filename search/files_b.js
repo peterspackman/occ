@@ -8,12 +8,13 @@ var searchData=
   ['lebedev_2eh_5',['lebedev.h',['../lebedev_8h.html',1,'']]],
   ['legendre_2eh_6',['legendre.h',['../legendre_8h.html',1,'']]],
   ['linear_5falgebra_2eh_7',['linear_algebra.h',['../linear__algebra_8h.html',1,'']]],
-  ['linear_5fhashed_5fmarching_5fcubes_2eh_8',['linear_hashed_marching_cubes.h',['../linear__hashed__marching__cubes_8h.html',1,'']]],
-  ['linear_5fhashed_5foctree_2eh_9',['linear_hashed_octree.h',['../linear__hashed__octree_8h.html',1,'']]],
-  ['linear_5fmultipole_5fcalculator_2eh_10',['linear_multipole_calculator.h',['../linear__multipole__calculator_8h.html',1,'']]],
-  ['linear_5fmultipole_5fshifter_2eh_11',['linear_multipole_shifter.h',['../linear__multipole__shifter_8h.html',1,'']]],
-  ['load_5fgeometry_2eh_12',['load_geometry.h',['../load__geometry_8h.html',1,'']]],
-  ['localization_2eh_13',['localization.h',['../localization_8h.html',1,'']]],
-  ['log_2eh_14',['log.h',['../log_8h.html',1,'']]],
-  ['logsumexp_2eh_15',['logsumexp.h',['../logsumexp_8h.html',1,'']]]
+  ['linear_5fassignment_2eh_8',['linear_assignment.h',['../linear__assignment_8h.html',1,'']]],
+  ['linear_5fhashed_5fmarching_5fcubes_2eh_9',['linear_hashed_marching_cubes.h',['../linear__hashed__marching__cubes_8h.html',1,'']]],
+  ['linear_5fhashed_5foctree_2eh_10',['linear_hashed_octree.h',['../linear__hashed__octree_8h.html',1,'']]],
+  ['linear_5fmultipole_5fcalculator_2eh_11',['linear_multipole_calculator.h',['../linear__multipole__calculator_8h.html',1,'']]],
+  ['linear_5fmultipole_5fshifter_2eh_12',['linear_multipole_shifter.h',['../linear__multipole__shifter_8h.html',1,'']]],
+  ['load_5fgeometry_2eh_13',['load_geometry.h',['../load__geometry_8h.html',1,'']]],
+  ['localization_2eh_14',['localization.h',['../localization_8h.html',1,'']]],
+  ['log_2eh_15',['log.h',['../log_8h.html',1,'']]],
+  ['logsumexp_2eh_16',['logsumexp.h',['../logsumexp_8h.html',1,'']]]
 ];

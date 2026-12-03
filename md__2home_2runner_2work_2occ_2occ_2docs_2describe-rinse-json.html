@@ -99,15 +99,15 @@ $(function(){initNavTree('md__2home_2runner_2work_2occ_2occ_2docs_2describe-rins
   <div class="headertitle"><div class="title">RINSE records from <span class="tt">occ describe</span> </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md7"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md13"></a></p>
 <p><span class="tt"><a class="el" href="namespaceocc.html">occ</a> describe</span> computes the RINSE crystal descriptor for CIF and SHELX (<span class="tt">.res</span>/<span class="tt">.ins</span>) structures. With <span class="tt">--json</span> or <span class="tt">--jsonl</span> it writes one record per structure for other programs to read:</p>
 <div class="fragment"><div class="line">occ describe landscape.cif --json rinse.json</div>
 <div class="line">occ describe *.cif *.res --jsonl rinse.jsonl --hash-words 2</div>
 </div><!-- fragment --><p>Every data block of a multi-block CIF is a structure of its own. A block or file that cannot be described, such as a data block with no unit cell, is still a record, carrying an <span class="tt">error</span> in place of <span class="tt">values</span> and <span class="tt">hash</span>, so the records line up with the input. Writing records restricts the run to RINSE, and the command only fails if no structure at all could be described.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 Missing occupancies and displacement parameters</h1>
 <p>A SHELX atom line without an occupancy is fully occupied, and one without a displacement parameter has none (U = 0), as do CIF atoms without ADPs. rinse-descriptor 3.2.0 instead fills in U = 0.1 Å², and an occupancy of 0.5, so the two differ for such files. To compare structures that do not all carry ADPs, such as predicted structures against experimental ones, give every atom the same isotropic U with <span class="tt">--fixed-uiso</span>.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 <span class="tt">--json</span></h1>
 <p>One document:</p>
 <div class="fragment"><div class="line">{</div>
@@ -135,10 +135,10 @@ Missing occupancies and displacement parameters</h1>
 <li><span class="tt">block</span>: the CIF data block name, or the file name's stem for <span class="tt">.res</span>/<span class="tt">.ins</span>. <span class="tt">index</span> is the block's position in its file, counting from 0, since block names can repeat.</li>
 <li><span class="tt">values</span>: the flattened descriptor, <span class="tt">shape[0] * shape[1]</span> numbers laid out row-major, i.e. <span class="tt">values[n * shape[1] + j]</span> is radial order <span class="tt">n</span> at angular level <span class="tt">params.l[j]</span>.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 <span class="tt">--jsonl</span></h1>
 <p>The same fields as JSON Lines, written as each structure is described: the first line is the document above without <span class="tt">records</span>, then one record per line.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
 Comparing structures</h1>
 <ul>
 <li><b>Distance:</b> the descriptor is scaled to unit length (<span class="tt">"normalisation": "l2"</span>), so Euclidean distance between <span class="tt">values</span> is monotone with cosine distance (d² = 2 − 2 cos θ). Use plain Euclidean distance on <span class="tt">values</span>, as <span class="tt">rinse --compare</span> does by default.</li>

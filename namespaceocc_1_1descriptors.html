@@ -100,10 +100,29 @@ $(function(){initNavTree('namespaceocc_1_1descriptors.html','',''); });
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:rigid" id="r_rigid"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1descriptors_1_1rigid.html">rigid</a></td></tr>
+<tr class="memdesc:namespaceocc_1_1descriptors_1_1rigid"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rigid-body pieces of the <span class="tt">Rigid</span> packing comparison (after klasp): every molecule is a placement (centroid c, orthogonal orientation M) of one body, so two placements differ by RMSD^2 = |c_a - c_b|^2 + (2/m) (tr G - max_Q tr(M_a^T M_b Q G)) with G the body's gyration tensor and Q its own symmetry operations, improper ones included (a planar body is carried onto itself by the mirror in its plane). <br /></td></tr>
+<tr class="memitem:detail" id="r_detail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc_1_1descriptors_1_1detail.html">detail</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:FastNeighborFinder" id="r_FastNeighborFinder"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1FastNeighborFinder.html">FastNeighborFinder</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Faster neighbor finding using incremental shell approach.  <a href="classocc_1_1descriptors_1_1FastNeighborFinder.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PackingSimilarityOptions" id="r_PackingSimilarityOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1PackingSimilarityOptions.html">PackingSimilarityOptions</a></td></tr>
+<tr class="memitem:MoleculeImage" id="r_MoleculeImage"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1MoleculeImage.html">MoleculeImage</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A molecule of a crystal: one of its unit cell molecules, moved by a lattice translation.  <a href="structocc_1_1descriptors_1_1MoleculeImage.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PackingMatch" id="r_PackingMatch"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1PackingMatch.html">PackingMatch</a></td></tr>
+<tr class="memitem:PackingSimilarity" id="r_PackingSimilarity"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1PackingSimilarity.html">PackingSimilarity</a></td></tr>
+<tr class="memitem:ClusterMolecule" id="r_ClusterMolecule"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1ClusterMolecule.html">ClusterMolecule</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One molecule of a coordination cluster.  <a href="structocc_1_1descriptors_1_1ClusterMolecule.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PackingCluster" id="r_PackingCluster"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1PackingCluster.html">PackingCluster</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A central molecule and the molecules around it, nearest first.  <a href="structocc_1_1descriptors_1_1PackingCluster.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PreparedPacking" id="r_PreparedPacking"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1PreparedPacking.html">PreparedPacking</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A crystal ready to compare: its coordination clusters and everything else a comparison needs that does not depend on the other crystal.  <a href="classocc_1_1descriptors_1_1PreparedPacking.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PackingComparer" id="r_PackingComparer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1PackingComparer.html">PackingComparer</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares crystals of one compound, each prepared once: preparing is most of the work, so comparing many pairs costs little more than preparing each structure.  <a href="classocc_1_1descriptors_1_1PackingComparer.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PointwiseDistanceDistributionConfig" id="r_PointwiseDistanceDistributionConfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structocc_1_1descriptors_1_1PointwiseDistanceDistributionConfig.html">PointwiseDistanceDistributionConfig</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configuration for Pointwise Distance Distribution calculations.  <a href="structocc_1_1descriptors_1_1PointwiseDistanceDistributionConfig.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PointwiseDistanceDistribution" id="r_PointwiseDistanceDistribution"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1PointwiseDistanceDistribution.html">PointwiseDistanceDistribution</a></td></tr>
@@ -117,6 +136,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RINSE &ndash; Reciprocal-space INvariant Spectral Embedding.  <a href="classocc_1_1descriptors_1_1Rinse.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SortedKDistances" id="r_SortedKDistances"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1SortedKDistances.html">SortedKDistances</a></td></tr>
 <tr class="memitem:Steinhardt" id="r_Steinhardt"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1Steinhardt.html">Steinhardt</a></td></tr>
+<tr class="memitem:Crystal" id="r_Crystal"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1descriptors_1_1Crystal.html">Crystal</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A class representing a crystal structure.  <a href="classocc_1_1descriptors_1_1Crystal.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -131,6 +152,11 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
+<tr class="memitem:aab2fe8b61f1d9bc61da07496c01f8998" id="r_aab2fe8b61f1d9bc61da07496c01f8998"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab2fe8b61f1d9bc61da07496c01f8998">PackingMethod</a> { <a class="el" href="#aab2fe8b61f1d9bc61da07496c01f8998ac91f1aa2f7e89690894a42a33d65c3d5">Compack</a>
+, <a class="el" href="#aab2fe8b61f1d9bc61da07496c01f8998ac7207657aba5dfd2e5b0ca3f35cd8c26">Rigid</a>
+, <a class="el" href="#aab2fe8b61f1d9bc61da07496c01f8998a6b551379c3c0b59326abdaf3b4395bd3">Overlay</a>
+ }</td></tr>
+<tr class="memdesc:aab2fe8b61f1d9bc61da07496c01f8998"><td class="mdescLeft">&#160;</td><td class="mdescRight">How two coordination clusters are compared.  <a href="#aab2fe8b61f1d9bc61da07496c01f8998">More...</a><br /></td></tr>
 <tr class="memitem:a4e8a7d6b50935cc2afc1b10755dbb5e8" id="r_a4e8a7d6b50935cc2afc1b10755dbb5e8"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e8a7d6b50935cc2afc1b10755dbb5e8">RinseRadialBasis</a> { <a class="el" href="#a4e8a7d6b50935cc2afc1b10755dbb5e8adef2c8cd253525ae0323e17f18a22c89">CVGaussian</a>
 , <a class="el" href="#a4e8a7d6b50935cc2afc1b10755dbb5e8ac0cd52d31b392de6a21855cbfb0d49a8">LinGaussian</a>
  }</td></tr>
@@ -141,6 +167,16 @@ Functions</h2></td></tr>
 <tr class="memitem:acaba97e817771dcad72be736ad51c1b9" id="r_acaba97e817771dcad72be736ad51c1b9"><td class="memTemplParams" colspan="2">template&lt;int MaxK = 256&gt; </td></tr>
 <tr class="memitem:acaba97e817771dcad72be736ad51c1b9 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaba97e817771dcad72be736ad51c1b9">find_multiple_k_nearest</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">crystal::Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>, const <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &amp;query_points, int k, <a class="el" href="namespaceocc.html#a13aba22f8c5f50f4866113eeab576b31">Mat</a> &amp;out_distances)</td></tr>
 <tr class="memdesc:acaba97e817771dcad72be736ad51c1b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convenient wrapper for multiple query points.  <br /></td></tr>
+<tr class="memitem:ab435490abc8d4bb28be0db38d9e249f0" id="r_ab435490abc8d4bb28be0db38d9e249f0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab435490abc8d4bb28be0db38d9e249f0">heavy_atoms_suffice</a> (const <a class="el" href="namespaceocc.html#ac6e3d82e4db5caf8abce0f2c0ca6a501">IVec</a> &amp;atomic_numbers, const <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &amp;positions)</td></tr>
+<tr class="memdesc:ab435490abc8d4bb28be0db38d9e249f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a molecule's heavy atoms alone fix its orientation: not when there are fewer than two, or when they lie on one line and a hydrogen does not.  <br /></td></tr>
+<tr class="memitem:ac7589e489eeb9dc9b7f7a9c3ae906a29" id="r_ac7589e489eeb9dc9b7f7a9c3ae906a29"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1descriptors_1_1PackingCluster.html">PackingCluster</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7589e489eeb9dc9b7f7a9c3ae906a29">packing_cluster</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>, int central, int n, double radius, bool heavy_only)</td></tr>
+<tr class="memdesc:ac7589e489eeb9dc9b7f7a9c3ae906a29"><td class="mdescLeft">&#160;</td><td class="mdescRight">The coordination cluster around unit cell molecule <span class="tt">central</span>: its <span class="tt">n</span> nearest neighbours by centroid of the counted atoms (heavy atoms with <span class="tt">heavy_only</span>, else all) within <span class="tt">radius</span>, widened up to 40 Angstrom when it holds fewer than <span class="tt">n</span>, and every further one tied with the nth within 1e-4 Angstrom.  <br /></td></tr>
+<tr class="memitem:af1061817442ad509ff7e1bfd7104b269" id="r_af1061817442ad509ff7e1bfd7104b269"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af1061817442ad509ff7e1bfd7104b269">candidate_pool_size</a> (int n)</td></tr>
+<tr class="memdesc:af1061817442ad509ff7e1bfd7104b269"><td class="mdescLeft">&#160;</td><td class="mdescRight">How many neighbours the compared cluster offers when the reference has n, so a counterpart just beyond its own nth-nearest can still match.  <br /></td></tr>
+<tr class="memitem:a4dbf1de8124901837d203bbb3f8e0b3c" id="r_a4dbf1de8124901837d203bbb3f8e0b3c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4dbf1de8124901837d203bbb3f8e0b3c">has_improper_symmetry</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>)</td></tr>
+<tr class="memdesc:a4dbf1de8124901837d203bbb3f8e0b3c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether the crystal's space group has an improper operation (inversion, mirror, glide): then the mirror image of any coordination cluster is a cluster of the same crystal, and an overlay through an inversion is safe.  <br /></td></tr>
+<tr class="memitem:abf9e2baa9ae27ae78b4516bbd09a7a53" id="r_abf9e2baa9ae27ae78b4516bbd09a7a53"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1descriptors_1_1PackingSimilarity.html">PackingSimilarity</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf9e2baa9ae27ae78b4516bbd09a7a53">compare_packing</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;a, const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;b, const <a class="el" href="structocc_1_1descriptors_1_1PackingSimilarityOptions.html">PackingSimilarityOptions</a> &amp;options={})</td></tr>
+<tr class="memdesc:abf9e2baa9ae27ae78b4516bbd09a7a53"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare crystal <span class="tt">a</span>'s packing with crystal <span class="tt">b</span>'s: overlay coordination clusters and count the reference neighbours that find a counterpart.  <br /></td></tr>
 <tr class="memitem:a02e12919ee75dcd01f8f439f435a443e" id="r_a02e12919ee75dcd01f8f439f435a443e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1descriptors_1_1ReflectionList.html">ReflectionList</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02e12919ee75dcd01f8f439f435a443e">rinse_reflections</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">crystal::Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>, const <a class="el" href="structocc_1_1descriptors_1_1RinseParams.html">RinseParams</a> &amp;params={})</td></tr>
 <tr class="memdesc:a02e12919ee75dcd01f8f439f435a443e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumerate the resolution sphere and compute reflection intensities.  <br /></td></tr>
 <tr class="memitem:ad0cb76e4e52003ae984c0a314dcc539a" id="r_ad0cb76e4e52003ae984c0a314dcc539a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceocc.html#a13aba22f8c5f50f4866113eeab576b31">Mat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0cb76e4e52003ae984c0a314dcc539a">rinse_radial_basis</a> (Eigen::Ref&lt; const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &gt; q, const <a class="el" href="structocc_1_1descriptors_1_1RinseParams.html">RinseParams</a> &amp;params)</td></tr>
@@ -270,6 +306,40 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="aab2fe8b61f1d9bc61da07496c01f8998" name="aab2fe8b61f1d9bc61da07496c01f8998"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab2fe8b61f1d9bc61da07496c01f8998">&#9670;&#160;</a></span>PackingMethod</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#aab2fe8b61f1d9bc61da07496c01f8998">occ::descriptors::PackingMethod</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How two coordination clusters are compared. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aab2fe8b61f1d9bc61da07496c01f8998ac91f1aa2f7e89690894a42a33d65c3d5" name="aab2fe8b61f1d9bc61da07496c01f8998ac91f1aa2f7e89690894a42a33d65c3d5"></a>Compack&#160;</td><td class="fielddoc"><p>As published (Chisholm and Motherwell, J. </p>
+<p>Appl. Cryst. 38, 228 (2005)): molecules matched by elements and bonds, the packing by short intermolecular distances within a relative tolerance, searched exhaustively; RMSD afterwards from an overlay of the matched atoms. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aab2fe8b61f1d9bc61da07496c01f8998ac7207657aba5dfd2e5b0ca3f35cd8c26" name="aab2fe8b61f1d9bc61da07496c01f8998ac7207657aba5dfd2e5b0ca3f35cd8c26"></a>Rigid&#160;</td><td class="fielddoc"><p>Every molecule fitted to one reference rigid body; neighbours matched by a closed-form per-molecule RMSD in the overlaid frame (as klasp and chmpy). </p>
+<p>Fast; one compound whose molecules fit the body. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aab2fe8b61f1d9bc61da07496c01f8998a6b551379c3c0b59326abdaf3b4395bd3" name="aab2fe8b61f1d9bc61da07496c01f8998a6b551379c3c0b59326abdaf3b4395bd3"></a>Overlay&#160;</td><td class="fielddoc"><p>Neighbours matched by per-molecule RMSD over their own atoms, with the atom correspondence solved for each pair (as cebuns). </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a4e8a7d6b50935cc2afc1b10755dbb5e8" name="a4e8a7d6b50935cc2afc1b10755dbb5e8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4e8a7d6b50935cc2afc1b10755dbb5e8">&#9670;&#160;</a></span>RinseRadialBasis</h2>
 
@@ -304,6 +374,61 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="af1061817442ad509ff7e1bfd7104b269" name="af1061817442ad509ff7e1bfd7104b269"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af1061817442ad509ff7e1bfd7104b269">&#9670;&#160;</a></span>candidate_pool_size()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int occ::descriptors::candidate_pool_size </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>How many neighbours the compared cluster offers when the reference has n, so a counterpart just beyond its own nth-nearest can still match. </p>
+
+</div>
+</div>
+<a id="abf9e2baa9ae27ae78b4516bbd09a7a53" name="abf9e2baa9ae27ae78b4516bbd09a7a53"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf9e2baa9ae27ae78b4516bbd09a7a53">&#9670;&#160;</a></span>compare_packing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structocc_1_1descriptors_1_1PackingSimilarity.html">PackingSimilarity</a> occ::descriptors::compare_packing </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structocc_1_1descriptors_1_1PackingSimilarityOptions.html">PackingSimilarityOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Compare crystal <span class="tt">a</span>'s packing with crystal <span class="tt">b</span>'s: overlay coordination clusters and count the reference neighbours that find a counterpart. </p>
+
+</div>
+</div>
 <a id="acaba97e817771dcad72be736ad51c1b9" name="acaba97e817771dcad72be736ad51c1b9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acaba97e817771dcad72be736ad51c1b9">&#9670;&#160;</a></span>find_multiple_k_nearest()</h2>
 
@@ -336,6 +461,86 @@ template&lt;int MaxK = 256&gt; </div>
 </div><div class="memdoc">
 
 <p>Convenient wrapper for multiple query points. </p>
+
+</div>
+</div>
+<a id="a4dbf1de8124901837d203bbb3f8e0b3c" name="a4dbf1de8124901837d203bbb3f8e0b3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4dbf1de8124901837d203bbb3f8e0b3c">&#9670;&#160;</a></span>has_improper_symmetry()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool occ::descriptors::has_improper_symmetry </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>crystal</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether the crystal's space group has an improper operation (inversion, mirror, glide): then the mirror image of any coordination cluster is a cluster of the same crystal, and an overlay through an inversion is safe. </p>
+
+</div>
+</div>
+<a id="ab435490abc8d4bb28be0db38d9e249f0" name="ab435490abc8d4bb28be0db38d9e249f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab435490abc8d4bb28be0db38d9e249f0">&#9670;&#160;</a></span>heavy_atoms_suffice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool occ::descriptors::heavy_atoms_suffice </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="namespaceocc.html#ac6e3d82e4db5caf8abce0f2c0ca6a501">IVec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>atomic_numbers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>positions</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether a molecule's heavy atoms alone fix its orientation: not when there are fewer than two, or when they lie on one line and a hydrogen does not. </p>
+
+</div>
+</div>
+<a id="ac7589e489eeb9dc9b7f7a9c3ae906a29" name="ac7589e489eeb9dc9b7f7a9c3ae906a29"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7589e489eeb9dc9b7f7a9c3ae906a29">&#9670;&#160;</a></span>packing_cluster()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structocc_1_1descriptors_1_1PackingCluster.html">PackingCluster</a> occ::descriptors::packing_cluster </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">Crystal</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>crystal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>central</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>heavy_only</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The coordination cluster around unit cell molecule <span class="tt">central</span>: its <span class="tt">n</span> nearest neighbours by centroid of the counted atoms (heavy atoms with <span class="tt">heavy_only</span>, else all) within <span class="tt">radius</span>, widened up to 40 Angstrom when it holds fewer than <span class="tt">n</span>, and every further one tied with the nth within 1e-4 Angstrom. </p>
 
 </div>
 </div>
