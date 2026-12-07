@@ -1,0 +1,35 @@
+# generated using pymatgen
+data_FORMAM
+_symmetry_space_group_name_H-M   P2_1/c
+_cell_length_a   3.57681622
+_cell_length_b   8.92528136
+_cell_length_c   7.22612929
+_cell_angle_alpha   90.00000000
+_cell_angle_beta   108.98080972
+_cell_angle_gamma   90.00000000
+_symmetry_Int_Tables_number   14
+_chemical_formula_structural   H3CNO
+_chemical_formula_sum   'H12 C4 N4 O4'
+_cell_volume   218.14456301
+_cell_formula_units_Z   4
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+  2  '-x, -y, -z'
+  3  '-x, y+1/2, -z+1/2'
+  4  'x, -y+1/2, z+1/2'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+  H  H0  4  0.04217982  0.24301903  0.85331071  1
+  H  H1  4  0.15329700  0.58744367  0.39228583  1
+  H  H2  4  0.38736849  0.13132292  0.51276021  1
+  C  C3  4  0.07871714  0.05249693  0.24226423  1
+  N  N4  4  0.17672578  0.15465009  0.38112956  1
+  O  O5  4  0.23000062  0.57382697  0.75289218  1

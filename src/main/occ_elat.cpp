@@ -9,6 +9,9 @@
 #include <occ/driver/monomer_wavefunctions.h>
 #include <occ/elastic_fit/elastic_fitting.h>
 #include <occ/interaction/ce_energy_model.h>
+#include <occ/main/crystal_relax.h>
+#include <occ/main/occ_desxff.h>
+#include <occ/main/occ_ropt.h>
 #include <occ/interaction/external_energy_model.h>
 #include <occ/interaction/interaction_json.h>
 #include <occ/interaction/lattice_energy.h>
@@ -154,7 +157,9 @@ inline void set_charges_and_multiplicities(const std::string &charge_string,
   }
 }
 
-void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
+void calculate_lattice_energy(const LatticeConvergenceSettings settings,
+                              const occ::main::CrystalRelaxOptions &relax,
+                              const occ::main::DmaLatticeSettings &dma) {
   std::string filename = settings.crystal_filename;
   std::string basename = fs::path(filename).stem().string();
   Crystal c = read_crystal(filename);
@@ -183,6 +188,21 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
   set_charges_and_multiplicities(settings.charge_string, settings.multiplicity_string, molecules);
   occ::log::info("Symmetry unique molecules in {}: {}", filename,
                  molecules.size());
+
+  if (settings.model_name == "desxff") {
+    occ::main::run_desxff_lattice_energy(
+        c, molecules, {settings.desxff_model_filename, relax}, basename);
+    return;
+  }
+  if (settings.model_name == "dma") {
+    occ::main::run_dma_lattice_energy(filename, dma, relax, basename);
+    return;
+  }
+  if (relax.active())
+    throw std::runtime_error(fmt::format(
+        "relaxation needs an energy model with gradients and stresses ('-m "
+        "desxff' or '-m dma'); '-m {}' sums pair energies and has neither",
+        settings.model_name));
 
   std::vector<Wavefunction> wfns;
   occ::log::info("Calculating symmetry unique dimers");
@@ -331,9 +351,31 @@ CLI::App *add_elat_subcommand(CLI::App &app) {
   elat->add_option("crystal", config->crystal_filename,
                    "input crystal structure (CIF)")
       ->required();
+  auto relax = std::make_shared<occ::main::CrystalRelaxOptions>();
+  auto dma = std::make_shared<occ::main::DmaLatticeSettings>();
   elat->add_option("-m,--model", config->model_name,
                    "energy model: ce-b3lyp (default), ce-hf, ce-1p, ce-2p, "
-                   "ce-5p, or gfn2 (also gfn2-xtb, xtb) for tight binding");
+                   "ce-5p, desxff (a DES-XFF force field), dma (distributed "
+                   "multipoles with Buckingham repulsion-dispersion), or "
+                   "gfn2 (also gfn2-xtb, xtb) for tight binding");
+  elat->add_option("--desxff-model", config->desxff_model_filename,
+                   "DES-XFF model file for '-m desxff' (default: derive "
+                   "model0 from wB97X/def2-SVPD monomers)");
+  elat->add_option("--dma-level", dma->level,
+                   "'-m dma': the monomer wavefunction level behind the "
+                   "multipoles (default ce-b3lyp)");
+  elat->add_option("--dma-cutoff", dma->neighbor_radius,
+                   "'-m dma': neighbour cutoff, Angstrom (default 20)");
+  elat->add_option("--dma-max-order", dma->max_interaction_order,
+                   "'-m dma': highest multipole interaction order lA+lB "
+                   "(default 4)");
+  elat->add_option("--dma-switch", dma->switch_width,
+                   "'-m dma': Angstrom below the cutoff over which pair "
+                   "interactions switch smoothly to zero (default 1; 0: hard "
+                   "cutoff as DMACRYS, not smooth enough to relax)");
+  elat->add_flag("--dma-no-ewald", [dma](int64_t) { dma->use_ewald = false; },
+                 "'-m dma': no Ewald sum for the charges and dipoles");
+  occ::main::add_crystal_relax_options(elat, *relax);
   elat->add_option(
       "--json", config->output_json_filename,
       "JSON filename for output (default: {basename}_elat_results.json)");
@@ -370,20 +412,22 @@ CLI::App *add_elat_subcommand(CLI::App &app) {
                  "run elastic tensor fitting after lattice energy calculation");
 
   elat->fallthrough();
-  elat->callback([config, use_xtb]() {
+  elat->callback([config, use_xtb, relax, dma]() {
     if (*use_xtb) {
       config->model_name = "xtb";
     }
     if (!config->external_command.empty()) {
       config->model_name = "external";
     }
-    run_elat_subcommand(*config);
+    run_elat_subcommand(*config, *relax, *dma);
   });
   return elat;
 }
 
-void run_elat_subcommand(const LatticeConvergenceSettings &settings) {
-  calculate_lattice_energy(settings);
+void run_elat_subcommand(const LatticeConvergenceSettings &settings,
+                         const CrystalRelaxOptions &relax,
+                         const DmaLatticeSettings &dma) {
+  calculate_lattice_energy(settings, relax, dma);
 }
 
 } // namespace occ::main

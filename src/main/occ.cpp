@@ -10,6 +10,7 @@
 #include <occ/main/occ_compack.h>
 #include <occ/main/occ_cube.h>
 #include <occ/main/occ_describe.h>
+#include <occ/main/occ_desxff.h>
 #include <occ/main/occ_dimers.h>
 #include <occ/main/occ_dma.h>
 #include <occ/main/occ_elastic.h>
@@ -97,6 +98,7 @@ int main(int argc, char *argv[]) {
   auto *compack = occ::main::add_compack_subcommand(app);
   auto *cube = occ::main::add_cube_subcommand(app);
   auto *describe = occ::main::add_describe_subcommand(app);
+  occ::main::add_desxff_subcommand(app);
   auto *cosmors = occ::main::add_cosmors_subcommand(app);
   auto *dimers = occ::main::add_dimers_subcommand(app);
   auto *dma = occ::main::add_dma_subcommand(app);

@@ -53,6 +53,10 @@ add_executable(crystal_tests "${CMAKE_CURRENT_SOURCE_DIR}/crystal_tests.cpp")
 target_link_libraries(crystal_tests PRIVATE occ_crystal Catch2::Catch2WithMain Threads::Threads)
 occ_discover_tests(crystal_tests)
 
+add_executable(crystal_relax_tests "${CMAKE_CURRENT_SOURCE_DIR}/crystal_relax_tests.cpp")
+target_link_libraries(crystal_relax_tests PRIVATE occ_crystal occ_io occ_main Catch2::Catch2WithMain Threads::Threads)
+target_compile_definitions(crystal_relax_tests PRIVATE OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+occ_discover_tests(crystal_relax_tests)
 
 add_executable(dft_tests "${CMAKE_CURRENT_SOURCE_DIR}/dft_tests.cpp")
 target_link_libraries(dft_tests PRIVATE occ_dft occ_qm Catch2::Catch2WithMain Threads::Threads)
@@ -265,6 +269,7 @@ add_custom_target(all_tests ALL
     DEPENDS
         core_tests
         crystal_tests
+        crystal_relax_tests
         dft_tests
         dft_gradient_tests
         isolated_xc_tests

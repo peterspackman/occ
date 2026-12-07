@@ -23,6 +23,10 @@ struct LatticeConvergenceSettings {
   /// run reuses them. Off keeps them in memory for this run only.
   bool cache_pair_energies{true};
 
+  /// "desxff" model: the model file (one template per symmetry-unique
+  /// molecule, in occ's atom order); empty derives model0.
+  std::string desxff_model_filename{};
+
   // Elastic fitting options
   bool run_elastic_fitting{false};
   std::string elastic_output_file{"elastic_tensor.txt"};

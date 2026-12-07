@@ -11,6 +11,8 @@ add_library(
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_cube.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_dimers.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_describe.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/crystal_relax.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/occ_desxff.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_dma.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_elat.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/occ_elastic_fit.cpp"
@@ -42,6 +44,7 @@ target_link_libraries(
         occ_driver
         occ_solvent
         occ_interaction
+        occ_desxff
         occ_isosurface
         occ_crystal
         occ_slater
@@ -68,6 +71,7 @@ target_link_libraries(
         occ_driver
         occ_solvent
         occ_interaction
+        occ_desxff
         occ_isosurface
         occ_crystal
         occ_slater
