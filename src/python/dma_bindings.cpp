@@ -12,6 +12,8 @@
 #include <occ/dma/linear_multipole_shifter.h>
 #include <occ/dma/mult.h>
 #include <occ/dma/multipole_calculator.h>
+#include <occ/dma/spherical_atom.h>
+#include <occ/dma/stockholder.h>
 #include <occ/driver/dma_driver.h>
 #include <occ/driver/population.h>
 #include <occ/qm/wavefunction.h>
@@ -251,6 +253,124 @@ nb::module_ register_dma_bindings(nb::module_ &m) {
   m.def("write_punch_file", &occ::driver::DMADriver::write_punch_file,
         "filename"_a, "result"_a, "sites"_a,
         "Write GDMA-compatible punch file from DMA results");
+
+  // stockholder partitioning (Hirshfeld, ISA) into spherical atoms
+  nb::class_<SphericalAtom>(m, "SphericalAtom",
+                            "Spherical atomic charge distribution: point "
+                            "nucleus + radial electron density.")
+      .def(nb::init<>())
+      .def_static("thakkar", &SphericalAtom::thakkar, "atomic_number"_a,
+                  "Free (neutral) Thakkar atom.")
+      .def("rho", &SphericalAtom::rho, "r"_a)
+      .def("enclosed_electrons", &SphericalAtom::enclosed_electrons, "r"_a)
+      .def("effective_charge", &SphericalAtom::effective_charge, "r"_a,
+           "Q_eff(r) = Z - N(r), i.e. r^2 * E_field(r) by Gauss's law.")
+      .def("potential", &SphericalAtom::potential, "r"_a)
+      .def("g_kernel", &SphericalAtom::g_kernel, "r"_a)
+      .def_prop_ro("net_charge", &SphericalAtom::net_charge)
+      .def_prop_ro("num_electrons", &SphericalAtom::num_electrons)
+      .def_prop_ro("nuclear_charge", &SphericalAtom::nuclear_charge,
+                   "Screened nuclear charge (Z - ECP core), NOT an element "
+                   "number: iodine with def2-ECP reports 25.");
+
+  m.def("spherical_pair_energy", &spherical_pair_energy, "a"_a, "b"_a, "R"_a,
+        "Exact Coulomb interaction of two spherical atoms at separation R "
+        "(bohr). Penetration exact; tends to q_a q_b / R at long range.");
+
+  nb::enum_<StockholderPartition>(m, "StockholderPartition",
+                                  "Stockholder partition for the atomic "
+                                  "densities.")
+      .value("Hirshfeld", StockholderPartition::Hirshfeld,
+             "Thakkar free-atom weights, applied once.")
+      .value("ISA", StockholderPartition::ISA,
+             "Iterated Stockholder Atoms: weights iterated until each equals "
+             "its own atom's spherical average. Minimises the aspherical "
+             "remainder, which is the only part of E_ES this model "
+             "approximates.");
+
+  nb::class_<StockholderSettings>(m, "StockholderSettings")
+      .def(nb::init<>())
+      .def_rw("num_radial_sample", &StockholderSettings::num_radial_sample)
+      .def_rw("r_min", &StockholderSettings::r_min)
+      .def_rw("r_max", &StockholderSettings::r_max)
+      .def_rw("lebedev_points", &StockholderSettings::lebedev_points)
+      .def_rw("num_radial_fine", &StockholderSettings::num_radial_fine)
+      .def_rw("r_max_fine", &StockholderSettings::r_max_fine)
+      .def_rw("max_rank", &StockholderSettings::max_rank)
+      .def_rw("partition", &StockholderSettings::partition)
+      .def_rw("isa_max_iterations", &StockholderSettings::isa_max_iterations)
+      .def_rw("isa_charge_tolerance", &StockholderSettings::isa_charge_tolerance)
+      .def_rw("shape_isovalue", &StockholderSettings::shape_isovalue)
+      .def_rw("screening_threshold", &StockholderSettings::screening_threshold)
+      .def_rw("proatom_screening_threshold",
+              &StockholderSettings::proatom_screening_threshold);
+
+  nb::class_<StockholderAtoms>(m, "StockholderAtoms",
+                             "A molecule's stockholder atoms: spherically-"
+                             "averaged atomic densities + aspherical multipoles.")
+      .def_ro("atomic_numbers", &StockholderAtoms::atomic_numbers)
+      .def_rw("positions", &StockholderAtoms::positions,
+              "Atom positions (3, n) in bohr. Writable so a cached monomer can "
+              "be translated in place, keeping it consistent with the "
+              "wavefunction it was built from.")
+      .def_prop_ro("atoms",
+                   [](const StockholderAtoms &h)
+                       -> const std::vector<SphericalAtom> & {
+                     return h.atoms.vec();
+                   },
+                   nb::rv_policy::reference_internal)
+      .def_ro("multipoles", &StockholderAtoms::multipoles)
+      .def_ro("charges", &StockholderAtoms::charges)
+      .def_ro("nuclear_charges", &StockholderAtoms::nuclear_charges)
+      .def_ro("channel_radii", &StockholderAtoms::channel_radii)
+      .def_ro("shape_channels", &StockholderAtoms::shape_channels,
+              "Per-atom angular channels of the total density in the monomer "
+              "body frame, (9, n_radii): real spherical harmonics through l=2.")
+      .def_ro("shape_shift", &StockholderAtoms::shape_shift,
+              "Direction-dependent wall shift (25, n_atoms) in bohr, as real "
+              "spherical harmonic coefficients through l=4 in the body frame. "
+              "delta(Omega) = <sigma> - sigma(Omega) for the isodensity radius "
+              "sigma; the l=0 coefficient is zero by construction.")
+      .def_ro("proatom_radii", &StockholderAtoms::proatom_radii,
+              "Radial grid (bohr) of the partition's pro-atom densities.")
+      .def_prop_ro("proatom_densities",
+                   [](const StockholderAtoms &h) {
+                     return h.proatom_densities
+                                ? *h.proatom_densities
+                                : std::vector<occ::Vec>{};
+                   },
+                   "The partition's converged pro-atom densities (ISA weight "
+                   "functions, or Thakkar free atoms for the Hirshfeld "
+                   "partition). Pass to XDM.set_proatom_densities so the "
+                   "dispersion is partitioned like the rest of the model.")
+      .def_ro("isa_converged", &StockholderAtoms::isa_converged,
+              "Did the ISA fixed point converge? True for Hirshfeld, which "
+              "does not iterate. Check it: the C++ warning is below the "
+              "default log level here.")
+      .def_ro("isa_iterations", &StockholderAtoms::isa_iterations)
+      .def_ro("isa_change", &StockholderAtoms::isa_change,
+              "Largest atomic population change in the last Newton step (electrons).")
+      .def_ro("rotation", &StockholderAtoms::rotation)
+      .def("renormalize_charges", &StockholderAtoms::renormalize_charges,
+           "target_charges"_a,
+           "Pin each atom's net charge to target_charges (e.g. XDM Hirshfeld "
+           "charges) by rescaling its spherical density; lets the build grid be "
+           "coarse without a charge leak.");
+
+  m.def("wall_shift",
+        [](const StockholderAtoms &h, size_t a, const occ::Vec3 &u) {
+          return wall_shift(h, a, u.normalized());
+        },
+        "atoms"_a, "atom"_a, "direction"_a,
+        "Anisotropic wall shift (bohr) for one atom along a LAB-frame "
+        "direction, normalised here. Positive means the wall is pushed out, "
+        "i.e. that direction is flattened relative to the atom's mean.");
+
+  m.def("build_stockholder_atoms", &build_stockholder_atoms, "wavefunction"_a,
+        "settings"_a = StockholderSettings{},
+        "Spherically average each Hirshfeld atom of a monomer wavefunction.");
+  m.def("density_overlap", &density_overlap, "a"_a, "b"_a, "R"_a,
+        "Density overlap int rho_a rho_b of two spherical atoms R bohr apart.");
 
   return m;
 }

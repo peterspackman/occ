@@ -53,6 +53,7 @@ add_executable(crystal_tests "${CMAKE_CURRENT_SOURCE_DIR}/crystal_tests.cpp")
 target_link_libraries(crystal_tests PRIVATE occ_crystal Catch2::Catch2WithMain Threads::Threads)
 occ_discover_tests(crystal_tests)
 
+
 add_executable(dft_tests "${CMAKE_CURRENT_SOURCE_DIR}/dft_tests.cpp")
 target_link_libraries(dft_tests PRIVATE occ_dft occ_qm Catch2::Catch2WithMain Threads::Threads)
 target_compile_definitions(dft_tests PRIVATE OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
@@ -65,6 +66,11 @@ occ_discover_tests(dft_gradient_tests)
 add_executable(isolated_xc_tests "${CMAKE_CURRENT_SOURCE_DIR}/isolated_xc_tests.cpp")
 target_link_libraries(isolated_xc_tests PRIVATE occ_dft occ_qm Catch2::Catch2WithMain Threads::Threads)
 occ_discover_tests(isolated_xc_tests)
+
+add_executable(stockholder_tests "${CMAKE_CURRENT_SOURCE_DIR}/stockholder_tests.cpp")
+target_link_libraries(stockholder_tests PRIVATE occ_dma Catch2::Catch2WithMain Threads::Threads)
+occ_discover_tests(stockholder_tests)
+
 
 add_executable(disp_tests "${CMAKE_CURRENT_SOURCE_DIR}/disp_tests.cpp")
 target_link_libraries(disp_tests PRIVATE occ_disp Catch2::Catch2WithMain Threads::Threads)
