@@ -1,4 +1,6 @@
 #include <cmath>
+#include <fmt/core.h>
+#include <stdexcept>
 #include <occ/core/constants.h>
 #include <occ/core/log.h>
 #include <occ/core/units.h>
@@ -170,12 +172,31 @@ void WolfSum::initialize(const crystal::Crystal &crystal,
                          const EnergyModelBase &energy_model) {
 
   auto asym_mols = crystal.symmetry_unique_molecules();
-  m_asym_charges = Vec(crystal.asymmetric_unit().size());
   m_charge_self_energies.resize(asym_mols.size());
   m_electric_field_values.clear();
   m_total_energy = 0.0;
 
   const auto &partial_charges = energy_model.partial_charges();
+
+  // A model that supplies no partial charges cannot be accelerated with a Wolf
+  // sum. Without this the loop below simply never runs and every asymmetric
+  // charge keeps whatever was in the freshly allocated vector, so the self and
+  // pair energies come out of uninitialised memory rather than erroring.
+  if (partial_charges.empty()) {
+    throw std::runtime_error(
+        "Wolf summation requires an energy model with atomic partial charges, "
+        "and this one provides none. Run without --wolf.");
+  }
+  if (partial_charges.size() != asym_mols.size()) {
+    throw std::runtime_error(fmt::format(
+        "Wolf summation: energy model supplied charges for {} molecules but "
+        "the crystal has {} symmetry-unique molecules",
+        partial_charges.size(), asym_mols.size()));
+  }
+
+  // Zero rather than default-construct: an atom missed by the loop below is
+  // then a visible zero charge instead of garbage.
+  m_asym_charges = Vec::Zero(crystal.asymmetric_unit().size());
   for (size_t i = 0; i < partial_charges.size(); i++) {
     const auto &asymmetric_atom_indices = asym_mols[i].asymmetric_unit_idx();
     const auto &charge_vector = partial_charges[i];
