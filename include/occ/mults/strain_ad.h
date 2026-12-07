@@ -12,7 +12,6 @@ struct NeighborPair;  // Forward declaration
 struct EwaldExplicitStrainTerms {
     Vec6 grad = Vec6::Zero();
     Mat6 hess = Mat6::Zero();
-    Mat strain_site_mixed;
 };
 
 /// Compute Ewald strain derivatives (gradient + Hessian) using AD6 dual numbers.
@@ -30,7 +29,6 @@ struct EwaldExplicitStrainTerms {
 /// @param params Ewald alpha and kmax parameters
 /// @param taper Optional electrostatic radial taper
 /// @param lattice_cache Precomputed G-vectors (or nullptr)
-/// @param include_strain_state If true, compute mixed strain-site derivatives
 EwaldExplicitStrainTerms compute_ewald_explicit_strain_terms(
     const std::vector<EwaldSite>& sites,
     const crystal::UnitCell& unit_cell,
@@ -41,7 +39,6 @@ EwaldExplicitStrainTerms compute_ewald_explicit_strain_terms(
     double elec_site_cutoff,
     const EwaldParams& params,
     const CutoffSpline* taper,
-    const EwaldLatticeCache* lattice_cache,
-    bool include_strain_state = false);
+    const EwaldLatticeCache* lattice_cache);
 
 } // namespace occ::mults

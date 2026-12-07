@@ -264,7 +264,8 @@ nb::module_ register_mults_bindings(nb::module_ &m) {
     nb::enum_<OptimizationMethod>(m, "OptimizationMethod")
         .value("MSTMIN", OptimizationMethod::MSTMIN)
         .value("LBFGS", OptimizationMethod::LBFGS)
-        .value("TrustRegion", OptimizationMethod::TrustRegion);
+        .value("TrustRegion", OptimizationMethod::TrustRegion)
+        .value("TrustRegionBFGS", OptimizationMethod::TrustRegionBFGS);
 
     nb::class_<CrystalOptimizerSettings>(m, "CrystalOptimizerSettings")
         .def(nb::init<>())
@@ -278,6 +279,9 @@ nb::module_ register_mults_bindings(nb::module_ &m) {
         .def_rw("use_ewald", &CrystalOptimizerSettings::use_ewald)
         .def_rw("max_interaction_order", &CrystalOptimizerSettings::max_interaction_order)
         .def_rw("external_pressure_gpa", &CrystalOptimizerSettings::external_pressure_gpa)
+        .def_rw("use_symmetry", &CrystalOptimizerSettings::use_symmetry)
+        .def_rw("switch_width", &CrystalOptimizerSettings::switch_width)
+        .def_rw("neighbor_skin", &CrystalOptimizerSettings::neighbor_skin)
         .def("__repr__", [](const CrystalOptimizerSettings &s) {
             return fmt::format("<CrystalOptimizerSettings method={} gtol={:.1e} max_iter={}>",
                                static_cast<int>(s.method), s.gradient_tolerance,
@@ -288,6 +292,7 @@ nb::module_ register_mults_bindings(nb::module_ &m) {
         .def_ro("final_energy", &CrystalOptimizerResult::final_energy)
         .def_ro("electrostatic_energy", &CrystalOptimizerResult::electrostatic_energy)
         .def_ro("repulsion_dispersion_energy", &CrystalOptimizerResult::repulsion_dispersion_energy)
+        .def_ro("pressure_volume_energy", &CrystalOptimizerResult::pressure_volume_energy)
         .def_ro("initial_energy", &CrystalOptimizerResult::initial_energy)
         .def_ro("iterations", &CrystalOptimizerResult::iterations)
         .def_ro("function_evaluations", &CrystalOptimizerResult::function_evaluations)
@@ -302,7 +307,7 @@ nb::module_ register_mults_bindings(nb::module_ &m) {
     nb::class_<CrystalOptimizer>(m, "CrystalOptimizer")
         .def(nb::init<CrystalEnergySetup, const CrystalOptimizerSettings &>(),
              "setup"_a, "settings"_a = CrystalOptimizerSettings{})
-        .def("optimize", nb::overload_cast<>(&CrystalOptimizer::optimize),
+        .def("optimize", &CrystalOptimizer::optimize,
              "Run crystal structure optimization")
         .def("energy_calculator",
              [](CrystalOptimizer &o) -> CrystalEnergy& { return o.energy_calculator(); },

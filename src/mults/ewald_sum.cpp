@@ -94,37 +94,14 @@ EwaldResult compute_ewald_correction(
     double elec_site_cutoff,
     const EwaldParams& params,
     const CutoffSpline* taper,
-    const EwaldLatticeCache* lattice_cache) {
-    auto full = compute_ewald_correction_with_hessian(
-        sites, unit_cell, neighbors, mol_site_indices,
-        cutoff_radius, use_com_gate, elec_site_cutoff,
-        params, taper, lattice_cache);
-    EwaldResult out;
-    out.energy = full.energy;
-    out.site_forces = std::move(full.site_forces);
-    out.site_dipole_gradients = std::move(full.site_dipole_gradients);
-    return out;
-}
-
-EwaldResultWithHessian compute_ewald_correction_with_hessian(
-    const std::vector<EwaldSite>& sites,
-    const crystal::UnitCell& unit_cell,
-    const std::vector<NeighborPair>& neighbors,
-    const std::vector<std::vector<size_t>>& mol_site_indices,
-    double cutoff_radius,
-    bool use_com_gate,
-    double elec_site_cutoff,
-    const EwaldParams& params,
-    const CutoffSpline* taper,
-    const EwaldLatticeCache* lattice_cache) {
+    const EwaldLatticeCache* lattice_cache,
+    std::vector<double>* pair_energies) {
 
     const int N = static_cast<int>(mol_site_indices.size());
     const size_t n_sites = sites.size();
 
-    EwaldResultWithHessian result;
+    EwaldResult result;
     result.site_forces.resize(n_sites, Vec3::Zero());
-    result.site_hessian = Mat::Zero(3 * static_cast<int>(n_sites),
-                                    3 * static_cast<int>(n_sites));
     if (params.include_dipole) {
         result.site_dipole_gradients = Mat::Zero(static_cast<int>(n_sites), 3);
     }
@@ -158,14 +135,9 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
     std::vector<Vec3> forces_ha_bohr(n_sites, Vec3::Zero());
     Mat dipole_grad_ha(static_cast<int>(n_sites), 3);
     dipole_grad_ha.setZero();
-    Mat hess_ha_bohr2 = Mat::Zero(3 * static_cast<int>(n_sites),
-                                  3 * static_cast<int>(n_sites));
+
     double energy_ha = 0.0;
 
-    auto add_hessian_block = [&](size_t i, size_t j, const Mat3& block) {
-        hess_ha_bohr2.block<3, 3>(3 * static_cast<int>(i),
-                                  3 * static_cast<int>(j)) += block;
-    };
     auto erf_pair_correction = [&](const InternalSite& sa, const InternalSite& sb,
                                    const Vec3& R_vec,
                                    Vec3& f_a, Vec3& f_b,
@@ -378,7 +350,6 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
 
         Vec3 F_a = f_a;
         Vec3 F_b = f_b;
-        Mat3 J = H_aa;
         double e_scale = 1.0;
 
         if (use_taper) {
@@ -389,39 +360,20 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
             e_scale = sw.value;
             F_a = sw.value * f_a;
             F_b = sw.value * f_b;
-            J = sw.value * H_aa;
 
             if (std::abs(sw.first_derivative) > 0.0) {
                 const double dwdR_bohr =
                     sw.first_derivative * occ::units::BOHR_TO_ANGSTROM;
-                const double d2wdR2_bohr2 =
-                    sw.second_derivative *
-                    occ::units::BOHR_TO_ANGSTROM *
-                    occ::units::BOHR_TO_ANGSTROM;
                 const Vec3 u = R_vec / r_bohr;
-                const Mat3 uuT = u * u.transpose();
-                const Mat3 I = Mat3::Identity();
-
                 const Vec3 extra = e0 * dwdR_bohr * u;
                 F_a += extra;
                 F_b -= extra;
-
-                J += dwdR_bohr *
-                     (u * f_a.transpose() + f_a * u.transpose());
-                J += e0 *
-                     (d2wdR2_bohr2 * uuT +
-                      (dwdR_bohr / r_bohr) * (I - uuT));
             }
         }
 
         energy_ha += weight * e_scale * e0;
         forces_ha_bohr[ai] += weight * F_a;
         forces_ha_bohr[bj] += weight * F_b;
-
-        add_hessian_block(ai, ai, weight * J);
-        add_hessian_block(ai, bj, -weight * J);
-        add_hessian_block(bj, ai, -weight * J);
-        add_hessian_block(bj, bj, weight * J);
 
         // Dipole gradient for this pair (analytical, no taper derivative needed
         // because taper depends on distance not dipoles)
@@ -436,8 +388,11 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
         }
     };
 
-    for (const auto& pair : neighbors) {
+    if (pair_energies) pair_energies->assign(neighbors.size(), 0.0);
+    for (size_t k = 0; k < neighbors.size(); ++k) {
+        const auto& pair = neighbors[k];
         if (use_com_gate && pair.com_distance > cutoff_radius) continue;
+        const double energy_before = energy_ha;
 
         const int mi = pair.mol_i;
         const int mj = pair.mol_j;
@@ -451,6 +406,9 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
                 accumulate_real_pair(ai, bj, R_vec, pair.weight);
             }
         }
+        if (pair_energies)
+            (*pair_energies)[k] =
+                (energy_ha - energy_before) * occ::units::AU_TO_KJ_PER_MOL;
     }
 
     for (int m = 0; m < N; ++m) {
@@ -476,7 +434,6 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
     }
 
     std::vector<double> cos_phase(n_sites), sin_phase(n_sites), mu_dot_G(n_sites);
-    std::vector<double> dP_dphi(n_sites), dQ_dphi(n_sites);
 
     auto process_g_vector = [&](const Vec3& G, double coeff) {
         double Sq_re = 0.0;
@@ -514,15 +471,6 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
         const double P = Sq_re - Smu_im;
         const double Q = Sq_im + Smu_re;
         const double pref_force = four_pi_over_vol * coeff;
-        const Mat3 GGT = G * G.transpose();
-
-        for (size_t j = 0; j < n_sites; ++j) {
-            const double qj = isites[j].charge;
-            const double mj = mu_dot_G[j];
-            dP_dphi[j] = -qj * sin_phase[j] - mj * cos_phase[j];
-            dQ_dphi[j] =  qj * cos_phase[j] - mj * sin_phase[j];
-        }
-
         for (size_t i = 0; i < n_sites; ++i) {
             const double qi = isites[i].charge;
             const double mi = mu_dot_G[i];
@@ -541,20 +489,6 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
                     (dmu_coeff * G).transpose();
             }
 
-            for (size_t j = 0; j < n_sites; ++j) {
-                const bool delta = (i == j);
-                const double dB = dP_dphi[j] * si +
-                                  (delta ? P * ci : 0.0) -
-                                  dQ_dphi[j] * ci +
-                                  (delta ? Q * si : 0.0);
-                const double dC = dP_dphi[j] * ci -
-                                  (delta ? P * si : 0.0) +
-                                  dQ_dphi[j] * si +
-                                  (delta ? Q * ci : 0.0);
-                const double dA = qi * dB + mi * dC;
-                const Mat3 Hij = -pref_force * dA * GGT;
-                add_hessian_block(i, j, Hij);
-            }
         }
     };
 
@@ -596,14 +530,10 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
     result.energy = energy_ha * occ::units::AU_TO_KJ_PER_MOL;
     const double force_conv =
         occ::units::AU_TO_KJ_PER_MOL / occ::units::BOHR_TO_ANGSTROM;
-    const double hessian_conv =
-        occ::units::AU_TO_KJ_PER_MOL /
-        (occ::units::BOHR_TO_ANGSTROM * occ::units::BOHR_TO_ANGSTROM);
 
     for (size_t k = 0; k < n_sites; ++k) {
         result.site_forces[k] = forces_ha_bohr[k] * force_conv;
     }
-    result.site_hessian = hess_ha_bohr2 * hessian_conv;
 
     // Dipole gradient: convert from Hartree/(e*Bohr) to kJ/mol/(e*Bohr)
     if (params.include_dipole) {

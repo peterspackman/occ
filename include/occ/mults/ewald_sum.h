@@ -32,16 +32,6 @@ struct EwaldResult {
     Mat site_dipole_gradients;
 };
 
-/// Ewald correction with analytical site-position Hessian.
-///
-/// site_hessian layout is Cartesian-by-site:
-/// [x1,y1,z1, x2,y2,z2, ...] in kJ/mol/Angstrom^2.
-struct EwaldResultWithHessian : EwaldResult {
-    /// d^2E / dx_i dx_j in Cartesian site layout [x1,y1,z1,x2,...]
-    /// Units: kJ/mol/Angstrom^2.
-    Mat site_hessian;
-};
-
 /// Pre-computed reciprocal lattice vectors and coefficients for Ewald.
 /// The lattice is fixed during strain FD loops, so G-vectors and
 /// exp(-G²/4α²)/G² can be cached and reused across evaluations.
@@ -75,6 +65,8 @@ EwaldLatticeCache build_ewald_lattice_cache(
 /// @param elec_site_cutoff Per-site cutoff in Angstrom (0 = none)
 /// @param params          Ewald parameters (alpha, kmax, dipole flag)
 /// @param taper           Optional DMACRYS-style real-space radial taper
+/// @param pair_energies   If given, gets the real-space correction of each
+///                        neighbour pair (kJ/mol, with its weight; 0 if gated)
 EwaldResult compute_ewald_correction(
     const std::vector<EwaldSite>& sites,
     const crystal::UnitCell& unit_cell,
@@ -85,20 +77,8 @@ EwaldResult compute_ewald_correction(
     double elec_site_cutoff,
     const EwaldParams& params,
     const CutoffSpline* taper = nullptr,
-    const EwaldLatticeCache* lattice_cache = nullptr);
-
-/// Compute Ewald correction and analytical site-position Hessian.
-EwaldResultWithHessian compute_ewald_correction_with_hessian(
-    const std::vector<EwaldSite>& sites,
-    const crystal::UnitCell& unit_cell,
-    const std::vector<NeighborPair>& neighbors,
-    const std::vector<std::vector<size_t>>& mol_site_indices,
-    double cutoff_radius,
-    bool use_com_gate,
-    double elec_site_cutoff,
-    const EwaldParams& params,
-    const CutoffSpline* taper = nullptr,
-    const EwaldLatticeCache* lattice_cache = nullptr);
+    const EwaldLatticeCache* lattice_cache = nullptr,
+    std::vector<double>* pair_energies = nullptr);
 
 /// Gather EwaldSites from CartesianMolecules (pure data extraction).
 std::vector<EwaldSite> gather_ewald_sites(

@@ -155,68 +155,12 @@ void register_mults_bindings(lua_State *L) {
                             &CrystalOptimizerSettings::max_interaction_order)
       .addPropertyReadWrite("external_pressure_gpa",
                             &CrystalOptimizerSettings::external_pressure_gpa)
-      // Engine / DOF
-      .addPropertyReadWrite("use_cartesian_engine",
-                            &CrystalOptimizerSettings::use_cartesian_engine)
       .addPropertyReadWrite("use_symmetry",
                             &CrystalOptimizerSettings::use_symmetry)
-      .addPropertyReadWrite("constrain_cell_strain_by_lattice",
-                            &CrystalOptimizerSettings::constrain_cell_strain_by_lattice)
-      .addPropertyReadWrite("fix_first_translation",
-                            &CrystalOptimizerSettings::fix_first_translation)
-      .addPropertyReadWrite("fix_first_rotation",
-                            &CrystalOptimizerSettings::fix_first_rotation)
-      // L-BFGS
-      .addPropertyReadWrite("lbfgs_memory",
-                            &CrystalOptimizerSettings::lbfgs_memory)
-      // MSTMIN tuning
-      .addPropertyReadWrite("max_displacement",
-                            &CrystalOptimizerSettings::max_displacement)
-      .addPropertyReadWrite("mst_step_tolerance",
-                            &CrystalOptimizerSettings::mst_step_tolerance)
-      .addPropertyReadWrite("mst_rotation_scale",
-                            &CrystalOptimizerSettings::mst_rotation_scale)
-      .addPropertyReadWrite("mst_cell_scale",
-                            &CrystalOptimizerSettings::mst_cell_scale)
-      .addPropertyReadWrite("max_hessian_updates",
-                            &CrystalOptimizerSettings::max_hessian_updates)
-      .addPropertyReadWrite("mst_max_line_search",
-                            &CrystalOptimizerSettings::mst_max_line_search)
-      .addPropertyReadWrite("mst_max_line_search_restarts",
-                            &CrystalOptimizerSettings::mst_max_line_search_restarts)
-      .addPropertyReadWrite("mst_max_function_evaluations",
-                            &CrystalOptimizerSettings::mst_max_function_evaluations)
-      .addPropertyReadWrite("mst_line_search_report_interval",
-                            &CrystalOptimizerSettings::mst_line_search_report_interval)
-      // Trust region
-      .addPropertyReadWrite("trust_region_radius",
-                            &CrystalOptimizerSettings::trust_region_radius)
-      .addPropertyReadWrite("hessian_update_interval",
-                            &CrystalOptimizerSettings::hessian_update_interval)
-      .addPropertyReadWrite("require_exact_hessian",
-                            &CrystalOptimizerSettings::require_exact_hessian)
-      // I/O
-      .addPropertyReadWrite("trajectory_file",
-                            &CrystalOptimizerSettings::trajectory_file)
-      // Ewald
-      .addPropertyReadWrite("ewald_accuracy",
-                            &CrystalOptimizerSettings::ewald_accuracy)
-      .addPropertyReadWrite("ewald_eta", &CrystalOptimizerSettings::ewald_eta)
-      .addPropertyReadWrite("ewald_kmax",
-                            &CrystalOptimizerSettings::ewald_kmax)
-      // Adaptive neighbor list
-      .addPropertyReadWrite("adaptive_neighbor_rebuild",
-                            &CrystalOptimizerSettings::adaptive_neighbor_rebuild)
-      .addPropertyReadWrite("neighbor_rebuild_displacement",
-                            &CrystalOptimizerSettings::neighbor_rebuild_displacement)
-      .addPropertyReadWrite("neighbor_rebuild_rotation",
-                            &CrystalOptimizerSettings::neighbor_rebuild_rotation)
-      .addPropertyReadWrite("neighbor_rebuild_cell_strain",
-                            &CrystalOptimizerSettings::neighbor_rebuild_cell_strain)
-      .addPropertyReadWrite("neighbor_rebuild_interval",
-                            &CrystalOptimizerSettings::neighbor_rebuild_interval)
-      .addPropertyReadWrite("freeze_neighbors_during_linesearch",
-                            &CrystalOptimizerSettings::freeze_neighbors_during_linesearch)
+      .addPropertyReadWrite("switch_width",
+                            &CrystalOptimizerSettings::switch_width)
+      .addPropertyReadWrite("neighbor_skin",
+                            &CrystalOptimizerSettings::neighbor_skin)
       .endClass()
 
       .beginClass<CrystalOptimizerResult>("CrystalOptimizerResult")

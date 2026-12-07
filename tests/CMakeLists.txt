@@ -251,6 +251,7 @@ add_executable(mults_tests
     "${CMAKE_CURRENT_SOURCE_DIR}/multipole_source_test.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/multipole_hessian_test.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/multipole_coarsening_test.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/mults_crystal_calculator_tests.cpp"
 )
 target_link_libraries(mults_tests PRIVATE occ_mults Catch2::Catch2WithMain Threads::Threads)
 target_compile_definitions(mults_tests PRIVATE CMAKE_SOURCE_DIR="${CMAKE_SOURCE_DIR}")

@@ -27,20 +27,19 @@ add_library(occ_mults_obj
     multipole_source.cpp
     lbfgs.cpp
     mstmin.cpp
-    trust_region.cpp
     force_field_params.cpp
     dimer_interaction.cpp
     dma_energy_model.cpp
     dma_force_field.cpp
     dma_cg.cpp
     strain_ad.cpp
-    crystal_energy.cpp
+    crystal_calculator.cpp
     crystal_optimizer.cpp
+    crystal_energy.cpp
     cartesian_hessian.cpp
     multipole_coarsening.cpp
     rigid_molecule.cpp
     crystal_energy_setup.cpp
-    crystal_strain.cpp
     ewald_sum.cpp
 )
 add_library(occ_mults $<TARGET_OBJECTS:occ_mults_obj>)

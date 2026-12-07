@@ -7,10 +7,10 @@ set(OCC_MULTS_INCLUDE_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/cartesian_multipole.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/cartesian_rotation.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/coordinate_system.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/crystal_calculator.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/crystal_energy.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/crystal_energy_setup.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/crystal_optimizer.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/crystal_strain.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/crystal_energy_setup.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/cutoff_spline.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/derivative_transform.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/esp.h"
@@ -37,6 +37,5 @@ set(OCC_MULTS_INCLUDE_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/short_range.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/strain_ad.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/torque.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/trust_region.h"
     PARENT_SCOPE
 )

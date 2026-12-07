@@ -57,32 +57,6 @@ struct CrystalEnergyResult {
     std::vector<double> molecule_energies;
 };
 
-/**
- * @brief Result from crystal energy evaluation with Hessian.
- */
-struct CrystalEnergyResultWithHessian : CrystalEnergyResult {
-    /// Full Hessian matrix (6N x 6N for N molecules)
-    /// Layout: [x1, y1, z1, θx1, θy1, θz1, x2, ...]
-    Mat hessian;
-
-    /// True only when the Hessian matches the full current energy model.
-    bool exact_for_model = false;
-
-    /// True when Ewald second-derivative terms are included.
-    bool includes_ewald_terms = false;
-
-    /// Clamped affine cell-strain Hessian d^2E/dE_i dE_j (Voigt, kJ/mol per unit cell).
-    Mat6 strain_hessian = Mat6::Zero();
-
-    /// Strain-state coupling d^2E/dE_i dq_j (6 x 6N, kJ/mol).
-    /// q layout matches `hessian`: [x1,y1,z1,θx1,θy1,θz1,...].
-    Mat strain_state_hessian;
-
-    /// Pack Hessian with only the optimizable DOF
-    /// (excluding fixed molecule translations/rotations)
-    Mat pack_hessian(bool fix_first_translation, bool fix_first_rotation) const;
-};
-
 struct PairEnergyDebug {
     int mol_i;
     int mol_j;
@@ -170,18 +144,6 @@ public:
 
     /// Compute energy and gradient for given molecular states.
     CrystalEnergyResult compute(const std::vector<MoleculeState>& molecules);
-
-    /// Compute energy, gradient, and Hessian for given molecular states.
-    /// Hessian is assembled analytically from pair terms (short-range full rigid-body
-    /// and full Cartesian multipole electrostatics). Ewald site-position Hessian
-    /// terms are included when enabled; exactness for the full model is reported by
-    /// `exact_for_model`.
-    CrystalEnergyResultWithHessian compute_with_hessian(
-        const std::vector<MoleculeState>& molecules);
-
-    /// Returns true when compute_with_hessian provides an exact Hessian for
-    /// the current configured energy model.
-    bool can_compute_exact_hessian() const;
 
     /// Compute energy only (faster, for line search).
     double compute_energy(const std::vector<MoleculeState>& molecules);
@@ -327,11 +289,24 @@ public:
     }
     const CutoffSpline& electrostatic_taper() const { return m_electrostatic_taper; }
 
-    /// When false, the electrostatic taper is applied to energy and gradient
-    /// but NOT to the pair Hessian.  This matches DMACRYS behaviour where
-    /// the multipole SEC array does not include spline chain-rule terms.
-    void set_electrostatic_taper_in_hessian(bool enable) { m_elec_taper_hessian = enable; }
-    bool electrostatic_taper_in_hessian() const { return m_elec_taper_hessian; }
+    /// Make the energy a smooth function of the molecules' positions and the
+    /// cell, so that it can be minimised and differentiated through any
+    /// neighbour list: each molecule pair's electrostatic interaction (its
+    /// multipoles and its share of the Ewald real-space correction) is
+    /// switched off with the quintic spline over the last `width` Angstrom
+    /// below the cutoff radius, by the pair's current centre-of-mass distance
+    /// (not the one when the list was built), and the short-range site pairs
+    /// likewise by their distance. The neighbour list is then built `skin`
+    /// Angstrom beyond the cutoff, so that it stays complete while no atom
+    /// moves by more than about skin/2; see neighbor_list_valid(). Width 0
+    /// (the default) keeps DMACRYS's hard gates, by the distance at the last
+    /// build.
+    void set_pair_switch(double width, double skin);
+    double pair_switch_width() const { return m_pair_switch_width; }
+    double neighbor_skin() const { return m_neighbor_skin; }
+    /// The molecule-pair cutoff the neighbour list is built to, without the
+    /// skin (Angstrom).
+    double neighbor_pair_cutoff() const { return effective_neighbor_pair_cutoff(); }
 
     /// Set DMACRYS-style short-range spline taper.
     void set_short_range_taper(double r_on, double r_off, int order = 3);
@@ -400,8 +375,9 @@ private:
     double m_buck_site_cutoff = -1.0; // -1 = use m_cutoff_radius
     CutoffSpline m_electrostatic_taper; // optional radial taper for electrostatics
     CutoffSpline m_short_range_taper;   // optional radial taper for short-range
-    bool m_elec_taper_hessian = false;  // false = match DMACRYS (no taper in elec Hessian)
     bool m_explicit_neighbors = false; // true when neighbor list was set externally
+    double m_pair_switch_width = 0.0;  // 0 = hard COM gate (DMACRYS)
+    double m_neighbor_skin = 0.0;      // list built this far beyond the cutoff
 
     /// Per-neighbor-pair atom inclusion masks for frozen Buckingham cutoff.
     /// m_fixed_site_masks[pair_idx] has size nA*nB (row-major), true = include.
@@ -440,6 +416,13 @@ private:
     EwaldCorrectionResult compute_charge_ewald_correction(
         const std::vector<MoleculeState>& molecules,
         const std::vector<CartesianMolecule>& cart_mols) const;
+    /// ... over `pairs`, gated by `use_com_gate`; `pair_energies` (if given)
+    /// gets each pair's real-space correction (kJ/mol, with its weight).
+    EwaldCorrectionResult compute_charge_ewald_correction(
+        const std::vector<MoleculeState>& molecules,
+        const std::vector<CartesianMolecule>& cart_mols,
+        const std::vector<NeighborPair>& pairs, bool use_com_gate,
+        std::vector<double>* pair_energies) const;
 
     /// Compute short-range energy and forces for a molecule pair.
     /// @param neighbor_idx Index into m_neighbors (used for fixed site masks).

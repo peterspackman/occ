@@ -806,6 +806,12 @@ export interface CrystalOptimizerSettings {
   optimizeCell: boolean;
   useEwald: boolean;
   externalPressureGpa: number;
+  /** false: P1, every molecule free */
+  useSymmetry: boolean;
+  /** Angstrom over which pair interactions switch off below the cutoff (0: hard cutoffs) */
+  switchWidth: number;
+  /** Angstrom the neighbour list reaches beyond the cutoff */
+  neighborSkin: number;
 }
 
 export interface CrystalOptimizerResult {

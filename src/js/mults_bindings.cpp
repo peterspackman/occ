@@ -142,7 +142,8 @@ void register_mults_bindings() {
     enum_<OptimizationMethod>("OptimizationMethod")
         .value("MSTMIN", OptimizationMethod::MSTMIN)
         .value("LBFGS", OptimizationMethod::LBFGS)
-        .value("TrustRegion", OptimizationMethod::TrustRegion);
+        .value("TrustRegion", OptimizationMethod::TrustRegion)
+        .value("TrustRegionBFGS", OptimizationMethod::TrustRegionBFGS);
 
     // ========================================================================
     // MoleculeState
@@ -205,7 +206,10 @@ void register_mults_bindings() {
         .property("forceField", &CrystalOptimizerSettings::force_field)
         .property("optimizeCell", &CrystalOptimizerSettings::optimize_cell)
         .property("useEwald", &CrystalOptimizerSettings::use_ewald)
-        .property("externalPressureGpa", &CrystalOptimizerSettings::external_pressure_gpa);
+        .property("externalPressureGpa", &CrystalOptimizerSettings::external_pressure_gpa)
+        .property("useSymmetry", &CrystalOptimizerSettings::use_symmetry)
+        .property("switchWidth", &CrystalOptimizerSettings::switch_width)
+        .property("neighborSkin", &CrystalOptimizerSettings::neighbor_skin);
 
     class_<CrystalOptimizerResult>("CrystalOptimizerResult")
         .property("finalEnergy", &CrystalOptimizerResult::final_energy)
@@ -219,8 +223,7 @@ void register_mults_bindings() {
 
     class_<CrystalOptimizer>("CrystalOptimizer")
         .constructor<CrystalEnergySetup, CrystalOptimizerSettings>()
-        .function("optimize", select_overload<CrystalOptimizerResult()>(
-            &CrystalOptimizer::optimize))
+        .function("optimize", &CrystalOptimizer::optimize)
         .function("numParameters", &CrystalOptimizer::num_parameters)
         .function("states", optional_override(
             [](const CrystalOptimizer &o) { return o.states(); }))

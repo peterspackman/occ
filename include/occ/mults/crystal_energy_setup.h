@@ -26,7 +26,7 @@ struct CrystalEnergySetup {
     std::vector<RigidMolecule> molecules; ///< all UC molecules
 
     /// Original crystal (space group + asymmetric unit) when available; used by
-    /// CrystalOptimizer for symmetry-reduced optimization. Unset -> P1 assumed.
+    /// CrystalCalculator for the space group of a relaxation. Unset -> P1 assumed.
     std::optional<crystal::Crystal> reference_crystal;
 
     // Short-range parameters (kJ/mol, Angstrom)
@@ -51,6 +51,11 @@ struct CrystalEnergySetup {
     int ewald_kmax = 0;      ///< 0 = auto
     int max_interaction_order = 4;
 
+    /// Smooth molecule-pair switch (Angstrom) and neighbour-list skin; see
+    /// CrystalEnergy::set_pair_switch. 0: DMACRYS's hard cutoffs.
+    double pair_switch_width = 0.0;
+    double neighbor_skin = 0.0;
+
     // Optional tapering
     double taper_on = 0.0;
     double taper_off = 0.0;
@@ -70,8 +75,10 @@ from_crystal_and_multipoles(const occ::crystal::Crystal &crystal,
 
 /// Configuration for multipole computation from a crystal structure.
 struct MultipoleConfig {
-    std::string method = "b3lyp";          ///< DFT method
-    std::string basis_set = "6-311G**";    ///< Basis set
+    /// Wavefunction level as a CE energy model name (ce-b3lyp, ce-hf, ...),
+    /// which fixes the basis too; as `occ elat -m dma --level`
+    std::string method = "ce-b3lyp";
+    std::string basis_set = "6-31G(d,p)"; ///< unused: the level fixes it
     std::string basename = "mol";          ///< Basename for cache files
     int max_rank = 4;                      ///< Maximum multipole rank
 };

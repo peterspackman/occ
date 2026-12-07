@@ -1,7 +1,6 @@
 #include <occ/mults/crystal_energy.h>
 #include <occ/mults/strain_ad.h>
 #include <occ/mults/ewald_sum.h>
-#include <occ/mults/cartesian_hessian.h>
 #include <occ/core/log.h>
 #include <occ/core/units.h>
 #include <occ/core/timings.h>
@@ -16,25 +15,6 @@
 namespace occ::mults {
 
 namespace {
-
-Mat3 skew_symmetric(const Vec3& v) {
-    Mat3 S;
-    S <<      0.0, -v[2],  v[1],
-           v[2],      0.0, -v[0],
-          -v[1],   v[0],   0.0;
-    return S;
-}
-
-const std::array<Mat3, 3>& so3_generators() {
-    static const std::array<Mat3, 3> G = [] {
-        std::array<Mat3, 3> out;
-        out[0] << 0, 0, 0,  0, 0, -1,  0, 1, 0;
-        out[1] << 0, 0, 1,  0, 0, 0,  -1, 0, 0;
-        out[2] << 0, -1, 0,  1, 0, 0,  0, 0, 0;
-        return out;
-    }();
-    return G;
-}
 
 // AD6/AD6R3 dual-number types and compute_ewald_explicit_strain_terms
 // moved to strain_ad.h/cpp.
@@ -52,58 +32,6 @@ void add_pair_strain_gradient(Vec6& strain_grad,
     }
 }
 
-void accumulate_pair_strain_hessian_blocks(
-    Mat6& H_ee,
-    Mat& H_eq,
-    int mol_i,
-    int mol_j,
-    const PairHessianResult& pair,
-    double weight,
-    const Vec3& pos_i,
-    const Vec3& pos_j_image) {
-
-    const auto& B = voigt_basis_matrices();
-    const Vec3 disp = pos_j_image - pos_i;
-    std::array<Vec3, 6> dA{};
-    std::array<Vec3, 6> dB{};
-    for (int a = 0; a < 6; ++a) {
-        dA[a] = B[a] * pos_i;
-        dB[a] = B[a] * pos_j_image;
-    }
-
-    const int ia = 6 * mol_i;
-    const int ib = 6 * mol_j;
-    const Mat3 H_rel =
-        0.25 * (pair.H_posA_posA + pair.H_posB_posB -
-                pair.H_posA_posB - pair.H_posA_posB.transpose());
-    for (int a = 0; a < 6; ++a) {
-        const Vec3& ba = dA[a];
-        const Vec3& bb = dB[a];
-
-        const Vec3 row_A_pos =
-            pair.H_posA_posA.transpose() * ba + pair.H_posA_posB * bb;
-        const Vec3 row_A_rot =
-            pair.H_posA_rotA.transpose() * ba + pair.H_posB_rotA.transpose() * bb;
-        const Vec3 row_B_pos =
-            pair.H_posA_posB.transpose() * ba + pair.H_posB_posB.transpose() * bb;
-        const Vec3 row_B_rot =
-            pair.H_posA_rotB.transpose() * ba + pair.H_posB_rotB.transpose() * bb;
-
-        H_eq.block<1, 3>(a, ia) += weight * row_A_pos.transpose();
-        H_eq.block<1, 3>(a, ia + 3) += weight * row_A_rot.transpose();
-        H_eq.block<1, 3>(a, ib) += weight * row_B_pos.transpose();
-        H_eq.block<1, 3>(a, ib + 3) += weight * row_B_rot.transpose();
-
-        for (int b = 0; b < 6; ++b) {
-            const Vec3& ca = dA[b];
-            const Vec3& cb = dB[b];
-            const Vec3 dRa = bb - ba;
-            const Vec3 dRb = cb - ca;
-            const double val = dRa.dot(H_rel * dRb);
-            H_ee(a, b) += weight * val;
-        }
-    }
-}
 
 bool is_canonical_explicit_pair(int i, int j, const IVec3& shift) {
     if (i < j) {
@@ -118,104 +46,7 @@ bool is_canonical_explicit_pair(int i, int j, const IVec3& shift) {
     return shift[2] > 0;
 }
 
-void accumulate_pair_hessian_blocks(Mat& H,
-                                    int mol_i,
-                                    int mol_j,
-                                    const PairHessianResult& pair,
-                                    double weight) {
-    const int ii = 6 * mol_i;
-    const int jj = 6 * mol_j;
-    auto add = [&](int r, int c, const Mat3& B) {
-        H.block<3, 3>(r, c) += weight * B;
-    };
 
-    // Diagonal molecule blocks
-    add(ii, ii, pair.H_posA_posA);
-    add(ii, ii + 3, pair.H_posA_rotA);
-    add(ii + 3, ii, pair.H_posA_rotA.transpose());
-    add(ii + 3, ii + 3, pair.H_rotA_rotA);
-
-    add(jj, jj, pair.H_posB_posB);
-    add(jj, jj + 3, pair.H_posB_rotB);
-    add(jj + 3, jj, pair.H_posB_rotB.transpose());
-    add(jj + 3, jj + 3, pair.H_rotB_rotB);
-
-    // Cross-molecule blocks
-    add(ii, jj, pair.H_posA_posB);
-    add(jj, ii, pair.H_posA_posB.transpose());
-
-    add(ii, jj + 3, pair.H_posA_rotB);
-    add(jj + 3, ii, pair.H_posA_rotB.transpose());
-
-    add(jj, ii + 3, pair.H_posB_rotA);
-    add(ii + 3, jj, pair.H_posB_rotA.transpose());
-
-    add(ii + 3, jj + 3, pair.H_rotA_rotB);
-    add(jj + 3, ii + 3, pair.H_rotA_rotB.transpose());
-}
-
-PairHessianResult short_range_site_pair_hessian(
-    const Mat3& R_i,
-    const Mat3& R_j,
-    const Vec3& body_a,
-    const Vec3& body_b,
-    const Vec3& pos_a,
-    const Vec3& pos_b,
-    double dE_dr,
-    double d2E_dr2) {
-
-    PairHessianResult pair;
-
-    const Vec3 r_ab = pos_b - pos_a;
-    const double r = r_ab.norm();
-    if (r < 1e-12) {
-        return pair;
-    }
-
-    const Vec3 u = r_ab / r;
-    const Mat3 I = Mat3::Identity();
-    const Mat3 Hxx =
-        (d2E_dr2 - dE_dr / r) * (u * u.transpose()) + (dE_dr / r) * I;
-
-    // dE/dxA and dE/dxB
-    const Vec3 gA = -dE_dr * u;
-    const Vec3 gB = -gA;
-
-    const Vec3 lever_a = R_i * body_a;
-    const Vec3 lever_b = R_j * body_b;
-    const Mat3 Jpsi_a = -skew_symmetric(lever_a);
-    const Mat3 Jpsi_b = -skew_symmetric(lever_b);
-
-    pair.H_posA_posA = Hxx;
-    pair.H_posA_posB = -Hxx;
-    pair.H_posB_posB = Hxx;
-
-    pair.H_posA_rotA = Hxx * Jpsi_a;
-    pair.H_posA_rotB = -Hxx * Jpsi_b;
-    pair.H_posB_rotA = -Hxx * Jpsi_a;
-    pair.H_posB_rotB = Hxx * Jpsi_b;
-
-    pair.H_rotA_rotA = Jpsi_a.transpose() * Hxx * Jpsi_a;
-    pair.H_rotA_rotB = Jpsi_a.transpose() * (-Hxx) * Jpsi_b;
-    pair.H_rotB_rotB = Jpsi_b.transpose() * Hxx * Jpsi_b;
-
-    // Exponential-map curvature at zero increment:
-    // d2(exp([psi]x) v)/dpsi_k dpsi_l|_{psi=0} =
-    // 0.5 * (G_k G_l + G_l G_k) v
-    const auto& G = so3_generators();
-    for (int k = 0; k < 3; ++k) {
-        for (int l = 0; l < 3; ++l) {
-            const Vec3 d2xa =
-                0.5 * (G[k] * G[l] + G[l] * G[k]) * lever_a;
-            const Vec3 d2xb =
-                0.5 * (G[k] * G[l] + G[l] * G[k]) * lever_b;
-            pair.H_rotA_rotA(k, l) += gA.dot(d2xa);
-            pair.H_rotB_rotB(k, l) += gB.dot(d2xb);
-        }
-    }
-
-    return pair;
-}
 
 } // namespace
 
@@ -416,6 +247,9 @@ CrystalEnergy::CrystalEnergy(CrystalEnergySetup setup)
         m_use_com_elec_gate = false;
     }
 
+    if (setup.pair_switch_width > 0.0)
+        set_pair_switch(setup.pair_switch_width, setup.neighbor_skin);
+
     // Initialize force field (loads Williams DE params for BuckinghamDE)
     initialize_force_field();
 
@@ -533,6 +367,19 @@ void CrystalEnergy::set_short_range_taper(double r_on, double r_off, int order) 
         throw std::invalid_argument("CrystalEnergy::set_short_range_taper: order must be 3 or 5");
     }
     m_short_range_taper = {true, r_on, r_off, order};
+    invalidate_ewald_params();
+}
+
+void CrystalEnergy::set_pair_switch(double width, double skin) {
+    if (width < 0.0 || skin < 0.0 || width >= m_cutoff_radius)
+        throw std::invalid_argument(
+            "CrystalEnergy::set_pair_switch: need 0 <= width < cutoff, skin >= 0");
+    m_pair_switch_width = width;
+    m_neighbor_skin = skin;
+    if (width > 0.0) {
+        m_short_range_taper = {true, m_cutoff_radius - width, m_cutoff_radius, 5};
+        m_buck_site_cutoff = m_cutoff_radius;
+    }
     invalidate_ewald_params();
 }
 
@@ -697,7 +544,8 @@ void CrystalEnergy::build_neighbor_list_from_positions(
         }
     }
 
-    const double pair_cutoff = effective_neighbor_pair_cutoff();
+    const double pair_cutoff = effective_neighbor_pair_cutoff() + m_neighbor_skin;
+    const bool switched = m_pair_switch_width > 0.0;
     double search_radius = pair_cutoff + 2.0 * max_atom_extent;
     // Use anisotropic search extents from reciprocal lattice norms, matching
     // the DMACRYS TBLCNT-style bound N(i) ~ R * |b_i*| + 1.
@@ -725,7 +573,13 @@ void CrystalEnergy::build_neighbor_list_from_positions(
                         Vec3 trans = uc.to_cartesian(shift.cast<double>());
 
                         bool include = false;
-                        if (use_atom_cutoff) {
+                        // switched electrostatics need every pair whose
+                        // centres are within the cutoff, whatever its atoms
+                        if (switched &&
+                            (mol_coms[j] + trans - mol_coms[i]).norm() <
+                                pair_cutoff)
+                            include = true;
+                        if (!include && use_atom_cutoff) {
                             // Check minimum atom-atom distance
                             for (const auto& ai : crystal_atoms[i]) {
                                 for (const auto& aj : crystal_atoms[j]) {
@@ -737,7 +591,7 @@ void CrystalEnergy::build_neighbor_list_from_positions(
                                 }
                                 if (include) break;
                             }
-                        } else {
+                        } else if (!include) {
                             double dist = (mol_coms[j] + trans - mol_coms[i]).norm();
                             include = (dist < pair_cutoff);
                         }
@@ -1157,6 +1011,14 @@ CrystalEnergyResult CrystalEnergy::compute(const std::vector<MoleculeState>& mol
     const double elec_site_cutoff = effective_electrostatic_site_cutoff();
     const CutoffSpline* elec_taper =
         m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr;
+    // With the pair switch: each pair's switch value and derivative at its
+    // current centre distance, and its unswitched electrostatic energy
+    // (direct here, plus its Ewald real-space correction below), for the
+    // switch's own force
+    const bool switched = m_pair_switch_width > 0.0;
+    std::vector<CutoffSplineValue> pair_switch(switched ? m_neighbors.size() : 0);
+    std::vector<double> pair_elec(switched ? m_neighbors.size() : 0, 0.0);
+    std::vector<Vec3> pair_disp(switched ? m_neighbors.size() : 0);
     for (size_t pair_idx = 0; pair_idx < m_neighbors.size(); ++pair_idx) {
         const auto& pair = m_neighbors[pair_idx];
         int i = pair.mol_i;
@@ -1173,8 +1035,16 @@ CrystalEnergyResult CrystalEnergy::compute(const std::vector<MoleculeState>& mol
         // This matches DMACRYS TBLCNT which selects molecule pairs by COM distance.
         // Ewald correction compensates for qq+qμ+μμ regardless of pair selection.
         bool include_elec = m_use_cartesian;
-        if (include_elec && m_use_com_elec_gate &&
-            pair.com_distance > elec_com_cutoff) {
+        double elec_weight = pair.weight;
+        if (switched) {
+            pair_disp[pair_idx] = disp_ij;
+            pair_switch[pair_idx] = evaluate_cutoff_spline(
+                disp_ij.norm(), elec_com_cutoff - m_pair_switch_width,
+                elec_com_cutoff, 5);
+            elec_weight *= pair_switch[pair_idx].value;
+            if (elec_weight == 0.0) include_elec = false;
+        } else if (include_elec && m_use_com_elec_gate &&
+                   pair.com_distance > elec_com_cutoff) {
             include_elec = false;
         }
         if (include_elec) {
@@ -1189,17 +1059,18 @@ CrystalEnergyResult CrystalEnergy::compute(const std::vector<MoleculeState>& mol
                 elec_taper);
             sw.stop(3);
 
-            double e_elec = pair.weight * elec_result.energy;
+            double e_elec = elec_weight * elec_result.energy;
+            if (switched) pair_elec[pair_idx] += pair.weight * elec_result.energy;
             result.electrostatic_energy += e_elec;
             result.molecule_energies[i] += e_elec * 0.5;
             result.molecule_energies[j] += e_elec * 0.5;
 
-            result.forces[i] += pair.weight * elec_result.force_A;
-            result.forces[j] += pair.weight * elec_result.force_B;
-            result.torques[i] += pair.weight * elec_result.grad_angle_axis_A;
-            result.torques[j] += pair.weight * elec_result.grad_angle_axis_B;
+            result.forces[i] += elec_weight * elec_result.force_A;
+            result.forces[j] += elec_weight * elec_result.force_B;
+            result.torques[i] += elec_weight * elec_result.grad_angle_axis_A;
+            result.torques[j] += elec_weight * elec_result.grad_angle_axis_B;
             add_pair_strain_gradient(
-                result.strain_gradient, elec_result.force_A, disp_ij, pair.weight);
+                result.strain_gradient, elec_result.force_A, disp_ij, elec_weight);
         }
 
         // Short-range interaction
@@ -1234,9 +1105,30 @@ CrystalEnergyResult CrystalEnergy::compute(const std::vector<MoleculeState>& mol
     }
 
     // Ewald correction for charge-charge electrostatics
+    // (with the pair switch, over the pairs it leaves on, each weighted by it)
+    std::vector<NeighborPair> switched_pairs;
+    std::vector<size_t> switched_index;
+    if (switched) {
+        for (size_t k = 0; k < m_neighbors.size(); ++k) {
+            if (pair_switch[k].value <= 0.0) continue;
+            NeighborPair p = m_neighbors[k];
+            p.weight *= pair_switch[k].value;
+            switched_pairs.push_back(p);
+            switched_index.push_back(k);
+        }
+    }
+    const auto& ewald_pairs = switched ? switched_pairs : m_neighbors;
+    const bool ewald_gate = switched ? false : m_use_com_elec_gate;
     if (m_use_ewald) {
         sw.start(5);
-        auto ewald = compute_charge_ewald_correction(molecules, cart_mols);
+        std::vector<double> ewald_pair_energy;
+        auto ewald = compute_charge_ewald_correction(
+            molecules, cart_mols, ewald_pairs, ewald_gate,
+            switched ? &ewald_pair_energy : nullptr);
+        for (size_t q = 0; q < ewald_pair_energy.size(); ++q) {
+            const size_t k = switched_index[q];
+            pair_elec[k] += ewald_pair_energy[q] / pair_switch[k].value;
+        }
         sw.stop(5);
         result.electrostatic_energy += ewald.energy;
         for (int i = 0; i < N; ++i) {
@@ -1275,14 +1167,29 @@ CrystalEnergyResult CrystalEnergy::compute(const std::vector<MoleculeState>& mol
             // site positions follow molecule COM affine strain (orientation fixed),
             // plus explicit lattice dependence (image vectors, reciprocal lattice, 1/V).
             auto ewald_strain = compute_ewald_explicit_strain_terms(
-                ewald_sites, m_crystal.unit_cell(), m_neighbors, mol_site_indices,
-                effective_electrostatic_com_cutoff(), m_use_com_elec_gate,
+                ewald_sites, m_crystal.unit_cell(), ewald_pairs, mol_site_indices,
+                effective_electrostatic_com_cutoff(), ewald_gate,
                 elec_site_cutoff,
                 params,
                 m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr,
-                m_ewald_lattice_cache.get(),
-                false);
+                m_ewald_lattice_cache.get());
             result.strain_gradient += ewald_strain.grad;
+        }
+    }
+
+    // The switch's own force: E_k = s(|d|) e_k for the pair's centre
+    // separation d, so dE_k/dd = s' e_k d/|d|, on both centres and (through
+    // d, which strains with the cell) the strain
+    if (switched) {
+        for (size_t k = 0; k < m_neighbors.size(); ++k) {
+            const double ds = pair_switch[k].first_derivative;
+            if (ds == 0.0 || pair_elec[k] == 0.0) continue;
+            const Vec3& d = pair_disp[k];
+            const Vec3 dE_dd = ds * pair_elec[k] * d / d.norm();
+            const auto& pair = m_neighbors[k];
+            result.forces[pair.mol_i] += dE_dd;
+            result.forces[pair.mol_j] -= dE_dd;
+            add_pair_strain_gradient(result.strain_gradient, dE_dd, d, 1.0);
         }
     }
 
@@ -1302,609 +1209,6 @@ double CrystalEnergy::compute_energy(const std::vector<MoleculeState>& molecules
     // For now, just call compute() and return energy
     // Could be optimized later to skip gradient calculation
     return compute(molecules).total_energy;
-}
-
-// ============================================================================
-// Hessian Computation - Analytical pairwise assembly
-// ============================================================================
-
-CrystalEnergyResultWithHessian CrystalEnergy::compute_with_hessian(
-    const std::vector<MoleculeState>& molecules) {
-    occ::timing::start(occ::timing::crystal_energy);
-
-    occ::timing::StopWatch<6> sw;
-    // 0: cache/orient, 1: elec hessian pairs, 2: SR hessian pairs, 3: ewald, 4: ewald strain, 5: total
-
-    sw.start(5);
-    const int N = static_cast<int>(molecules.size());
-    const int ndof = 6 * N;  // 3 translation + 3 rotation per molecule
-
-    CrystalEnergyResultWithHessian result;
-    result.forces.resize(N, Vec3::Zero());
-    result.torques.resize(N, Vec3::Zero());
-    result.molecule_energies.resize(N, 0.0);
-    result.includes_ewald_terms = false;
-
-    // Initialize Hessian (6 DOF per molecule: pos + lab-frame rotation increment)
-    result.hessian = Mat::Zero(ndof, ndof);
-    result.strain_hessian.setZero();
-    result.strain_state_hessian = Mat::Zero(6, ndof);
-
-    // Precompute rotation matrices and lab-frame atom positions
-    sw.start(0);
-    std::vector<MoleculeCache> mol_cache(N);
-    for (int i = 0; i < N; ++i) {
-        mol_cache[i].rotation = molecules[i].rotation_matrix();
-        if (!m_geometry.empty() && i < static_cast<int>(m_geometry.size())) {
-            const auto& geom = m_geometry[i];
-            mol_cache[i].lab_atom_positions.resize(geom.atom_positions.size());
-            for (size_t a = 0; a < geom.atom_positions.size(); ++a) {
-                mol_cache[i].lab_atom_positions[a] =
-                    molecules[i].position + mol_cache[i].rotation * geom.atom_positions[a];
-            }
-        }
-    }
-
-    // Update multipole orientations and build Cartesian molecules once.
-    for (int i = 0; i < N; ++i) {
-        m_multipoles[i].set_orientation(mol_cache[i].rotation, molecules[i].position);
-    }
-    std::vector<CartesianMolecule> cart_mols;
-    cart_mols.reserve(N);
-    for (int i = 0; i < N; ++i) {
-        cart_mols.push_back(m_multipoles[i].cartesian());
-    }
-
-    // Precompute per-molecule Hessian data (rotation derivatives)
-    // once per molecule instead of once per pair.
-    std::vector<MoleculeHessianData> hess_data_A(N), hess_data_B(N);
-    for (int i = 0; i < N; ++i) {
-        hess_data_A[i] = build_molecule_hessian_data(cart_mols[i], true);
-        hess_data_B[i] = build_molecule_hessian_data(cart_mols[i], false);
-    }
-    sw.stop(0);
-
-    const double elec_com_cutoff = effective_electrostatic_com_cutoff();
-    const double elec_site_cutoff = effective_electrostatic_site_cutoff();
-    const CutoffSpline* elec_taper =
-        m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr;
-    const double buck_cutoff = effective_buckingham_site_cutoff();
-
-    for (size_t pair_idx = 0; pair_idx < m_neighbors.size(); ++pair_idx) {
-        const auto& pair = m_neighbors[pair_idx];
-        const int i = pair.mol_i;
-        const int j = pair.mol_j;
-        const Vec3 cell_translation = m_crystal.unit_cell().to_cartesian(
-            pair.cell_shift.cast<double>());
-        const Vec3 pos_i = molecules[i].position;
-        const Vec3 pos_j_image = molecules[j].position + cell_translation;
-
-        // Electrostatic pair Hessian (full Cartesian multipole rigid-body terms).
-        bool include_elec = m_use_cartesian;
-        if (include_elec && m_use_com_elec_gate && pair.com_distance > elec_com_cutoff) {
-            include_elec = false;
-        }
-        if (include_elec) {
-            sw.start(1);
-            auto epair = compute_molecule_hessian_truncated(
-                cart_mols[i], cart_mols[j],
-                hess_data_A[i], hess_data_B[j],
-                cell_translation,
-                elec_site_cutoff,
-                m_max_interaction_order,
-                elec_taper,
-                m_elec_taper_hessian);
-            accumulate_pair_hessian_blocks(
-                result.hessian, i, j, epair, pair.weight);
-            accumulate_pair_strain_hessian_blocks(
-                result.strain_hessian, result.strain_state_hessian,
-                i, j, epair, pair.weight, pos_i, pos_j_image);
-
-            // Accumulate energy and gradient from Hessian result
-            double e_elec = pair.weight * epair.energy;
-            result.electrostatic_energy += e_elec;
-            result.molecule_energies[i] += e_elec * 0.5;
-            result.molecule_energies[j] += e_elec * 0.5;
-            result.forces[i] += pair.weight * epair.force_A;
-            result.forces[j] += pair.weight * epair.force_B;
-            result.torques[i] += pair.weight * epair.grad_angle_axis_A;
-            result.torques[j] += pair.weight * epair.grad_angle_axis_B;
-            const Vec3 disp_ij = pos_j_image - pos_i;
-            add_pair_strain_gradient(
-                result.strain_gradient, epair.force_A, disp_ij, pair.weight);
-            sw.stop(1);
-        }
-
-        // Short-range Hessian (full rigid-body mapping for central site potentials).
-        if (m_force_field == ForceFieldType::None) {
-            continue;
-        }
-
-        sw.start(2);
-        const auto& geom_i = m_geometry[i];
-        const auto& geom_j = m_geometry[j];
-        const size_t nA = geom_i.atom_positions.size();
-        const size_t nB = geom_j.atom_positions.size();
-
-        const bool use_frozen = (pair_idx < m_fixed_site_masks.size() &&
-                                 !m_fixed_site_masks[pair_idx].empty());
-
-        const Mat3& R_i = mol_cache[i].rotation;
-        const Mat3& R_j = mol_cache[j].rotation;
-
-        for (size_t a = 0; a < nA; ++a) {
-            const int Z_a = geom_i.atomic_numbers[a];
-            const Vec3 pos_a = mol_cache[i].lab_atom_positions[a];
-
-            for (size_t b = 0; b < nB; ++b) {
-                if (use_frozen && !m_fixed_site_masks[pair_idx][a * nB + b]) {
-                    continue;
-                }
-
-                const int Z_b = geom_j.atomic_numbers[b];
-                const Vec3 pos_b = mol_cache[j].lab_atom_positions[b] + cell_translation;
-                const Vec3 r_ab = pos_b - pos_a;
-                const double r = r_ab.norm();
-
-                if (!use_frozen) {
-                    if (r > buck_cutoff || r < 0.1) {
-                        continue;
-                    }
-                }
-
-                ShortRangeInteraction::EnergyAndDerivatives sr;
-                if (m_force_field == ForceFieldType::BuckinghamDE ||
-                    m_force_field == ForceFieldType::Custom) {
-                    BuckinghamParams params;
-                    const bool has_type_codes =
-                        m_ff.use_short_range_typing() &&
-                        a < geom_i.short_range_type_codes.size() &&
-                        b < geom_j.short_range_type_codes.size() &&
-                        geom_i.short_range_type_codes[a] > 0 &&
-                        geom_j.short_range_type_codes[b] > 0;
-                    if (has_type_codes) {
-                        const int t1 = geom_i.short_range_type_codes[a];
-                        const int t2 = geom_j.short_range_type_codes[b];
-                        if (has_typed_buckingham_params(t1, t2)) {
-                            params = get_buckingham_params_for_types(t1, t2);
-                        } else {
-                            params = get_buckingham_params(Z_a, Z_b);
-                        }
-                    } else {
-                        params = get_buckingham_params(Z_a, Z_b);
-                    }
-                    sr = ShortRangeInteraction::buckingham_all(r, params);
-                } else if (m_force_field == ForceFieldType::LennardJones) {
-                    auto it = m_ff.lj_params().find({Z_a, Z_b});
-                    if (it == m_ff.lj_params().end()) {
-                        continue;
-                    }
-                    sr = ShortRangeInteraction::lennard_jones_all(r, it->second);
-                }
-
-                if (m_short_range_taper.is_valid()) {
-                    auto sw = evaluate_cutoff_spline(r, m_short_range_taper);
-                    if (sw.value <= 0.0) {
-                        continue;
-                    }
-                    const double e0 = sr.energy;
-                    const double d10 = sr.first_derivative;
-                    const double d20 = sr.second_derivative;
-                    sr.energy = sw.value * e0;
-                    sr.first_derivative = sw.value * d10 + e0 * sw.first_derivative;
-                    sr.second_derivative = sw.value * d20 +
-                                           2.0 * sw.first_derivative * d10 +
-                                           e0 * sw.second_derivative;
-                }
-
-                // Accumulate SR energy and gradient
-                {
-                    result.repulsion_dispersion += pair.weight * sr.energy;
-                    result.molecule_energies[i] += pair.weight * sr.energy * 0.5;
-                    result.molecule_energies[j] += pair.weight * sr.energy * 0.5;
-
-                    Vec3 force_on_a = ShortRangeInteraction::derivative_to_force(
-                        sr.first_derivative, r_ab);
-                    Vec3 wf = pair.weight * force_on_a;
-                    result.forces[i] += wf;
-                    result.forces[j] -= wf;
-
-                    Vec3 lever_a = R_i * geom_i.atom_positions[a];
-                    Vec3 lever_b = R_j * geom_j.atom_positions[b];
-                    result.torques[i] -= pair.weight * lever_a.cross(force_on_a);
-                    result.torques[j] -= pair.weight * lever_b.cross(-force_on_a);
-
-                    const Vec3 disp_ij = pos_j_image - pos_i;
-                    add_pair_strain_gradient(
-                        result.strain_gradient, wf, disp_ij, 1.0);
-                }
-
-                auto spair = short_range_site_pair_hessian(
-                    R_i, R_j,
-                    geom_i.atom_positions[a], geom_j.atom_positions[b],
-                    pos_a, pos_b,
-                    sr.first_derivative, sr.second_derivative);
-
-                accumulate_pair_hessian_blocks(
-                    result.hessian, i, j, spair, pair.weight);
-                accumulate_pair_strain_hessian_blocks(
-                    result.strain_hessian, result.strain_state_hessian,
-                    i, j, spair, pair.weight, pos_i, pos_j_image);
-
-                // Anisotropic repulsion Hessian (FD of energy for initial impl)
-                if (m_ff.has_any_aniso()) {
-                    const bool htc =
-                        m_ff.use_short_range_typing() &&
-                        a < geom_i.short_range_type_codes.size() &&
-                        b < geom_j.short_range_type_codes.size() &&
-                        geom_i.short_range_type_codes[a] > 0 &&
-                        geom_j.short_range_type_codes[b] > 0;
-                    if (htc) {
-                        const int t1 = geom_i.short_range_type_codes[a];
-                        const int t2 = geom_j.short_range_type_codes[b];
-                        if (has_aniso_params(t1, t2)) {
-                            const auto ap = get_aniso_params(t1, t2);
-                            Vec3 ax_a_lab = Vec3::Zero();
-                            Vec3 ax_b_lab = Vec3::Zero();
-                            if (a < geom_i.aniso_body_axes.size())
-                                ax_a_lab = R_i * geom_i.aniso_body_axes[a];
-                            if (b < geom_j.aniso_body_axes.size())
-                                ax_b_lab = R_j * geom_j.aniso_body_axes[b];
-
-                            // FD Hessian of aniso energy wrt site positions
-                            constexpr double h = 1e-5;
-                            auto aniso_e = [&](const Vec3& pa, const Vec3& pb) {
-                                auto res = ShortRangeInteraction::anisotropic_repulsion(
-                                    pa, pb, ax_a_lab, ax_b_lab, ap);
-                                if (m_short_range_taper.is_valid()) {
-                                    double rr = (pb - pa).norm();
-                                    auto sw = evaluate_cutoff_spline(rr, m_short_range_taper);
-                                    return sw.value * res.energy;
-                                }
-                                return res.energy;
-                            };
-
-                            // Build 6x6 Hessian [posA(3), posB(3)]
-                            Eigen::Matrix<double, 6, 6> H_aniso;
-                            H_aniso.setZero();
-                            Vec3 pa0 = pos_a, pb0 = pos_b;
-                            for (int di = 0; di < 6; ++di) {
-                                for (int dj = di; dj < 6; ++dj) {
-                                    Vec3 pa_pp = pa0, pa_pm = pa0, pa_mp = pa0, pa_mm = pa0;
-                                    Vec3 pb_pp = pb0, pb_pm = pb0, pb_mp = pb0, pb_mm = pb0;
-                                    auto perturb = [&](Vec3& pa, Vec3& pb, int idx, double delta) {
-                                        if (idx < 3) pa(idx) += delta;
-                                        else pb(idx - 3) += delta;
-                                    };
-                                    perturb(pa_pp, pb_pp, di, +h);
-                                    perturb(pa_pp, pb_pp, dj, +h);
-                                    perturb(pa_pm, pb_pm, di, +h);
-                                    perturb(pa_pm, pb_pm, dj, -h);
-                                    perturb(pa_mp, pb_mp, di, -h);
-                                    perturb(pa_mp, pb_mp, dj, +h);
-                                    perturb(pa_mm, pb_mm, di, -h);
-                                    perturb(pa_mm, pb_mm, dj, -h);
-                                    double d2 = (aniso_e(pa_pp, pb_pp) - aniso_e(pa_pm, pb_pm)
-                                                 - aniso_e(pa_mp, pb_mp) + aniso_e(pa_mm, pb_mm))
-                                                / (4.0 * h * h);
-                                    H_aniso(di, dj) = d2;
-                                    H_aniso(dj, di) = d2;
-                                }
-                            }
-
-                            // Map to rigid-body Hessian
-                            PairHessianResult apair;
-                            apair.H_posA_posA = H_aniso.block<3,3>(0, 0);
-                            apair.H_posA_posB = H_aniso.block<3,3>(0, 3);
-                            apair.H_posB_posB = H_aniso.block<3,3>(3, 3);
-
-                            const Vec3 lever_a_h = R_i * geom_i.atom_positions[a];
-                            const Vec3 lever_b_h = R_j * geom_j.atom_positions[b];
-                            const Mat3 Jpsi_a = -skew_symmetric(lever_a_h);
-                            const Mat3 Jpsi_b = -skew_symmetric(lever_b_h);
-
-                            apair.H_posA_rotA = apair.H_posA_posA * Jpsi_a;
-                            apair.H_posA_rotB = apair.H_posA_posB * Jpsi_b;
-                            apair.H_posB_rotA = apair.H_posA_posB.transpose() * Jpsi_a;
-                            apair.H_posB_rotB = apair.H_posB_posB * Jpsi_b;
-
-                            apair.H_rotA_rotA = Jpsi_a.transpose() * apair.H_posA_posA * Jpsi_a;
-                            apair.H_rotA_rotB = Jpsi_a.transpose() * apair.H_posA_posB * Jpsi_b;
-                            apair.H_rotB_rotB = Jpsi_b.transpose() * apair.H_posB_posB * Jpsi_b;
-
-                            // Exponential-map curvature terms
-                            auto aniso_ref = ShortRangeInteraction::anisotropic_repulsion(
-                                pos_a, pos_b, ax_a_lab, ax_b_lab, ap);
-                            double e_aniso = aniso_ref.energy;
-
-                            // Accumulate aniso energy and gradient
-                            {
-                                const Vec3 lever_a_an = R_i * geom_i.atom_positions[a];
-                                const Vec3 lever_b_an = R_j * geom_j.atom_positions[b];
-                                if (m_short_range_taper.is_valid()) {
-                                    auto sw = evaluate_cutoff_spline(r, m_short_range_taper);
-                                    if (sw.value > 0.0) {
-                                        const double r_inv = 1.0 / r;
-                                        const Vec3 taper_force_correction =
-                                            sw.first_derivative * aniso_ref.energy * r_inv * r_ab;
-                                        result.repulsion_dispersion += pair.weight * sw.value * aniso_ref.energy;
-                                        result.molecule_energies[i] += pair.weight * sw.value * aniso_ref.energy * 0.5;
-                                        result.molecule_energies[j] += pair.weight * sw.value * aniso_ref.energy * 0.5;
-
-                                        Vec3 aniso_fa = sw.value * aniso_ref.force_A - taper_force_correction;
-                                        Vec3 aniso_fb = sw.value * aniso_ref.force_B + taper_force_correction;
-                                        result.forces[i] += pair.weight * aniso_fa;
-                                        result.forces[j] += pair.weight * aniso_fb;
-                                        result.torques[i] -= pair.weight * lever_a_an.cross(aniso_fa);
-                                        result.torques[j] -= pair.weight * lever_b_an.cross(aniso_fb);
-                                        result.torques[i] += pair.weight * sw.value * aniso_ref.torque_axis_A;
-                                        result.torques[j] += pair.weight * sw.value * aniso_ref.torque_axis_B;
-
-                                        const Vec3 disp_ij = pos_j_image - pos_i;
-                                        add_pair_strain_gradient(
-                                            result.strain_gradient,
-                                            pair.weight * aniso_fa, disp_ij, 1.0);
-                                    }
-                                } else {
-                                    result.repulsion_dispersion += pair.weight * aniso_ref.energy;
-                                    result.molecule_energies[i] += pair.weight * aniso_ref.energy * 0.5;
-                                    result.molecule_energies[j] += pair.weight * aniso_ref.energy * 0.5;
-                                    result.forces[i] += pair.weight * aniso_ref.force_A;
-                                    result.forces[j] += pair.weight * aniso_ref.force_B;
-                                    result.torques[i] -= pair.weight * lever_a_an.cross(aniso_ref.force_A);
-                                    result.torques[j] -= pair.weight * lever_b_an.cross(aniso_ref.force_B);
-                                    result.torques[i] += pair.weight * aniso_ref.torque_axis_A;
-                                    result.torques[j] += pair.weight * aniso_ref.torque_axis_B;
-
-                                    const Vec3 disp_ij = pos_j_image - pos_i;
-                                    add_pair_strain_gradient(
-                                        result.strain_gradient,
-                                        pair.weight * aniso_ref.force_A, disp_ij, 1.0);
-                                }
-                            }
-
-                            if (m_short_range_taper.is_valid()) {
-                                auto sw = evaluate_cutoff_spline(r, m_short_range_taper);
-                                e_aniso *= sw.value;
-                            }
-                            const Vec3 gA = -aniso_ref.force_A;  // gradient
-                            const Vec3 gB = -aniso_ref.force_B;
-                            const auto& Ggen = so3_generators();
-                            for (int k = 0; k < 3; ++k) {
-                                for (int l = 0; l < 3; ++l) {
-                                    const Vec3 d2xa = 0.5 * (Ggen[k]*Ggen[l] + Ggen[l]*Ggen[k]) * lever_a_h;
-                                    const Vec3 d2xb = 0.5 * (Ggen[k]*Ggen[l] + Ggen[l]*Ggen[k]) * lever_b_h;
-                                    apair.H_rotA_rotA(k, l) += gA.dot(d2xa);
-                                    apair.H_rotB_rotB(k, l) += gB.dot(d2xb);
-                                }
-                            }
-
-                            // TODO: axis rotation Hessian terms (aniso.torque_axis)
-                            // For now, the FD position Hessian captures the dominant effect.
-
-                            accumulate_pair_hessian_blocks(
-                                result.hessian, i, j, apair, pair.weight);
-                            accumulate_pair_strain_hessian_blocks(
-                                result.strain_hessian, result.strain_state_hessian,
-                                i, j, apair, pair.weight, pos_i, pos_j_image);
-                        }
-                    }
-                }
-            }
-        }
-        sw.stop(2);
-    }
-
-    if (m_use_ewald) {
-        sw.start(3);
-        auto ewald_sites = gather_ewald_sites(cart_mols, m_ewald_dipole);
-        auto mol_site_indices = build_mol_site_indices(cart_mols);
-
-        if (!ewald_sites.empty()) {
-            EwaldParams params;
-            ensure_ewald_params_initialized();
-            params.alpha = m_ewald_alpha_fixed;
-            params.kmax = m_ewald_kmax_fixed;
-            params.include_dipole = m_ewald_dipole;
-
-            if (!m_ewald_lattice_cache) {
-                m_ewald_lattice_cache = std::make_unique<EwaldLatticeCache>(
-                    build_ewald_lattice_cache(m_crystal.unit_cell(), params));
-            }
-
-            auto ewald = compute_ewald_correction_with_hessian(
-                ewald_sites, m_crystal.unit_cell(), m_neighbors,
-                mol_site_indices, effective_electrostatic_com_cutoff(),
-                m_use_com_elec_gate, elec_site_cutoff, params,
-                m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr,
-                m_ewald_lattice_cache.get());
-
-            // Accumulate Ewald energy and gradient (replaces compute() Ewald section)
-            const int ns = static_cast<int>(ewald_sites.size());
-            result.electrostatic_energy += ewald.energy;
-            for (int s = 0; s < ns; ++s) {
-                const int m = ewald_sites[s].mol_index;
-                const Vec3& f_kJ = ewald.site_forces[s];
-                result.forces[m] += f_kJ;
-                Vec3 lever = ewald_sites[s].position - molecules[m].position;
-                Vec3 torque_lab = lever.cross(f_kJ);
-                result.torques[m] -= torque_lab;
-                // the site's dipole turns with the molecule
-                if (params.include_dipole &&
-                    ewald.site_dipole_gradients.rows() > s)
-                    result.torques[m] += ewald_sites[s].dipole.cross(
-                        Vec3(ewald.site_dipole_gradients.row(s).transpose()));
-            }
-            // Ewald strain: site-position dependence through COM strain
-            {
-                const auto& B_mats = voigt_basis_matrices();
-                for (int s = 0; s < ns; ++s) {
-                    const int m = ewald_sites[s].mol_index;
-                    for (int a = 0; a < 6; ++a) {
-                        result.strain_gradient[a] +=
-                            (-ewald.site_forces[s]).dot(B_mats[a] * molecules[m].position);
-                    }
-                }
-            }
-            // Explicit Ewald lattice/cell strain gradient
-            auto ewald_strain_grad = compute_ewald_explicit_strain_terms(
-                ewald_sites, m_crystal.unit_cell(), m_neighbors, mol_site_indices,
-                effective_electrostatic_com_cutoff(), m_use_com_elec_gate,
-                elec_site_cutoff,
-                params,
-                m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr,
-                m_ewald_lattice_cache.get(),
-                false);
-            result.strain_gradient += ewald_strain_grad.grad;
-            Mat J_state = Mat::Zero(3 * ns, ndof);
-            Mat J_strain = Mat::Zero(3 * ns, 6);
-            const auto& B = voigt_basis_matrices();
-
-            for (int s = 0; s < ns; ++s) {
-                const int m = ewald_sites[s].mol_index;
-                const int row = 3 * s;
-                const int col = 6 * m;
-                J_state.block<3, 3>(row, col) = Mat3::Identity();
-
-                const Vec3 lever = ewald_sites[s].position - molecules[m].position;
-                const Mat3 J_rot = -skew_symmetric(lever);
-                J_state.block<3, 3>(row, col + 3) = J_rot;
-
-                // Cell strain acts on molecule COMs in this model; rigid internal
-                // site offsets are not affinely deformed.
-                for (int a = 0; a < 6; ++a) {
-                    J_strain.block<3, 1>(row, a) = B[a] * molecules[m].position;
-                }
-            }
-
-            result.hessian += J_state.transpose() * ewald.site_hessian * J_state;
-            result.strain_state_hessian +=
-                J_strain.transpose() * ewald.site_hessian * J_state;
-            result.strain_hessian +=
-                J_strain.transpose() * ewald.site_hessian * J_strain;
-
-            auto ewald_strain = compute_ewald_explicit_strain_terms(
-                ewald_sites, m_crystal.unit_cell(), m_neighbors, mol_site_indices,
-                effective_electrostatic_com_cutoff(), m_use_com_elec_gate,
-                elec_site_cutoff,
-                params,
-                m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr,
-                m_ewald_lattice_cache.get(),
-                true);
-            result.strain_hessian += ewald_strain.hess;
-            if (ewald_strain.strain_site_mixed.rows() == 6 &&
-                ewald_strain.strain_site_mixed.cols() == J_state.rows()) {
-                result.strain_state_hessian +=
-                    ewald_strain.strain_site_mixed * J_state;
-                // Mixed explicit Ewald projection into d2E/dE^2.
-                // strain_site_mixed stores d^2E / (dE_a dx_site), so projecting
-                // through x_site(E) contributes M*J + (M*J)^T to W_ee.
-                const Mat6 mixed_ee =
-                    ewald_strain.strain_site_mixed * J_strain;
-                result.strain_hessian += mixed_ee + mixed_ee.transpose();
-            }
-
-            // Exponential-map curvature term for rotation coordinates.
-            const auto& G = so3_generators();
-            for (int s = 0; s < ns; ++s) {
-                const int m = ewald_sites[s].mol_index;
-                const int rot = 6 * m + 3;
-                const Vec3 lever = ewald_sites[s].position - molecules[m].position;
-                const Vec3 g_site = -ewald.site_forces[s]; // gradient wrt site position
-                for (int k = 0; k < 3; ++k) {
-                    for (int l = 0; l < 3; ++l) {
-                        const Vec3 d2x =
-                            0.5 * (G[k] * G[l] + G[l] * G[k]) * lever;
-                        result.hessian(rot + k, rot + l) += g_site.dot(d2x);
-                    }
-                }
-            }
-
-            result.includes_ewald_terms = true;
-        }
-        sw.stop(3);
-    }
-
-    result.total_energy = result.electrostatic_energy + result.repulsion_dispersion;
-    result.exact_for_model = can_compute_exact_hessian();
-
-    // Symmetrize Hessian (handles numerical noise)
-    result.hessian = 0.5 * (result.hessian + result.hessian.transpose());
-    result.strain_hessian =
-        0.5 * (result.strain_hessian + result.strain_hessian.transpose());
-
-    sw.stop(5);
-    occ::log::debug("compute_with_hessian() timing: "
-                    "cache={:.1f}ms elec_hess={:.1f}ms SR_hess={:.1f}ms "
-                    "ewald={:.1f}ms total={:.1f}ms  ({} pairs)",
-                    sw.read(0)*1e3, sw.read(1)*1e3, sw.read(2)*1e3,
-                    sw.read(3)*1e3, sw.read(5)*1e3,
-                    m_neighbors.size());
-
-    occ::timing::stop(occ::timing::crystal_energy);
-    return result;
-}
-
-bool CrystalEnergy::can_compute_exact_hessian() const {
-    // The full chain rule taper Hessian is the correct d²(f·E)/dq²,
-    // validated against finite differences (analytic W_ei matches FD
-    // to ~0.2%). Always use analytic W_ei.
-    return true;
-}
-
-// ============================================================================
-// Pack Hessian for Reduced DOF
-// ============================================================================
-
-Mat CrystalEnergyResultWithHessian::pack_hessian(
-    bool fix_first_translation, bool fix_first_rotation) const {
-
-    int N = static_cast<int>(forces.size());
-    int ndof_full = 6 * N;
-
-    // Count reduced DOF
-    int mol0_dof = 0;
-    if (!fix_first_translation) mol0_dof += 3;
-    if (!fix_first_rotation) mol0_dof += 3;
-    int ndof_reduced = mol0_dof + 6 * (N - 1);
-
-    if (ndof_reduced == ndof_full) {
-        return hessian;
-    }
-
-    Mat H_reduced = Mat::Zero(ndof_reduced, ndof_reduced);
-
-    // Build index mapping from reduced to full DOF
-    std::vector<int> reduced_to_full;
-    reduced_to_full.reserve(ndof_reduced);
-
-    // Molecule 0
-    if (!fix_first_translation) {
-        reduced_to_full.push_back(0);
-        reduced_to_full.push_back(1);
-        reduced_to_full.push_back(2);
-    }
-    if (!fix_first_rotation) {
-        reduced_to_full.push_back(3);
-        reduced_to_full.push_back(4);
-        reduced_to_full.push_back(5);
-    }
-
-    // Molecules 1..N-1
-    for (int i = 1; i < N; ++i) {
-        for (int c = 0; c < 6; ++c) {
-            reduced_to_full.push_back(6 * i + c);
-        }
-    }
-
-    // Extract submatrix
-    for (int i = 0; i < ndof_reduced; ++i) {
-        for (int j = 0; j < ndof_reduced; ++j) {
-            H_reduced(i, j) = hessian(reduced_to_full[i], reduced_to_full[j]);
-        }
-    }
-
-    return H_reduced;
 }
 
 int CrystalEnergy::max_multipole_rank() const {
@@ -2015,6 +1319,15 @@ std::vector<int> CrystalEnergy::neighbor_shell_histogram() const {
 CrystalEnergy::EwaldCorrectionResult CrystalEnergy::compute_charge_ewald_correction(
     const std::vector<MoleculeState>& molecules,
     const std::vector<CartesianMolecule>& cart_mols) const {
+    return compute_charge_ewald_correction(molecules, cart_mols, m_neighbors,
+                                           m_use_com_elec_gate, nullptr);
+}
+
+CrystalEnergy::EwaldCorrectionResult CrystalEnergy::compute_charge_ewald_correction(
+    const std::vector<MoleculeState>& molecules,
+    const std::vector<CartesianMolecule>& cart_mols,
+    const std::vector<NeighborPair>& pairs, bool use_com_gate,
+    std::vector<double>* pair_energies) const {
 
     const int N = static_cast<int>(molecules.size());
     EwaldCorrectionResult ewald_result;
@@ -2044,11 +1357,11 @@ CrystalEnergy::EwaldCorrectionResult CrystalEnergy::compute_charge_ewald_correct
 
     // Call standalone Ewald engine with cached lattice
     auto raw = compute_ewald_correction(
-        ewald_sites, m_crystal.unit_cell(), m_neighbors,
+        ewald_sites, m_crystal.unit_cell(), pairs,
         mol_site_indices, effective_electrostatic_com_cutoff(),
-        m_use_com_elec_gate, elec_site_cutoff, params,
+        use_com_gate, elec_site_cutoff, params,
         m_electrostatic_taper.is_valid() ? &m_electrostatic_taper : nullptr,
-        m_ewald_lattice_cache.get());
+        m_ewald_lattice_cache.get(), pair_energies);
 
     ewald_result.energy = raw.energy;
 
