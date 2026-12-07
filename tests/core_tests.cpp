@@ -1139,6 +1139,107 @@ TEST_CASE("Coincident atoms are rejected up front", "[molecule][geometry]") {
   }
 }
 
+// ===========================================================================
+// Interpolator1D
+// ===========================================================================
+#include <occ/core/interpolator.h>
+
+using occ::core::DomainMapping;
+using occ::core::Interpolator1D;
+
+TEST_CASE("Interpolator1D reproduces its own samples", "[interpolator]") {
+  // Nothing checked this, and two indexing errors were living underneath it:
+  // the index guess was scaled by the *sampled span* rather than the step, so
+  // it drifted by a full index across the table and the upper half read the
+  // neighbouring bracket; and `j <= 0` also caught every x inside the first
+  // cell, returning a constant there instead of interpolating. Both are silent
+  // -- the answers stay plausible, they are just not the interpolant.
+  auto f = [](double x) { return 1.0 / x; };
+  constexpr double lo = 0.3, hi = 25.0;
+  constexpr size_t N = 220;
+  const Interpolator1D<double, DomainMapping::Linear> interp(f, lo, hi, N);
+  const double h = (hi - lo) / N;
+
+  SECTION("exactly at a node") {
+    for (size_t i = 0; i < N - 1; i++) {
+      const double x = lo + i * h;
+      CAPTURE(i, x);
+      REQUIRE_THAT(interp(x), Catch::Matchers::WithinAbs(f(x), 1e-12));
+    }
+  }
+
+  SECTION("between nodes it is the chord, including in the first cell") {
+    for (size_t i = 0; i < N - 2; i++) {
+      const double x = lo + (i + 0.5) * h;
+      const double chord = 0.5 * (f(lo + i * h) + f(lo + (i + 1) * h));
+      CAPTURE(i, x);
+      REQUIRE_THAT(interp(x), Catch::Matchers::WithinAbs(chord, 1e-12));
+    }
+  }
+
+  SECTION("outside the domain it clamps to the end samples") {
+    CHECK_THAT(interp(lo - 1.0), Catch::Matchers::WithinAbs(f(lo), 1e-12));
+    CHECK_THAT(interp(hi + 1.0),
+               Catch::Matchers::WithinAbs(f(lo + (N - 1) * h), 1e-12));
+  }
+
+  SECTION("a linear function is reproduced everywhere") {
+    auto g = [](double x) { return 3.0 * x - 1.5; };
+    const Interpolator1D<double, DomainMapping::Linear> lin(g, lo, hi, N);
+    for (double x = lo; x < lo + (N - 1) * h; x += 0.037) {
+      CAPTURE(x);
+      REQUIRE_THAT(lin(x), Catch::Matchers::WithinAbs(g(x), 1e-10));
+    }
+  }
+}
+
+TEST_CASE("Interpolator1D cubic order", "[interpolator]") {
+  constexpr double lo = 0.3, hi = 25.0;
+  constexpr size_t N = 220;
+  const double h = (hi - lo) / N;
+  auto f = [](double x) { return 1.0 / x; };
+  const Interpolator1D<double, DomainMapping::Linear, occ::core::CubicOrder>
+      cubic(f, lo, hi, N);
+
+  SECTION("it still passes through every sample") {
+    for (size_t i = 0; i < N - 1; i++) {
+      const double x = lo + i * h;
+      CAPTURE(i, x);
+      REQUIRE_THAT(cubic(x), Catch::Matchers::WithinAbs(f(x), 1e-12));
+    }
+  }
+
+  SECTION("a cubic polynomial is reproduced exactly") {
+    auto g = [](double x) { return 0.7 * x * x * x - 2.0 * x * x + 3.0 * x - 1.0; };
+    const Interpolator1D<double, DomainMapping::Linear, occ::core::CubicOrder>
+        c(g, lo, hi, N);
+    // Away from the clamped end stencils, Catmull-Rom is exact on a cubic.
+    for (size_t i = 2; i < N - 3; i++) {
+      const double x = lo + (i + 0.5) * h;
+      CAPTURE(i, x);
+      REQUIRE_THAT(c(x), Catch::Matchers::WithinRel(g(x), 1e-9));
+    }
+  }
+
+  SECTION("it beats linear on a smooth function") {
+    const Interpolator1D<double, DomainMapping::Linear> linear(f, lo, hi, N);
+    auto worst = [&](auto &interp, double from) {
+      double w = 0.0;
+      for (size_t i = 2; i < N - 3; i++) {
+        const double x = lo + (i + 0.5) * h;
+        if (x >= from)
+          w = std::max(w, std::abs(interp(x) - f(x)));
+      }
+      return w;
+    };
+    // Over the whole range the first cell dominates, where 1/x falls 37% within
+    // one cell and no cubic can help much.
+    CHECK(worst(cubic, lo) < 0.2 * worst(linear, lo));
+    // Where the function is actually resolved by the grid, the h^4 shows.
+    CHECK(worst(cubic, 2.0) < 0.01 * worst(linear, 2.0));
+  }
+}
+
 TEST_CASE("Build info identifies the version and commit", "[version]") {
   // the project version, as set in CMakeLists.txt
   REQUIRE(occ::version() == OCC_TEST_PROJECT_VERSION);

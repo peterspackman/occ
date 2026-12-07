@@ -22,12 +22,28 @@ enum DomainMapping {
 };
 
 /**
+ * Interpolation order within a cell.
+ *
+ * Cubic costs four samples instead of two and roughly ten more flops, and its
+ * error falls as h^4 rather than h^2 -- on a smooth function that is worth far
+ * more than the same build cost spent on extra points. It is opt-in because it
+ * can overshoot near a kink or a sharp edge, which matters for a tabulated
+ * density that must not go negative but not for a smooth pair potential.
+ */
+enum InterpolationOrder {
+  LinearOrder, /**< The chord across the bracketing cell */
+  CubicOrder,  /**< Catmull-Rom through the two cells either side */
+};
+
+/**
  * Class for interpolating one-dimensional functions.
  *
  * Templated by the type of data to be interpolated, and the DomainMapping
  * (default = Linear)
  */
-template <typename T, DomainMapping mapping = Linear> class Interpolator1D {
+template <typename T, DomainMapping mapping = Linear,
+          InterpolationOrder order = LinearOrder>
+class Interpolator1D {
 public:
   /**
    * Default constructor
@@ -93,7 +109,12 @@ public:
     u_fill_grad =
         (m_range[m_range.size() - 1] - m_range[m_range.size() - 2]) /
         (m_domain[m_domain.size() - 1] - m_domain[m_domain.size() - 2]);
-    m_dx = m_domain.size() / (u_domain - l_domain);
+    // The N sampled points sit at l + i*(right-left)/N, so the last one is a
+    // full step short of `right` and the sampled span is (N-1) steps, not N.
+    // Dividing by the span without that correction inflates every index guess
+    // by N/(N-1) -- harmless near the left edge, a full index by the right,
+    // so the upper half of any table lerps from the neighbouring bracket.
+    m_dx = (m_domain.size() - 1) / (u_domain - l_domain);
   }
 
   /**
@@ -111,14 +132,17 @@ public:
     if constexpr (mapping == Linear) {
       T guess = m_dx * (x - l_domain);
 
-      // branchless here seems to be 50% slower
-      size_t j = static_cast<size_t>(std::floor(guess));
-
-      if (j <= 0)
+      // Test the guess, not the truncated index: `j <= 0` also caught every x
+      // inside the first cell, so [x_0, x_1) returned the constant f(x_0)
+      // instead of being interpolated.
+      if (guess <= T(0))
         return l_fill;
+      size_t j = static_cast<size_t>(guess);
       if (j >= N - 1)
         return u_fill;
       T t = (x - m_domain[j]) / (m_domain[j + 1] - m_domain[j]);
+      if constexpr (order == CubicOrder)
+        return catmull_rom(j, t);
       return lerp(m_range[j], m_range[j + 1], t);
     } else {
 
@@ -145,16 +169,30 @@ public:
     }
   }
 
+  /// Catmull-Rom through m_range(j-1 .. j+2) at cell fraction t, with the
+  /// stencil clamped at the ends. Assumes equally spaced nodes, which is what
+  /// the constructor builds in the mapped domain.
+  OCC_ALWAYS_INLINE T catmull_rom(size_t j, T t) const {
+    const size_t n = m_range.size();
+    const T f0 = m_range[j > 0 ? j - 1 : 0];
+    const T f1 = m_range[j];
+    const T f2 = m_range[j + 1];
+    const T f3 = m_range[j + 2 < n ? j + 2 : n - 1];
+    const T a = 2 * f1;
+    const T b = f2 - f0;
+    const T c = 2 * f0 - 5 * f1 + 4 * f2 - f3;
+    const T d = 3 * (f1 - f2) + f3 - f0;
+    return T(0.5) * (a + t * (b + t * (c + t * d)));
+  }
+
   OCC_ALWAYS_INLINE T gradient(T x) const {
     size_t N = m_domain.size();
     if constexpr (mapping == Linear) {
       T guess = m_dx * (x - l_domain);
 
-      // branchless here seems to be 50% slower
-      size_t j = static_cast<size_t>(std::floor(guess));
-
-      if (j <= 0)
+      if (guess <= T(0))
         return l_fill_grad;
+      size_t j = static_cast<size_t>(guess);
       if (j >= N - 1)
         return u_fill_grad;
       return (m_range[j + 1] - m_range[j]) / (m_domain[j + 1] - m_domain[j]);
@@ -191,7 +229,7 @@ public:
     size_t N = m_domain.size();
     Eigen::Array<int, Eigen::Dynamic, 1> js =
         (m_dx * (xs - l_domain)).template cast<int>();
-    js = js.min(N - 2); // Clamp js to avoid going out of range
+    js = js.max(0).min(static_cast<int>(N) - 2); // stay in range at both ends
 
     // Compute weights for interpolation
     Eigen::Array<T, Eigen::Dynamic, 1> weights =
