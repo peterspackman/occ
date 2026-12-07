@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <istream>
+#include <optional>
 #include <occ/core/element.h>
 #include <occ/core/molecule.h>
 #include <occ/core/point_charge.h>
@@ -64,6 +65,10 @@ struct MethodInput {
   occ::numint::GridSettings dft_grid;
   double integral_precision{1e-12};
   int scf_maxiter{100}; // Maximum number of SCF iterations
+  // SCF convergence (Hartree; commutator ||FDS - SDF||); unset keeps the
+  // SCF's own defaults
+  std::optional<double> scf_energy_threshold;
+  std::optional<double> scf_commutator_threshold;
   // DFT XC integration: per-grid-batch shell screening tolerance (the |phi|
   // decay cutoff used to drop negligible basis functions over a spatial
   // batch). Larger = more aggressive screening / faster, less accurate. <=0

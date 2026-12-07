@@ -95,6 +95,16 @@ void print_configuration(const Molecule &m, const OccInput &config) {
             m.translational_free_energy(temperature));
 }
 
+/// The input's SCF thresholds, where it sets them.
+template <typename S> void apply_convergence(S &scf, const OccInput &config) {
+  if (config.method.scf_energy_threshold)
+    scf.convergence_settings.energy_threshold =
+        *config.method.scf_energy_threshold;
+  if (config.method.scf_commutator_threshold)
+    scf.convergence_settings.commutator_threshold =
+        *config.method.scf_commutator_threshold;
+}
+
 template <typename T, SpinorbitalKind SK>
 Wavefunction run_method(Molecule &m, const occ::gto::AOBasis &basis,
                         const OccInput &config) {
@@ -123,6 +133,7 @@ Wavefunction run_method(Molecule &m, const occ::gto::AOBasis &basis,
 
   SCF<T> scf(proc, SK);
   scf.maxiter = config.method.scf_maxiter;
+  apply_convergence(scf, config);
   scf.set_guess_kind(config.method.guess);
   occ::log::trace("Setting system charge: {}", config.electronic.charge);
   occ::log::trace("Setting system multiplicity: {}",
@@ -215,6 +226,7 @@ Wavefunction run_solvated_method(const Wavefunction &wfn,
                                                config.solvent.radii_scaling);
     SCF<SolvationCorrectedProcedure<DFT>> scf(proc_solv, SK);
     scf.maxiter = config.method.scf_maxiter;
+    apply_convergence(scf, config);
     scf.set_charge_multiplicity(config.electronic.charge,
                                 config.electronic.multiplicity);
     scf.set_initial_guess_from_wfn(wfn);
@@ -230,6 +242,7 @@ Wavefunction run_solvated_method(const Wavefunction &wfn,
                                              config.solvent.radii_scaling);
     SCF<SolvationCorrectedProcedure<T>> scf(proc_solv, SK);
     scf.maxiter = config.method.scf_maxiter;
+    apply_convergence(scf, config);
     scf.set_charge_multiplicity(config.electronic.charge,
                                 config.electronic.multiplicity);
     scf.set_initial_guess_from_wfn(wfn);
