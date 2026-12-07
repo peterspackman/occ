@@ -8,8 +8,10 @@
 #include "python/interaction_bindings.h"
 #include "python/isosurface_bindings.h"
 #include "python/mults_bindings.h"
+#include "python/numint_bindings.h"
 #include "python/opt_bindings.h"
 #include "python/qm_bindings.h"
+#include "python/slater_bindings.h"
 #include "python/solvent_bindings.h"
 #include "python/xtb_bindings.h"
 #include <nanobind/nanobind.h>
@@ -41,6 +43,9 @@ NB_MODULE(_occpy, m) {
   auto iso = register_isosurface_bindings(m);
   auto intr = register_interaction_bindings(m);
   auto mults = register_mults_bindings(m);
+  // after dft: reuses the GridSettings type registered there
+  auto numint = register_numint_bindings(m);
+  auto slater = register_slater_bindings(m);
   auto opt = register_opt_bindings(m);
   auto solvent = register_solvent_bindings(m);
   auto xtb = register_xtb_bindings(m);
@@ -54,6 +59,7 @@ NB_MODULE(_occpy, m) {
 
   m.def("set_log_file", occ::log::set_log_file);
   m.def("set_num_threads", [](int n) { occ::parallel::set_num_threads(n); });
+  m.def("get_num_threads", []() { return occ::parallel::get_num_threads(); });
   m.def("set_data_directory",
         [](const std::string &s) { occ::set_data_directory(s); });
 

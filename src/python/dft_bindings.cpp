@@ -171,6 +171,12 @@ nb::module_ register_dft_bindings(nb::module_ &m) {
            "Compute XDM dispersion forces")
       .def("moments", &occ::xdm::XDM::moments,
            "Get atomic moments (M2 values)")
+      .def("moment_tensors", &occ::xdm::XDM::moment_tensors,
+           "Anisotropic <M1^2> exchange-hole dipole tensors, (6, n_atoms) as "
+           "xx, yy, zz, xy, xz, yz; trace = moments()[0]")
+      .def("volume_tensors", &occ::xdm::XDM::volume_tensors,
+           "Hirshfeld r^3 volume tensors, (6, n_atoms) as xx, yy, zz, xy, xz, "
+           "yz; trace = atom_volume()")
       .def("hirshfeld_charges", &occ::xdm::XDM::hirshfeld_charges,
            "Get Hirshfeld partial charges")
       .def("atom_volume", &occ::xdm::XDM::atom_volume,
@@ -179,6 +185,17 @@ nb::module_ register_dft_bindings(nb::module_ &m) {
            "Get free atom volumes")
       .def("polarizabilities", &occ::xdm::XDM::polarizabilities,
            "Get atomic polarizabilities")
+      .def("set_proatom_densities",
+           [](occ::xdm::XDM &x, const occ::Vec &radii,
+              const std::vector<occ::Vec> &densities) {
+             x.set_proatom_densities({radii, densities});
+           },
+           "radii"_a, "densities"_a,
+           "Partition the density with these pro-atoms instead of the Thakkar "
+           "free atoms (e.g. StockholderAtoms.proatom_radii / "
+           "proatom_densities). Must be called before energy(). Free-atom "
+           "reference volumes are unaffected -- they stay Thakkar by "
+           "definition.")
       .def("parameters", &occ::xdm::XDM::parameters,
            "Get XDM parameters")
       .def("__repr__", [](const occ::xdm::XDM &xdm) {
