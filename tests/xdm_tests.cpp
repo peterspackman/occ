@@ -7,6 +7,9 @@
 #include <occ/core/linear_algebra.h>
 #include <occ/core/util.h>
 #include <occ/xdm/xdm.h>
+#include <occ/core/molecule.h>
+#include <occ/qm/hf.h>
+#include <occ/qm/scf.h>
 
 using occ::format_matrix;
 using occ::Mat;
@@ -35,6 +38,61 @@ double xdm_polarizability(int n, double v, double vfree) {
   // of comparison.
   double p = frepol[n] / (0.52917720859e0 * 0.52917720859e0 * 0.52917720859e0);
   return v * p / vfree;
+}
+
+// ProAtomDensities is the hook that lets an external stockholder partition
+// (occ::dma's ISA weights) drive XDM instead of the Thakkar free atoms. It is
+// evaluated per grid point per atom inside the density loop, so the indexing and
+// the tail are both easy to get subtly wrong and impossible to see in a total
+// energy -- a partition that is slightly off just shifts every polarizability.
+
+TEST_CASE("ProAtomDensities reproduces its own grid points", "[xdm][proatom]") {
+  occ::xdm::ProAtomDensities p;
+  p.radii = Vec::LinSpaced(5, 1.0, 5.0);
+  p.densities = {Vec{{1.0, 0.5, 0.25, 0.125, 0.0625}}};
+  const Vec got = p.rho(0, p.radii);
+  for (Eigen::Index i = 0; i < p.radii.size(); i++)
+    REQUIRE(got(i) == Catch::Approx(p.densities[0](i)));
+}
+
+TEST_CASE("ProAtomDensities interpolates linearly between points",
+          "[xdm][proatom]") {
+  occ::xdm::ProAtomDensities p;
+  p.radii = Vec::LinSpaced(3, 0.0, 2.0);
+  p.densities = {Vec{{4.0, 2.0, 1.0}}};
+  const Vec got = p.rho(0, Vec{{0.5, 1.5}});
+  CHECK(got(0) == Catch::Approx(3.0)); // between 4 and 2
+  CHECK(got(1) == Catch::Approx(1.5)); // between 2 and 1
+}
+
+TEST_CASE("ProAtomDensities decays exponentially past the grid",
+          "[xdm][proatom]") {
+  // A hard zero out here would leave the stockholder weights as 0/0 wherever
+  // every atom has run off its grid.
+  occ::xdm::ProAtomDensities p;
+  p.radii = Vec::LinSpaced(3, 0.0, 2.0);
+  p.densities = {Vec{{4.0, 2.0, 1.0}}}; // halves every 1.0 bohr
+  const Vec got = p.rho(0, Vec{{3.0, 4.0}});
+  CHECK(got(0) == Catch::Approx(0.5).epsilon(1e-9));
+  CHECK(got(1) == Catch::Approx(0.25).epsilon(1e-9));
+  REQUIRE(got(0) > 0.0);
+}
+
+TEST_CASE("ProAtomDensities clamps below the first radius", "[xdm][proatom]") {
+  occ::xdm::ProAtomDensities p;
+  p.radii = Vec::LinSpaced(3, 1.0, 3.0);
+  p.densities = {Vec{{9.0, 3.0, 1.0}}};
+  CHECK(p.rho(0, Vec{{0.0}})(0) == Catch::Approx(9.0));
+  CHECK(p.rho(0, Vec{{0.5}})(0) == Catch::Approx(9.0));
+}
+
+TEST_CASE("ProAtomDensities is empty by default", "[xdm][proatom]") {
+  // XDM checks empty() to decide whether to use Thakkar free atoms, so a
+  // default-constructed set must not silently look like a real partition.
+  occ::xdm::ProAtomDensities p;
+  REQUIRE(p.empty());
+  occ::xdm::XDM::Parameters params;
+  REQUIRE(params.a1 == Catch::Approx(0.7));
 }
 
 TEST_CASE("Water XDM dispersion energy", "[xdm]") {
@@ -90,4 +148,43 @@ TEST_CASE("Water XDM dispersion energy", "[xdm]") {
   fmt::print("Forces:\n{}\n", format_matrix(forces));
   fmt::print("Expected forces:\n{}\n", format_matrix(expected_forces));
   REQUIRE(occ::util::all_close(forces, expected_forces, 1e-8, 1e-8));
+}
+
+TEST_CASE("XDM moment and volume tensors trace to the scalar moments",
+          "[xdm][tensor]") {
+  // CO2 along z (Bohr): each atom's tensors are axially symmetric about z,
+  // with a real anisotropy, and their traces are the existing scalars.
+  occ::IVec nums(3);
+  nums << 6, 8, 8;
+  occ::Mat3N pos(3, 3);
+  pos << 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.16, -1.16; // Angstrom
+  occ::core::Molecule mol(nums, pos);
+  auto basis = occ::gto::AOBasis::load(mol.atoms(), "3-21G");
+  occ::qm::HartreeFock hf(basis);
+  occ::qm::SCF<occ::qm::HartreeFock> scf(hf);
+  scf.compute_scf_energy();
+  occ::xdm::XDM xdm(basis);
+  xdm.energy(scf.molecular_orbitals());
+  const Mat &M = xdm.moments();
+  const Mat &T = xdm.moment_tensors();
+  const Mat &V = xdm.volume_tensors();
+  const Vec &v = xdm.atom_volume();
+  REQUIRE(T.rows() == 6);
+  REQUIRE(T.cols() == 3);
+  for (int i = 0; i < 3; i++) {
+    INFO("atom " << i);
+    CHECK(T(0, i) + T(1, i) + T(2, i) == Catch::Approx(M(0, i)).epsilon(1e-10));
+    CHECK(V(0, i) + V(1, i) + V(2, i) == Catch::Approx(v(i)).epsilon(1e-10));
+    CHECK(T(0, i) == Catch::Approx(T(1, i)).epsilon(1e-4)); // xx = yy
+    CHECK(V(0, i) == Catch::Approx(V(1, i)).epsilon(1e-4));
+    for (int k = 3; k < 6; k++) {   // no off-diagonal part
+      CHECK(std::abs(T(k, i)) < 1e-4 * M(0, i));
+      CHECK(std::abs(V(k, i)) < 1e-4 * v(i));
+    }
+    // anisotropic: zz differs from the in-plane xx by more than grid noise
+    CHECK(std::abs(T(2, i) - T(0, i)) > 1e-3 * M(0, i));
+    fmt::print("CO2 atom {}: <M1^2> xx {:.5f} zz {:.5f} (trace {:.5f});"
+               " volume xx {:.4f} zz {:.4f}\n", i, T(0, i), T(2, i), M(0, i),
+               V(0, i), V(2, i));
+  }
 }

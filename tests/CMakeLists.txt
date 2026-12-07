@@ -165,7 +165,7 @@ target_compile_definitions(solvent_tests PRIVATE OCC_DATA_DIR="${CMAKE_SOURCE_DI
 occ_discover_tests(solvent_tests)
 
 add_executable(xdm_tests "${CMAKE_CURRENT_SOURCE_DIR}/xdm_tests.cpp")
-target_link_libraries(xdm_tests PRIVATE occ_xdm Catch2::Catch2WithMain Threads::Threads)
+target_link_libraries(xdm_tests PRIVATE occ_xdm occ_qm Catch2::Catch2WithMain Threads::Threads)
 occ_discover_tests(xdm_tests)
 
 add_executable(xtb_tests "${CMAKE_CURRENT_SOURCE_DIR}/xtb_tests.cpp")

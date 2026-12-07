@@ -7,6 +7,7 @@
 #include <occ/gto/density.h>
 #include <occ/gto/gto.h>
 #include <occ/xdm/becke_hole.h>
+#include <algorithm>
 #include <occ/xdm/xdm.h>
 #include <occ/xdm/xdm_parameters.h>
 
@@ -275,6 +276,48 @@ void xdm_moment_kernel_unrestricted(
                                num_electrons_promol);
 }
 
+// The anisotropic tensors of xdm_moment_kernel_restricted's <M1^2> and
+// volume: the same integrands with the squared length replaced by its outer
+// product with the unit vector u from atom i to the grid point. A separate
+// pass, so the scalar moments keep their exact arithmetic.
+void xdm_tensor_kernel(Eigen::Ref<const Mat> pts, Eigen::Ref<const Mat> pos,
+                       Eigen::Ref<const Mat> r, Eigen::Ref<const Mat> rho,
+                       Eigen::Ref<const Vec> weights,
+                       Eigen::Ref<const Mat> rho_pro,
+                       Eigen::Ref<Mat> moment_tensors,
+                       Eigen::Ref<Mat> volume_tensors) {
+  const int num_atoms = rho_pro.cols();
+  for (int j = 0; j < rho_pro.rows(); j++) {
+    double protot = rho_pro.row(j).sum();
+    if (protot < 1e-30)
+      continue;
+    double lapl = rho(j, 4);
+    double tau = 2 * rho(j, 5);
+    double sigma =
+        rho(j, 1) * rho(j, 1) + rho(j, 2) * rho(j, 2) + rho(j, 3) * rho(j, 3);
+    double dsigs = tau - 0.25 * sigma / std::max(rho(j, 0), 1e-30);
+    double q = (lapl - 2 * dsigs) / 6.0;
+    double bhole = occ::xdm::becke_hole_br89(rho(j, 0), q, 1.0);
+    const double fac = 2 * rho(j, 0) * weights(j);
+    for (int i = 0; i < num_atoms; i++) {
+      const double ri = r(j, i);
+      const double w = rho_pro(j, i) / protot * fac;
+      if (w == 0.0 || ri < 1e-12)
+        continue;
+      const double u0 = (pts(0, j) - pos(0, i)) / ri;
+      const double u1 = (pts(1, j) - pos(1, i)) / ri;
+      const double u2 = (pts(2, j) - pos(2, i)) / ri;
+      const double d = ri - std::max(ri - bhole, 0.0);
+      const double m = w * d * d, v = w * ri * ri * ri;
+      const double uu[6] = {u0 * u0, u1 * u1, u2 * u2, u0 * u1, u0 * u2, u1 * u2};
+      for (int k = 0; k < 6; k++) {
+        moment_tensors(k, i) += m * uu[k];
+        volume_tensors(k, i) += v * uu[k];
+      }
+    }
+  }
+}
+
 } // namespace impl
 
 struct XDMResult {
@@ -298,6 +341,36 @@ XDM::XDM(const occ::gto::AOBasis &basis, int charge,
   }
   m_slater_basis =
       occ::slater::slaterbasis_for_atoms(m_basis.atoms(), "thakkar", ox);
+}
+
+Vec ProAtomDensities::rho(size_t atom, const Vec &r) const {
+  const Vec &y = densities.at(atom);
+  const Eigen::Index n = radii.size();
+  Vec out(r.size());
+  if (n < 2) {
+    out.setZero();
+    return out;
+  }
+  // Decay rate of the last interval, for the tail beyond the grid.
+  double lambda = 0.0;
+  if (y(n - 1) > 0.0 && y(n - 2) > y(n - 1))
+    lambda = std::log(y(n - 2) / y(n - 1)) / (radii(n - 1) - radii(n - 2));
+  for (Eigen::Index k = 0; k < r.size(); k++) {
+    const double d = r(k);
+    if (d <= radii(0)) {
+      out(k) = y(0);
+    } else if (d >= radii(n - 1)) {
+      out(k) = lambda > 0.0 ? y(n - 1) * std::exp(-lambda * (d - radii(n - 1)))
+                            : y(n - 1);
+    } else {
+      const double *lo =
+          std::lower_bound(radii.data(), radii.data() + n, d);
+      Eigen::Index i = std::max<Eigen::Index>(1, lo - radii.data()) - 1;
+      const double t = (d - radii(i)) / (radii(i + 1) - radii(i));
+      out(k) = y(i) + t * (y(i + 1) - y(i));
+    }
+  }
+  return out;
 }
 
 double XDM::energy(const occ::qm::MolecularOrbitals &mo) {
@@ -358,8 +431,28 @@ void XDM::populate_moments_impl(const occ::qm::MolecularOrbitals &mo) {
   occ::parallel::thread_local_storage<Vec> tl_volumes(Vec::Zero(num_atoms));
   occ::parallel::thread_local_storage<Vec> tl_free_volumes(Vec::Zero(num_atoms));
   occ::parallel::thread_local_storage<Mat> tl_moments(Mat::Zero(3, num_atoms));
+  occ::parallel::thread_local_storage<Mat> tl_moment_tensors(Mat::Zero(6, num_atoms));
+  occ::parallel::thread_local_storage<Mat> tl_volume_tensors(Mat::Zero(6, num_atoms));
+  Mat atom_pos(3, num_atoms);
+  for (size_t i = 0; i < num_atoms; i++)
+    atom_pos.col(i) = occ::Vec3{atoms[i].x, atoms[i].y, atoms[i].z};
   occ::parallel::thread_local_storage<double> tl_num_electrons(0.0);
   occ::parallel::thread_local_storage<double> tl_num_electrons_promol(0.0);
+
+  const bool use_custom_proatoms = !m_proatoms.empty();
+  if (use_custom_proatoms) {
+    if (m_proatoms.densities.size() != static_cast<size_t>(num_atoms))
+      throw std::runtime_error(fmt::format(
+          "XDM: {} pro-atom densities supplied for {} atoms",
+          m_proatoms.densities.size(), num_atoms));
+    for (const auto &d : m_proatoms.densities)
+      if (d.size() != m_proatoms.radii.size())
+        throw std::runtime_error(
+            "XDM: pro-atom density length does not match the radial grid");
+    occ::log::debug("XDM: partitioning with {} supplied pro-atoms on {} radii "
+                    "(free-atom volumes stay Thakkar)",
+                    m_proatoms.densities.size(), m_proatoms.radii.size());
+  }
 
   // Process each atom grid sequentially, parallelize over blocks within each grid (like DFT)
   for (const auto &atom_grid : m_atom_grids) {
@@ -393,7 +486,13 @@ void XDM::populate_moments_impl(const occ::qm::MolecularOrbitals &mo) {
 
             // Allocate working matrices locally (exactly like DFT does)
             Mat rho(num_rows_factor * npt, occ::density::num_components(max_derivative));
-            Mat hirshfeld_weights = Mat::Zero(npt, num_atoms);
+            // rho_free sets the FREE-ATOM reference volume and must stay
+            // Thakkar; rho_pro defines the stockholder partition and is what
+            // an alternative partition replaces. They were one array, which is
+            // why substituting a partition naively also rescales V_free -- and
+            // with it alpha_free * (V / V_free), i.e. every polarizability.
+            Mat rho_free = Mat::Zero(npt, num_atoms);
+            Mat rho_pro = Mat::Zero(npt, num_atoms);
             Mat r = Mat::Zero(npt, num_atoms);
 
             // Evaluate basis locally (like DFT does)
@@ -417,18 +516,28 @@ void XDM::populate_moments_impl(const occ::qm::MolecularOrbitals &mo) {
               occ::Vec3 pos{atoms[i].x, atoms[i].y, atoms[i].z};
               r.col(i) = (pts_block.colwise() - pos).colwise().norm();
               const auto &ria = r.col(i).array();
-              hirshfeld_weights.col(i) = sb.rho(r.col(i));
-              volume_free(i) += (hirshfeld_weights.col(i).array() *
+              rho_free.col(i) = sb.rho(r.col(i));
+              volume_free(i) += (rho_free.col(i).array() *
                                  weights_block.array() * ria * ria * ria).sum();
+              rho_pro.col(i) = use_custom_proatoms ? m_proatoms.rho(i, r.col(i))
+                                                   : rho_free.col(i);
             }
 
             // Calculate moments (compile-time dispatch like DFT)
             if constexpr (spinorbital_kind == occ::qm::SpinorbitalKind::Unrestricted) {
-              impl::xdm_moment_kernel_unrestricted(r, rho, weights_block, hirshfeld_weights,
+              impl::xdm_moment_kernel_unrestricted(r, rho, weights_block, rho_pro,
                                                    hirshfeld_charges, volume, moments, num_e, num_e_promol);
             } else {
-              impl::xdm_moment_kernel_restricted(r, rho, weights_block, hirshfeld_weights,
+              impl::xdm_moment_kernel_restricted(r, rho, weights_block, rho_pro,
                                                  hirshfeld_charges, volume, moments, num_e, num_e_promol);
+            }
+            if constexpr (spinorbital_kind == occ::qm::SpinorbitalKind::Unrestricted) {
+              Mat rho_tot = occ::qm::block::a(rho) + occ::qm::block::b(rho);
+              impl::xdm_tensor_kernel(pts_block, atom_pos, r, rho_tot, weights_block, rho_pro,
+                                      tl_moment_tensors.local(), tl_volume_tensors.local());
+            } else {
+              impl::xdm_tensor_kernel(pts_block, atom_pos, r, rho, weights_block, rho_pro,
+                                      tl_moment_tensors.local(), tl_volume_tensors.local());
             }
         },
         partitioner
@@ -464,6 +573,14 @@ void XDM::populate_moments_impl(const occ::qm::MolecularOrbitals &mo) {
   }
   for (const auto &mom : tl_moments) {
     m_moments += mom;
+  }
+  m_moment_tensors = Mat::Zero(6, num_atoms);
+  m_volume_tensors = Mat::Zero(6, num_atoms);
+  for (const auto &t : tl_moment_tensors) {
+    m_moment_tensors += t;
+  }
+  for (const auto &t : tl_volume_tensors) {
+    m_volume_tensors += t;
   }
   for (const auto &ne : tl_num_electrons) {
     num_electrons += ne;
