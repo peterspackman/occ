@@ -23,7 +23,9 @@ void InputWriter::write(const occ::crystal::Crystal &crystal,
   const auto &neighbors = uc_dimers.molecule_neighbors;
   nlohmann::json repr;
   repr["kind"] = "atoms";
-  j["lattice_vectors"] = crystal.unit_cell().direct();
+  // one lattice vector per row (the direct matrix holds them as columns)
+  j["lattice_vectors"] = crystal.unit_cell().direct().transpose().eval();
+  j["lattice_convention"] = "vectors";
   repr["elements"] = {};
   repr["positions"] = {};
   j["solution term"] = solution_term;
@@ -37,8 +39,13 @@ void InputWriter::write(const occ::crystal::Crystal &crystal,
     j["neighbor_energies"].push_back(nlohmann::json::array({}));
     std::vector<std::vector<int>> shifts;
     for (const auto &[n, unique_index] : neighbors[uc_idx_a]) {
-      const auto uc_shift = n.b().cell_shift();
+      // lattice offset of b relative to a: the neighbor's cell shift includes
+      // the unit cell molecules' own (gamma point) shifts, remove them so
+      // that neighbor lists are mutually inverse
       const auto uc_idx_b = n.b().unit_cell_molecule_idx();
+      const IVec3 uc_shift = n.b().cell_shift() -
+                             uc_molecules[uc_idx_b].cell_shift() -
+                             (n.a().cell_shift() - mol.cell_shift());
       shifts.push_back({uc_shift[0], uc_shift[1], uc_shift[2], uc_idx_b});
     }
     j["neighbor_offsets"][uc_idx_a] = shifts;
