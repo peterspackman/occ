@@ -102,6 +102,7 @@ EwaldResult compute_ewald_correction(
     EwaldResult out;
     out.energy = full.energy;
     out.site_forces = std::move(full.site_forces);
+    out.site_dipole_gradients = std::move(full.site_dipole_gradients);
     return out;
 }
 
@@ -347,17 +348,14 @@ EwaldResultWithHessian compute_ewald_correction_with_hessian(
         const double miR = da.dot(R_vec);
         const double mjR = db.dot(R_vec);
 
-        // From E_qd = b*(qa*mjR - qb*miR):
-        //   dE/d(mu_a) = -b*qb*R
-        //   dE/d(mu_b) = b*qa*R
-        // From E_dd = -(c*miR*mjR + b*da.db):
-        //   dE/d(mu_a) = -(c*R*mjR + b*db)
-        //   dE/d(mu_b) = -(c*miR*R + b*da)
-        // Note: erf kernel has NEGATIVE sign convention vs erfc kernel
-        // E_erf = -E_erfc_equivalent, so signs flip from the erfc formula.
-        // The b,c above use erf convention directly.
-        dE_dmu_a += -b * qb * R_vec - (c * mjR * R_vec + b * db);
-        dE_dmu_b += b * qa * R_vec - (c * miR * R_vec + b * da);
+        // The pair's Coulomb energy with the erf kernel phi is
+        //   E_erf = qa qb phi + b (qa mjR - qb miR) - (c miR mjR + b da.db),
+        // and erf_pair_correction's energy is its negative (the erf part is
+        // subtracted from the direct sum), so
+        //   dE/d(mu_a) = b qb R + c mjR R + b db
+        //   dE/d(mu_b) = -b qa R + c miR R + b da
+        dE_dmu_a += b * qb * R_vec + (c * mjR * R_vec + b * db);
+        dE_dmu_b += -b * qa * R_vec + (c * miR * R_vec + b * da);
     };
 
     const bool use_taper = (taper != nullptr && taper->is_valid());

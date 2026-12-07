@@ -1729,6 +1729,11 @@ CrystalEnergyResultWithHessian CrystalEnergy::compute_with_hessian(
                 Vec3 lever = ewald_sites[s].position - molecules[m].position;
                 Vec3 torque_lab = lever.cross(f_kJ);
                 result.torques[m] -= torque_lab;
+                // the site's dipole turns with the molecule
+                if (params.include_dipole &&
+                    ewald.site_dipole_gradients.rows() > s)
+                    result.torques[m] += ewald_sites[s].dipole.cross(
+                        Vec3(ewald.site_dipole_gradients.row(s).transpose()));
             }
             // Ewald strain: site-position dependence through COM strain
             {
@@ -2062,47 +2067,15 @@ CrystalEnergy::EwaldCorrectionResult CrystalEnergy::compute_charge_ewald_correct
         ewald_result.torques[m] -= torque_lab;
     }
 
-    // Add multipole rotation torque from Ewald dipole gradient.
-    // When a molecule rotates, dipoles rotate too, changing the Ewald energy.
-    // This contribution is contracted with the precomputed multipole rotation
-    // derivatives from BodyFrameData, matching the direct multipole torque in
-    // cartesian_force.cpp.
+    // The Ewald dipoles turn with their molecule: under the left
+    // perturbation R -> exp([dpsi]x) R a lab dipole moves by dpsi x mu, so
+    // dE/dpsi gains mu x dE/dmu.
     if (params.include_dipole && raw.site_dipole_gradients.rows() > 0) {
-        // Map site indices back to per-molecule site indices for BodyFrameData
-        for (int m = 0; m < N; ++m) {
-            if (m >= static_cast<int>(cart_mols.size())) continue;
-            if (!cart_mols[m].body_data) continue;
-            const auto& bd = *cart_mols[m].body_data;
-            const auto& site_indices = mol_site_indices[m];
-
-            for (int axis = 0; axis < 3; ++axis) {
-                double tau = 0.0;
-                for (size_t local = 0; local < site_indices.size(); ++local) {
-                    size_t global_k = site_indices[local];
-                    if (cart_mols[m].sites[local].rank < 1) continue;
-
-                    // dE/d(mu_i) from Ewald (kJ/mol per e*Bohr)
-                    Vec3 dE_dmu = raw.site_dipole_gradients.row(
-                        static_cast<int>(global_k)).transpose();
-
-                    // d(mu_lab)/d(rot_axis) from BodyFrameData
-                    // Dipole is at Cartesian indices 1,2,3 in the multipole
-                    const auto& d_cart = bd.d_multipoles[axis][local];
-
-                    // Contraction: tau += sign_inv_fact[c] * d_cart[c] * field[c]
-                    // For dipole (rank 1): sign_inv_fact = -1, and
-                    // field[c] = dE/d(wA[c]) where wA[c] = sign_inv_fact[c]*cart[c]
-                    // So dE/d(cart[c]) = sign_inv_fact[c] * field[c]
-                    // The Ewald dipole gradient is dE/d(mu_d) = dE/d(cart[1+d])
-                    // (since cart[1+d] IS the dipole component).
-                    // The torque contribution is:
-                    // sum_d dE/d(mu_d) * d(mu_d)/d(rot_axis)
-                    for (int d = 0; d < 3; ++d) {
-                        tau += dE_dmu[d] * d_cart.data[1 + d];
-                    }
-                }
-                ewald_result.torques[m][axis] += tau;
-            }
+        for (size_t k = 0; k < ewald_sites.size(); ++k) {
+            const Vec3 dE_dmu =
+                raw.site_dipole_gradients.row(static_cast<int>(k)).transpose();
+            ewald_result.torques[ewald_sites[k].mol_index] +=
+                ewald_sites[k].dipole.cross(dE_dmu);
         }
     }
 
