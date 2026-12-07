@@ -1979,3 +1979,20 @@ TEST_CASE("ECPs survive an fchk write/read round trip", "[dft][ecp][fchk]") {
   REQUIRE(occ::util::all_close(wfn2.mulliken_charges(), wfn.mulliken_charges(),
                                1e-6, 1e-6));
 }
+
+TEST_CASE("Stratmann-Scuseria partition is smooth between its +/-1 limits",
+          "[grid]") {
+  // g(mu) = -1 for mu <= -a, +1 for mu >= a, odd polynomial in between
+  // (a = 0.64); it was a step function, so the cell weights were 0 or 1
+  occ::Vec mu(7);
+  mu << -1.0, -0.64, -0.32, 0.0, 0.32, 0.64, 1.0;
+  const occ::Vec g = occ::numint::stratmann_scuseria_partition(mu);
+  REQUIRE(g(0) == -1.0);
+  REQUIRE(g(1) == Catch::Approx(-1.0));
+  REQUIRE(g(3) == Catch::Approx(0.0).margin(1e-15));
+  REQUIRE(g(2) == Catch::Approx(-g(4)));
+  REQUIRE(g(4) > 0.0);
+  REQUIRE(g(4) < 1.0);
+  REQUIRE(g(5) == Catch::Approx(1.0));
+  REQUIRE(g(6) == 1.0);
+}

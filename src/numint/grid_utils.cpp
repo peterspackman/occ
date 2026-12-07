@@ -99,10 +99,12 @@ Vec stratmann_scuseria_partition(const Vec &w) {
   Vec result(w.rows());
   constexpr double a = 0.64;
   for (size_t i = 0; i < w.rows(); i++) {
-    double ma = w(i) / a;
-    double ma2 = ma * ma;
-    double det = ma / 16 * (35 + ma2 * (-35 + ma2 * (21 - 5 * ma2)));
-    result(i) = (det <= a) ? -1 : 1;
+    // g(mu) = -1 below -a, +1 above a, the polynomial z(mu / a) between
+    const double ma = w(i) / a;
+    const double ma2 = ma * ma;
+    result(i) = ma <= -1.0  ? -1.0
+                : ma >= 1.0 ? 1.0
+                            : ma / 16 * (35 + ma2 * (-35 + ma2 * (21 - 5 * ma2)));
   }
   return result;
 }
