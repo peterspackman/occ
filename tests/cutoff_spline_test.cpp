@@ -145,6 +145,29 @@ TEST_CASE("DMACRYS cubic spline cutoff basics", "[mults][cutoff][spli]") {
     CHECK(at_off.first_derivative == Approx(0.0).margin(1e-12));
 }
 
+TEST_CASE("Quintic spline cutoff is C2 and monotone", "[mults][cutoff][spli]") {
+    for (double r : {2.0, 4.0}) {
+        auto v = evaluate_cutoff_spline(r, 2.0, 4.0, 5);
+        CHECK(v.value == Approx(r == 2.0 ? 1.0 : 0.0).margin(1e-12));
+        CHECK(v.first_derivative == Approx(0.0).margin(1e-12));
+        CHECK(v.second_derivative == Approx(0.0).margin(1e-12));
+    }
+    CHECK(evaluate_cutoff_spline(3.0, 2.0, 4.0, 5).value == Approx(0.5).margin(1e-12));
+    double last = 1.0;
+    for (int k = 1; k < 100; ++k) {
+        const double r = 2.0 + 0.02 * k, h = 1e-6;
+        const auto v = evaluate_cutoff_spline(r, 2.0, 4.0, 5);
+        CHECK(v.value <= last);
+        CHECK(v.value >= 0.0);
+        last = v.value;
+        const auto p = evaluate_cutoff_spline(r + h, 2.0, 4.0, 5);
+        const auto m = evaluate_cutoff_spline(r - h, 2.0, 4.0, 5);
+        CHECK(v.first_derivative == Approx((p.value - m.value) / (2 * h)).margin(1e-7));
+        CHECK(v.second_derivative ==
+              Approx((p.first_derivative - m.first_derivative) / (2 * h)).margin(1e-6));
+    }
+}
+
 TEST_CASE("Spline taper applies product-rule force term", "[mults][cutoff][force]") {
     auto molA = one_charge_molecule(+1.0, Vec3(0.0, 0.0, 0.0));
     auto molB = one_charge_molecule(+1.0, Vec3(3.0, 0.0, 0.0));

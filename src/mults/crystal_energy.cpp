@@ -408,9 +408,9 @@ CrystalEnergy::CrystalEnergy(CrystalEnergySetup setup)
     // Tapering
     if (setup.taper_off > setup.taper_on && setup.taper_on > 0.0) {
         m_electrostatic_taper =
-            CutoffSpline(setup.taper_on, setup.taper_off, setup.taper_order);
+            CutoffSpline{true, setup.taper_on, setup.taper_off, setup.taper_order};
         m_short_range_taper =
-            CutoffSpline(setup.taper_on, setup.taper_off, setup.taper_order);
+            CutoffSpline{true, setup.taper_on, setup.taper_off, setup.taper_order};
         m_elec_site_cutoff = setup.taper_off;
         m_buck_site_cutoff = setup.taper_off;
         m_use_com_elec_gate = false;

@@ -64,9 +64,11 @@ inline CutoffSplineValue evaluate_cutoff_spline(
     const double dr4 = dr3 * dr;
     const double dr5 = dr4 * dr;
 
-    const double c3 = -8.0 * vdr3;
-    const double c4 = 21.0 * vdr4;
-    const double c5 = -12.0 * vdr5;
+    // f = 10 t^3 - 15 t^4 + 6 t^5 with t = (r - r_off) / (r_on - r_off):
+    // 1 with zero slope and curvature at r_on, 0 likewise at r_off
+    const double c3 = 10.0 * vdr3;
+    const double c4 = -15.0 * vdr4;
+    const double c5 = 6.0 * vdr5;
     out.value = c3 * dr3 + c4 * dr4 + c5 * dr5;
     out.first_derivative = 3.0 * c3 * dr2 + 4.0 * c4 * dr3 + 5.0 * c5 * dr4;
     out.second_derivative = 6.0 * c3 * dr + 12.0 * c4 * dr2 + 20.0 * c5 * dr3;
