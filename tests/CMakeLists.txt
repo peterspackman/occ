@@ -71,6 +71,10 @@ add_executable(stockholder_tests "${CMAKE_CURRENT_SOURCE_DIR}/stockholder_tests.
 target_link_libraries(stockholder_tests PRIVATE occ_dma Catch2::Catch2WithMain Threads::Threads)
 occ_discover_tests(stockholder_tests)
 
+add_executable(desxff_tests "${CMAKE_CURRENT_SOURCE_DIR}/desxff_tests.cpp")
+target_link_libraries(desxff_tests PRIVATE occ_desxff occ_driver occ_io Catch2::Catch2WithMain Threads::Threads)
+target_compile_definitions(desxff_tests PRIVATE OCC_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
+occ_discover_tests(desxff_tests)
 
 add_executable(disp_tests "${CMAKE_CURRENT_SOURCE_DIR}/disp_tests.cpp")
 target_link_libraries(disp_tests PRIVATE occ_disp Catch2::Catch2WithMain Threads::Threads)
