@@ -26,11 +26,16 @@ public:
     const core::Molecule &target_molecule,
     const std::vector<core::Dimer> &neighbor_dimers);
 
+  bool supports_crystal_field_polarization() const override { return true; }
+
+  /// `damping_trigger` is ignored: the CE models have no overlap damping on
+  /// the polarization, so there is nothing for it to scale.
   double compute_crystal_field_polarization_energy(
     const core::Molecule &molecule,
-    const Mat3N &crystal_field) const;
+    const Mat3N &crystal_field,
+    const Vec &damping_trigger = Vec()) const override;
 
-  Vec get_polarizabilities(const core::Molecule &molecule) const;
+  Vec get_polarizabilities(const core::Molecule &molecule) const override;
 
 
 private:

@@ -259,8 +259,9 @@ void apply_gradient_partitioning(
     std::vector<CEEnergyComponents> &energies,
     const std::vector<core::Molecule> &unique_molecules,
     const std::vector<Mat3N> &total_fields,
+    const std::vector<Vec> &total_triggers,
     const std::vector<std::vector<double>> &pair_contributions,
-    CEEnergyModel *ce_model) {
+    EnergyModelBase *ce_model) {
 
   size_t partitioned_count = 0;
   
@@ -297,7 +298,11 @@ void apply_gradient_partitioning(
       // Apply gradient-based partitioning
       auto contribution = polarization_partitioning::partition_crystal_polarization_energy(
         dimer, total_field_a, total_field_b, pair_field_a, pair_field_b,
-        ce_model->get_polarizabilities(dimer.a()), ce_model->get_polarizabilities(dimer.b())
+        // Damping-scaled, so the total this redistributes is the damped
+        // crystal-field energy and not a larger undamped one. The trigger is a
+        // per-atom scalar, so unlike the field it needs no rotation.
+        ce_model->get_damped_polarizabilities(dimer.a(), total_triggers[mol_a_type]),
+        ce_model->get_damped_polarizabilities(dimer.b(), total_triggers[mol_b_type])
       );
       
       // Replace the pairwise polarization energy with partitioned energy
@@ -328,9 +333,13 @@ LatticeEnergyCalculator::apply_crystal_field_polarization_partitioning(
   occ::log::info("Computing crystal field polarization with radius {:.3f}", radius);
   
   // Validate that we have a CE energy model
-  auto *ce_model = dynamic_cast<CEEnergyModel*>(m_energy_model.get());
-  if (!ce_model) {
-    occ::log::warn("Crystal field polarization requires CE energy model, skipping");
+  // Dispatch on the capability, not on the concrete type. This used to
+  // dynamic_cast to CEEnergyModel, which meant --crystal-polarization was a
+  // silent no-op for every other model -- it changed nothing and said nothing.
+  auto *ce_model = m_energy_model.get();
+  if (!ce_model || !ce_model->supports_crystal_field_polarization()) {
+    occ::log::warn("Crystal field polarization is not implemented for this "
+                   "energy model, skipping (pairwise polarization retained)");
     return {};
   }
 
@@ -349,6 +358,11 @@ LatticeEnergyCalculator::apply_crystal_field_polarization_partitioning(
   // Storage for individual neighbor field contributions (for coupling term calculation)
   std::vector<std::vector<Mat3N>> neighbor_fields_per_molecule(unique_molecules.size());
   std::vector<std::vector<size_t>> neighbor_indices_per_molecule(unique_molecules.size());
+
+  // A model whose polarization is damped by contact overlap needs the TOTAL
+  // overlap from all neighbours, accumulated exactly as the field is. Models
+  // with no such damping return an empty vector and this stays empty.
+  std::vector<Vec> total_triggers(unique_molecules.size());
 
   // Initialize storage
   for (size_t mol_type = 0; mol_type < unique_molecules.size(); ++mol_type) {
@@ -393,6 +407,14 @@ LatticeEnergyCalculator::apply_crystal_field_polarization_partitioning(
                      neighbor_idx, mol_a.asymmetric_molecule_idx(), mol_a.unit_cell_molecule_idx());
       
       Mat3N neighbor_field = ce_model->compute_electric_field(neighbor_dimer);
+
+      const Vec neighbor_trigger =
+          ce_model->compute_polarization_damping_trigger(neighbor_dimer);
+      if (neighbor_trigger.size() > 0) {
+        if (total_triggers[mol_type].size() != neighbor_trigger.size())
+          total_triggers[mol_type] = Vec::Zero(neighbor_trigger.size());
+        total_triggers[mol_type] += neighbor_trigger;
+      }
       
       // Debug: print field contribution from this neighbor
       auto field_norms = neighbor_field.colwise().norm();
@@ -400,7 +422,7 @@ LatticeEnergyCalculator::apply_crystal_field_polarization_partitioning(
       double avg_field = field_norms.mean();
       
       // Compute polarization from this single neighbor's field alone
-      double single_neighbor_pol_energy = ce_model->compute_crystal_field_polarization_energy(central_molecule, neighbor_field);
+      double single_neighbor_pol_energy = ce_model->compute_crystal_field_polarization_energy(central_molecule, neighbor_field, neighbor_trigger);
       double single_neighbor_pol_kjmol = single_neighbor_pol_energy * occ::units::AU_TO_KJ_PER_MOL;
       sum_individual_pol += single_neighbor_pol_kjmol;
       
@@ -432,7 +454,9 @@ LatticeEnergyCalculator::apply_crystal_field_polarization_partitioning(
                    max_field, avg_field, neighbor_count);
     
     // c) Compute crystal field polarization energy
-    double crystal_pol_energy = ce_model->compute_crystal_field_polarization_energy(central_molecule, total_fields[mol_type]);
+    double crystal_pol_energy =
+        ce_model->compute_crystal_field_polarization_energy(
+            central_molecule, total_fields[mol_type], total_triggers[mol_type]);
     crystal_pol_energies[mol_type] = crystal_pol_energy;
     double crystal_pol_kjmol = crystal_pol_energy * occ::units::AU_TO_KJ_PER_MOL;
     
@@ -540,7 +564,8 @@ LatticeEnergyCalculator::apply_crystal_field_polarization_partitioning(
 
   // Now apply gradient-based partitioning using stored contributions
   occ::log::info("\n=== Applying gradient-based partitioning ===");
-  apply_gradient_partitioning(dimers, energies, unique_molecules, total_fields, pair_contributions, ce_model);
+  apply_gradient_partitioning(dimers, energies, unique_molecules, total_fields,
+                              total_triggers, pair_contributions, ce_model);
   
   // Recalculate total energies for all computed dimers using the energy model's scale factors
   for (auto& e : energies) {

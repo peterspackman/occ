@@ -157,7 +157,9 @@ nb::module_ register_interaction_bindings(nb::module_ &m) {
       .def("compute_crystal_field_polarization_energy",
            &CEEnergyModel::compute_crystal_field_polarization_energy,
            "molecule"_a, "crystal_field"_a,
-           "Compute polarization energy from crystal field")
+           "damping_trigger"_a = occ::Vec(),
+           "Compute polarization energy from crystal field. damping_trigger is "
+           "ignored by the CE models, which have no polarization damping.")
       .def("get_polarizabilities", &CEEnergyModel::get_polarizabilities,
            "molecule"_a,
            "Get atomic polarizabilities for a molecule")

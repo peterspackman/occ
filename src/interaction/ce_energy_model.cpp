@@ -114,7 +114,8 @@ Mat3N CEEnergyModel::compute_total_electric_field_from_neighbors(
 
 double CEEnergyModel::compute_crystal_field_polarization_energy(
     const core::Molecule &molecule,
-    const Mat3N &crystal_field) const {
+    const Mat3N &crystal_field,
+    const Vec &) const {
   
   Wavefunction wfn = m_wavefunctions_a[molecule.asymmetric_molecule_idx()];
   wfn = prepare_wavefunction(molecule, wfn);
