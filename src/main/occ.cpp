@@ -43,8 +43,8 @@ int main(int argc, char *argv[]) {
   app.set_version_flag("--version",
                        fmt::format("occ {}", occ::version_string()));
 
-  auto *threads_option = app.add_flag_function(
-      "--threads{1}",
+  auto *threads_option = app.add_option_function<int>(
+      "--threads",
       [](int num_threads) {
         occ::parallel::set_num_threads(std::max(1, num_threads));
       },
