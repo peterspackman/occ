@@ -45,6 +45,10 @@ struct CrystalGrowthCalculatorOptions {
   /// cosmo-rs model builds one; SMD has its own cavity construction.
   double solvent_probe_radius{0.0};
   std::string basename{"calculation"};
+  /// The prefix of cached files (wavefunctions, monomer and pair energies,
+  /// solvation): `basename` plus a key for the structure and settings, so a
+  /// changed input never picks up another run's cache. Defaults to basename.
+  std::string cache_basename{};
   std::string energy_model{"ce-b3lyp"};
 
   bool use_asymmetric_partition{true};

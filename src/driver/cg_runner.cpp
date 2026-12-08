@@ -9,6 +9,7 @@
 #include <occ/crystal/dimer_labeller.h>
 #include <occ/crystal/surface.h>
 #include <occ/dft/dft.h>
+#include <occ/driver/cache_key.h>
 #include <occ/driver/cg_pipeline.h>
 #include <occ/driver/cg_runner.h>
 #include <occ/driver/cg_solvation_model.h>
@@ -350,6 +351,13 @@ CGPreparation prepare_cg(CGConfig const &config) {
     opts.use_wolf_sum = true;
     opts.use_crystal_polarization = true;
   }
+
+  opts.cache_basename = fmt::format(
+      "{}_{}", basename,
+      cache_key(c_symm, {opts.energy_model, config.charge_string,
+                         fmt::format("{}", config.solvent_probe_radius),
+                         config.gamma_point_molecules ? "gamma" : "",
+                         config.crystal_is_atomic ? "atomic" : ""}));
 
   return CGPreparation{std::move(c_symm), std::move(opts), std::move(charges)};
 }

@@ -21,6 +21,13 @@ using occ::interaction::XTBEnergyModel;
 
 namespace occ::driver {
 
+namespace {
+const std::string &cache_basename(const CrystalGrowthCalculatorOptions &opts) {
+  return opts.cache_basename.empty() ? opts.basename : opts.cache_basename;
+}
+} // namespace
+
+
 std::vector<AssignedEnergy> assign_interaction_terms_to_nearest_neighbours(
     const crystal::CrystalDimers::MoleculeNeighbors &neighbors,
     const std::vector<double> &dimer_energies, double cg_radius) {
@@ -407,7 +414,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
     occ::timing::StopWatch sw;
     sw.start();
     m_gas_phase_wavefunctions =
-        calculate_wavefunctions(opts.basename, m_molecules, opts.energy_model,
+        calculate_wavefunctions(cache_basename(opts), m_molecules, opts.energy_model,
                                 /*spherical=*/false, *opts.cache);
     sw.stop();
 
@@ -448,7 +455,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
     m_standard_state_shift =
         model->standard_state_shift() * occ::units::AU_TO_KJ_PER_MOL;
 
-    auto result = model->compute(opts.basename, m_molecules,
+    auto result = model->compute(cache_basename(opts), m_molecules,
                                  m_gas_phase_wavefunctions, spec);
     m_solvated_surface_properties = std::move(result.surfaces);
     m_solvated_wavefunctions = std::move(result.wavefunctions);
@@ -460,7 +467,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
   occ::timing::StopWatch sw;
   sw.start();
   occ::log::info("Computing monomer energies for gas phase");
-  compute_monomer_energies(opts.basename, m_gas_phase_wavefunctions,
+  compute_monomer_energies(cache_basename(opts), m_gas_phase_wavefunctions,
                            opts.energy_model, *opts.cache);
   // Only the solvated wavefunctions that will actually be used: a model whose
   // reference is the ideal conductor forces the gas-phase choice, and those
@@ -468,7 +475,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
   if (opts.wavefunction_choice == WavefunctionChoice::Solvated) {
     occ::log::info("Computing monomer energies for solution phase");
     compute_monomer_energies(
-        fmt::format("{}_{}", opts.basename, opts.solvent_tag),
+        fmt::format("{}_{}", cache_basename(opts), opts.solvent_tag),
         m_solvated_wavefunctions, opts.energy_model, *opts.cache);
   }
   sw.stop();
@@ -499,7 +506,7 @@ void CEModelCrystalGrowthCalculator::converge_lattice_energy() {
   energy_model->set_model_name(opts.energy_model);
 
   LatticeEnergyCalculator calculator(std::move(energy_model), m_crystal,
-                                     opts.basename, convergence_settings);
+                                     cache_basename(opts), convergence_settings);
 
   auto result = calculator.compute();
 
@@ -609,7 +616,7 @@ void XTBCrystalGrowthCalculator::converge_lattice_energy() {
   std::vector<interaction::CEEnergyComponents> energies;
 
   LatticeEnergyCalculator calculator(
-      std::make_unique<XTBEnergyModel>(m_crystal), m_crystal, opts.basename,
+      std::make_unique<XTBEnergyModel>(m_crystal), m_crystal, cache_basename(opts),
       convergence_settings);
 
   auto result = calculator.compute();
@@ -687,7 +694,7 @@ void XTBCrystalGrowthCalculator::init_monomer_energies() {
     const std::string cache_tag =
         use_smd ? fmt::format("gfn2_{}", opts.solvent_tag) : "gfn2_gas";
     const std::string monomer_cache = fmt::format(
-        "{}_{}_{}_xtb_monomer.json", opts.basename, index, cache_tag);
+        "{}_{}_{}_xtb_monomer.json", cache_basename(opts), index, cache_tag);
     bool loaded = false;
     try {
       if (const auto cached = opts.cache->load(monomer_cache)) {

@@ -6,6 +6,7 @@
 #include <occ/crystal/crystal.h>
 #include <occ/crystal/dimer_labeller.h>
 #include <occ/crystal/dimer_mapping_table.h>
+#include <occ/driver/cache_key.h>
 #include <occ/driver/monomer_wavefunctions.h>
 #include <occ/elastic_fit/elastic_fitting.h>
 #include <occ/interaction/ce_energy_model.h>
@@ -184,6 +185,15 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
   occ::log::info("Symmetry unique molecules in {}: {}", filename,
                  molecules.size());
 
+  // Cached wavefunctions and pair energies are keyed on the structure (after
+  // any normalisation) and the settings they depend on, not just the name.
+  const std::string cache_basename = fmt::format(
+      "{}_{}", basename,
+      occ::driver::cache_key(
+          c, {settings.model_name, settings.spherical_basis ? "pure" : "cart",
+              settings.charge_string, settings.multiplicity_string,
+              settings.external_command}));
+
   std::vector<Wavefunction> wfns;
   occ::log::info("Calculating symmetry unique dimers");
   occ::crystal::CrystalDimers crystal_dimers;
@@ -203,17 +213,18 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
   } else {
     occ::io::FileJsonCache cache;
     wfns = occ::driver::calculate_wavefunctions(
-        basename, molecules, settings.model_name, settings.spherical_basis,
-        cache);
-    occ::driver::compute_monomer_energies(basename, wfns, settings.model_name,
-                                          cache);
+        cache_basename, molecules, settings.model_name,
+        settings.spherical_basis, cache);
+    occ::driver::compute_monomer_energies(cache_basename, wfns,
+                                          settings.model_name, cache);
 
     auto ce_model = std::make_unique<CEEnergyModel>(c, wfns, wfns);
     ce_model->set_model_name(settings.model_name);
     energy_model = std::move(ce_model);
   }
 
-  LatticeEnergyCalculator calculator(std::move(energy_model), c, basename,
+  LatticeEnergyCalculator calculator(std::move(energy_model), c,
+                                     cache_basename,
                                      settings);
 
   LatticeEnergyResult lattice_energy_result = calculator.compute();
