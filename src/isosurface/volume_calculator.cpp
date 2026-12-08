@@ -37,9 +37,9 @@ void apply_adaptive_bounds(Functor& func, const VolumeGenerationParameters& para
         Vec3 extent = raw_bounds.max_corner() - raw_bounds.origin;
         volume.origin = raw_bounds.origin;
         volume.basis = Mat3::Zero();
-        volume.basis(0,0) = extent(0) / volume.steps(0);
-        volume.basis(1,1) = extent(1) / volume.steps(1);
-        volume.basis(2,2) = extent(2) / volume.steps(2);
+        // N points span N - 1 intervals
+        for (int k = 0; k < 3; k++)
+            volume.basis(k, k) = extent(k) / std::max(1, volume.steps(k) - 1);
         
         occ::log::info("Adjusted spacing to fit adaptive bounds: [{:.3f}, {:.3f}, {:.3f}] Bohr/step",
                       volume.basis(0,0), volume.basis(1,1), volume.basis(2,2));
@@ -54,9 +54,10 @@ void apply_adaptive_bounds(Functor& func, const VolumeGenerationParameters& para
         // volume.basis already set by user in setup_grid_parameters
         
         // Calculate steps needed for this extent with user's spacing
-        volume.steps(0) = std::max(1, static_cast<int>(std::ceil(extent(0) / std::abs(volume.basis(0,0)))));
-        volume.steps(1) = std::max(1, static_cast<int>(std::ceil(extent(1) / std::abs(volume.basis(1,1)))));
-        volume.steps(2) = std::max(1, static_cast<int>(std::ceil(extent(2) / std::abs(volume.basis(2,2)))));
+        // enough points to span the extent: intervals + 1
+        for (int k = 0; k < 3; k++)
+            volume.steps(k) = 1 + std::max(1, static_cast<int>(std::ceil(
+                                                  extent(k) / std::abs(volume.basis(k, k)))));
         
         occ::log::info("Adjusted steps to fit adaptive bounds: {} x {} x {}",
                       volume.steps(0), volume.steps(1), volume.steps(2));
@@ -75,9 +76,10 @@ void apply_adaptive_bounds(Functor& func, const VolumeGenerationParameters& para
     occ::log::info("Grid origin: [{:.3f}, {:.3f}, {:.3f}] Bohr", 
                   volume.origin(0), volume.origin(1), volume.origin(2));
     
-    Vec3 corner = volume.origin + Vec3(volume.steps(0) * volume.basis(0,0),
-                                      volume.steps(1) * volume.basis(1,1), 
-                                      volume.steps(2) * volume.basis(2,2));
+    // the last point: N points span N - 1 intervals
+    Vec3 corner = volume.origin + Vec3((volume.steps(0) - 1) * volume.basis(0,0),
+                                      (volume.steps(1) - 1) * volume.basis(1,1),
+                                      (volume.steps(2) - 1) * volume.basis(2,2));
     occ::log::info("Grid extent: [{:.3f}, {:.3f}, {:.3f}] to [{:.3f}, {:.3f}, {:.3f}] Bohr",
                   volume.origin(0), volume.origin(1), volume.origin(2),
                   corner(0), corner(1), corner(2));
@@ -446,8 +448,9 @@ void VolumeCalculator::setup_grid_parameters(VolumeData& volume, const VolumeGen
             // For crystal calculations, origin is at unit cell origin (0,0,0 fractional)
             volume.origin = Vec3::Zero();
             occ::log::info("Grid origin set to unit cell origin");
-        } else {
-            // Center on atoms if no origin specified (molecular calculations)
+        } else if (!params.adaptive_bounds) {
+            // Center on atoms if no origin specified (molecular calculations);
+            // an adaptive grid already has its own origin
             if (!atoms.empty()) {
                 Vec3 center = Vec3::Zero();
                 for (const auto& atom : atoms) {

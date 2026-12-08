@@ -71,8 +71,14 @@ isosurface::VolumeGenerationParameters config_to_volume_params(const CubeConfig 
     params.dc = config.dc;
     params.origin = config.origin;
     
-    // Adaptive bounds: a crystal grid is the unit cell
+    // Adaptive bounds: a crystal grid is the unit cell. With no grid given
+    // at all, fit one to the molecule (the fixed default grid did not even
+    // reach water's hydrogens)
     params.adaptive_bounds = config.adaptive_bounds;
+    if (config.steps.empty() && config.da.empty() && config.db.empty() &&
+        config.dc.empty() && config.origin.empty() &&
+        config.crystal_filename.empty() && config.points_filename.empty())
+      params.adaptive_bounds = true;
     if (params.adaptive_bounds && !config.crystal_filename.empty()) {
       occ::log::warn("--adaptive is ignored for a crystal: the grid is the "
                      "unit cell");
