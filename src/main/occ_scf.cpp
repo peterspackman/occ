@@ -12,7 +12,6 @@
 #include <occ/driver/neb.h>
 #include <occ/driver/single_point.h>
 #include <occ/interaction/pair_energy.h>
-#include <occ/io/cifparser.h>
 #include <occ/io/crystal_json.h>
 #include <occ/qm/io/fchkwriter.h>
 #include <occ/qm/io/gaussian_input_file.h>
@@ -55,16 +54,9 @@ void read_input_file(const std::string &filename, OccInput &config) {
     occ::io::XyzFileReader xyz(filename);
     xyz.update_occ_input(config);
   } else if (ext == ".cif") {
-    occ::log::debug("Detected CIF input");
-    occ::io::CifParser cif;
-    auto crystal = cif.parse_crystal_from_file(filename);
-    if (!crystal)
-      throw std::runtime_error(fmt::format("Could not parse crystal: {}",
-                                           cif.failure_description()));
-    config.crystal.asymmetric_unit = (*crystal).asymmetric_unit();
-    config.crystal.unit_cell = (*crystal).unit_cell();
-    config.crystal.space_group = (*crystal).space_group();
-    config.driver.driver = "crystal";
+    throw std::runtime_error(
+        "occ scf takes a molecule, not a crystal: for a CIF use occ elat, "
+        "occ cg or occ tb");
   } else {
     throw std::runtime_error("unknown file type");
   }
