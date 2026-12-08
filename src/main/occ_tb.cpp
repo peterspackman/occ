@@ -1,3 +1,4 @@
+#include <optional>
 #include <CLI/Config.hpp>
 #include <CLI/Formatter.hpp>
 #include <filesystem>
@@ -79,6 +80,10 @@ Kind classify(const std::string &filename) {
 
 void run_periodic(const TbConfig &cfg) {
   auto crystal = occ::io::load_crystal(cfg.filename);
+  if (!cfg.solvent.empty() || cfg.optimize || cfg.frequencies)
+    throw std::runtime_error(
+        "occ tb: -s/--solvent, --opt and --freq are for molecules; a crystal "
+        "gets a single-point periodic calculation");
   if (cfg.multiplicity != 1) {
     throw std::runtime_error(
         "occ tb: the periodic GFN2 SCC is restricted only; --multiplicity is "
@@ -86,6 +91,7 @@ void run_periodic(const TbConfig &cfg) {
   }
   occ::xtb::XtbCalculator calc(crystal);
   calc.set_charge(cfg.charge);
+  calc.set_temperature(cfg.electronic_temperature);
   calc.set_include_multipoles(cfg.include_multipoles);
   calc.set_include_dispersion(cfg.include_dispersion);
   if (cfg.kpoints[0] != 1 || cfg.kpoints[1] != 1 || cfg.kpoints[2] != 1) {
@@ -230,6 +236,11 @@ void run_frequencies(occ::xtb::XtbCalculator &calc, const TbConfig &cfg) {
 void run_molecular(const TbConfig &cfg) {
   auto mol = occ::io::load_molecule(cfg.filename);
 
+  if (cfg.optimize && (!cfg.include_multipoles || !cfg.include_dispersion))
+    throw std::runtime_error(
+        "occ tb: --no-multipoles and --no-dispersion are not available with "
+        "--opt (the optimiser's gradient includes both)");
+
   if (cfg.optimize) {
     // Build a minimal OccInput and route through the existing
     // `geometry_optimization` driver. The driver's MethodKind::GFN2 branch
@@ -308,10 +319,13 @@ void run_molecular(const TbConfig &cfg) {
   occ::log::info("");
   occ::log::info("Total energy        : {:>20.12f} Ha", e_total);
 
+  // With a solvent, the solvated calculation is the result: its wavefunction
+  // is the one saved and its Hessian gives the frequencies.
+  std::optional<occ::xtb::XtbCalculator> solvated_calc;
   if (!cfg.solvent.empty()) {
     // A second SCC with the reaction field on: the difference is the solvation
     // free energy, and the model reports its electrostatic and CDS parts.
-    occ::xtb::XtbCalculator solvated(mol);
+    auto &solvated = solvated_calc.emplace(mol);
     solvated.set_charge(cfg.charge);
     solvated.set_num_unpaired_electrons(cfg.multiplicity - 1);
     solvated.set_spin_polarization(cfg.spin_polarization);
@@ -331,22 +345,35 @@ void run_molecular(const TbConfig &cfg) {
       occ::log::info("  dG(solv)          : {:>10.3f} kJ/mol ({:.3f} kcal/mol)",
                      dg, dg * occ::units::KJ_TO_KCAL);
       if (auto surfaces = smd->surfaces()) {
-        if (surfaces->coulomb)
-          occ::log::info("    electrostatic   : {:>10.3f} kJ/mol",
-                         surfaces->coulomb->energies.sum() *
-                             occ::units::AU_TO_KJ_PER_MOL);
-        if (surfaces->cds)
-          occ::log::info("    CDS             : {:>10.3f} kJ/mol",
-                         surfaces->cds->energies.sum() *
-                             occ::units::AU_TO_KJ_PER_MOL);
+        double parts = 0.0;
+        if (surfaces->coulomb) {
+          const double e = surfaces->coulomb->energies.sum() *
+                           occ::units::AU_TO_KJ_PER_MOL;
+          parts += e;
+          occ::log::info("    electrostatic   : {:>10.3f} kJ/mol", e);
+        }
+        if (surfaces->cds) {
+          const double e =
+              surfaces->cds->energies.sum() * occ::units::AU_TO_KJ_PER_MOL;
+          parts += e;
+          occ::log::info("    CDS             : {:>10.3f} kJ/mol", e);
+        }
+        // the rest: the cost of polarising the solute's own density
+        occ::log::info("    polarisation    : {:>10.3f} kJ/mol", dg - parts);
       }
     }
   }
 
-  write_wavefunction(calc.to_wavefunction(), cfg.filename, cfg.formats);
+  auto &result_calc =
+      (solvated_calc && solvated_calc->last_result().converged)
+          ? *solvated_calc
+          : calc;
+  if (solvated_calc && &result_calc == &calc)
+    throw std::runtime_error("occ tb: the solvated SCC did not converge");
+  write_wavefunction(result_calc.to_wavefunction(), cfg.filename, cfg.formats);
 
   if (cfg.frequencies) {
-    run_frequencies(calc, cfg);
+    run_frequencies(result_calc, cfg);
   }
 }
 
