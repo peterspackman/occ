@@ -100,6 +100,7 @@ public:
   bool validate();
   void compute();
   FVec compute_surface_property(PropertyKind) const;
+  FVec orbital_density(const OrbitalIndex &) const;
 
   inline const auto &isosurface() const { return m_isosurface; }
 

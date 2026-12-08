@@ -41,6 +41,7 @@ generate_parameter_combinations(const IsosurfaceConfig &config) {
   base.property_orbital_indices = config.orbital_indices;
   base.properties = config.surface_properties();
   base.power = config.power;
+  base.background_density = config.background_density;
 
   if (config.surface_type() == SurfaceKind::Orbital) {
     // Generate all combinations of orbitals and isovalues
@@ -178,7 +179,9 @@ CLI::App *add_isosurface_subcommand(CLI::App &app) {
                   config->additional_properties,
                   "Additional properties to compute");
 
-  iso->add_option("--max-depth", config->max_depth, "Maximum voxel depth");
+  auto *max_depth_option = iso->add_option(
+      "--max-depth", config->max_depth,
+      "ignored: the surface resolution is set by --separation");
   iso->add_option("--separation", config->separation,
                   "targt voxel separation (Angstrom)");
   iso->add_option("--edge-refine", config->edge_refinement_steps,
@@ -209,9 +212,9 @@ CLI::App *add_isosurface_subcommand(CLI::App &app) {
                   "edge length to remove needle slivers (0 = off; ~0.5)")
       ->capture_default_str();
 
-  iso->add_option("--isovalue", config->isovalues,
-                  "target isovalue(s)")
-      ->expected(-1); // Allow multiple isovalues
+  auto *isovalue_option =
+      iso->add_option("--isovalue", config->isovalues, "target isovalue(s)")
+          ->expected(-1); // Allow multiple isovalues
 
   iso->add_option("--orbitals", config->orbitals_input,
                   "orbital indices (for orbital surfaces)");
@@ -222,10 +225,16 @@ CLI::App *add_isosurface_subcommand(CLI::App &app) {
   iso->add_option("-o,--output-template", config->output_template,
                   "template for output files (use {} for index placement)");
   iso->add_option("--background-density", config->background_density,
-                  "add background density to close surface");
+                  "background density added to the Hirshfeld weight (Hirshfeld surfaces only), to close the surface");
 
   iso->fallthrough();
-  iso->callback([config]() { run_isosurface_subcommand(*config); });
+  iso->callback([config, isovalue_option, max_depth_option]() {
+    config->isovalue_given = isovalue_option->count() > 0;
+    if (max_depth_option->count() > 0)
+      occ::log::warn("--max-depth is ignored: set the resolution with "
+                     "--separation");
+    run_isosurface_subcommand(*config);
+  });
   return iso;
 }
 
@@ -317,7 +326,7 @@ void run_isosurface_subcommand(IsosurfaceConfig config) {
   // Ensure we have at least one isovalue
   // (a Hirshfeld surface is always the 0.5 contour of its weight function)
   if (surface_type == SurfaceKind::Hirshfeld) {
-    if (!config.isovalues.empty() &&
+    if (config.isovalue_given &&
         (config.isovalues.size() > 1 || config.isovalues[0] != 0.5))
       occ::log::warn("Ignoring --isovalue: a Hirshfeld surface is the 0.5 "
                      "isosurface of the Hirshfeld weight");
@@ -327,10 +336,9 @@ void run_isosurface_subcommand(IsosurfaceConfig config) {
     config.isovalues.push_back(0.02);
   }
 
-  if (surface_type == SurfaceKind::Orbital) {
-    config.orbital_indices =
-        isosurface::parse_orbital_descriptions(config.orbitals_input);
-  }
+  // for orbital surfaces, and for an orbital property on any surface
+  config.orbital_indices =
+      isosurface::parse_orbital_descriptions(config.orbitals_input);
 
   auto parameter_combinations =
       occ::main::generate_parameter_combinations(config);

@@ -353,6 +353,18 @@ void IsosurfaceCalculator::compute_default_atom_surface_properties() {
   }
 }
 
+FVec IsosurfaceCalculator::orbital_density(
+    const OrbitalIndex &orbital_index) const {
+  const auto &vertices = m_isosurface.vertices;
+  FVec result = FVec::Zero(vertices.cols());
+  auto func = ElectronDensityFunctor(m_wavefunction, -1);
+  func.set_orbital_index(orbital_index.resolve(m_wavefunction.mo.n_alpha));
+  func.batch(vertices * occ::units::ANGSTROM_TO_BOHR, result);
+  occ::log::debug("Computed orbital {} density for {} vertices",
+                  orbital_index.format(), func.num_calls());
+  return result;
+}
+
 FVec IsosurfaceCalculator::compute_surface_property(PropertyKind prop) const {
 
   const auto &vertices = m_isosurface.vertices;
@@ -384,17 +396,9 @@ FVec IsosurfaceCalculator::compute_surface_property(PropertyKind prop) const {
           "No orbital indices specified for orbital property");
     }
 
-    auto func = ElectronDensityFunctor(m_wavefunction, -1);
-    int prev_calls = 0;
-    for (const auto &orbital_index : m_params.property_orbital_indices) {
-      func.set_orbital_index(orbital_index.resolve(m_wavefunction.mo.n_alpha));
-      func.batch(vertices * occ::units::ANGSTROM_TO_BOHR, result);
-      occ::log::debug("Computed Orbital {} Density for {} vertices",
-                      orbital_index.format(), func.num_calls() - prev_calls);
-      occ::log::debug("Min {} Max {} Mean {}", result.minCoeff(),
-                      result.maxCoeff(), result.mean());
-      prev_calls = func.num_calls();
-    }
+    // the first orbital; with several, each is also added on its own as
+    // orbital_<name> (see compute_isosurface)
+    result = orbital_density(m_params.property_orbital_indices.front());
     break;
   }
   case PropertyKind::DeformationDensity: {
@@ -581,6 +585,13 @@ void IsosurfaceCalculator::compute_isosurface() {
     const auto s = isosurface::property_to_string(prop);
     if (m_isosurface.properties.has_property(s))
       continue;
+    if (prop == PropertyKind::Orbital &&
+        m_params.property_orbital_indices.size() > 1) {
+      for (const auto &index : m_params.property_orbital_indices)
+        m_isosurface.properties.add(fmt::format("{}_{}", s, index.format()),
+                                    orbital_density(index));
+      continue;
+    }
     occ::log::debug("Need to compute: {}", s);
     m_isosurface.properties.add(s, compute_surface_property(prop));
   }
