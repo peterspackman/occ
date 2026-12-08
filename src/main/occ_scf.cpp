@@ -11,6 +11,7 @@
 #include <occ/driver/geometry_optimization.h>
 #include <occ/driver/neb.h>
 #include <occ/driver/single_point.h>
+#include <occ/driver/vibrational_analysis.h>
 #include <occ/interaction/pair_energy.h>
 #include <occ/io/crystal_json.h>
 #include <occ/qm/io/fchkwriter.h>
@@ -484,7 +485,7 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
       ->group(gNeb);
   scf->add_flag("--frequencies,--freq",
                 config->optimization.compute_frequencies,
-                "Compute vibrational frequencies after geometry optimization")
+                "Compute vibrational frequencies (after optimisation with --driver opt, otherwise at the input geometry)")
       ->group(gOpt);
   scf->add_option("--hessian-method,--hessian_method",
                   config->optimization.hessian_method,
@@ -502,6 +503,17 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
     run_scf_subcommand(*config, driver_opt->count() > 0);
   });
   return scf;
+}
+
+// --freq without --driver opt: frequencies where the structure is, which is
+// only meaningful if it is already a stationary point.
+void frequencies_at_input_geometry(const OccInput &config,
+                                   const Wavefunction &wfn) {
+  if (!config.optimization.compute_frequencies)
+    return;
+  occ::log::warn("Frequencies at the input geometry, which was not "
+                 "optimised: use --driver opt for a minimum");
+  driver::vibrational_analysis(config, wfn, driver::vibrational_config(config));
 }
 
 void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
@@ -548,6 +560,7 @@ void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
              config.driver.driver == "gradient") {
     auto [wfn, gradient] = driver::energy_and_gradient(config);
     write_output_files(config, wfn);
+    frequencies_at_input_geometry(config, wfn);
   } else {
     // store solvent name so we can do an unsolvated calculation first
     std::string stored_solvent_name = config.solvent.solvent_name;
@@ -577,6 +590,9 @@ void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
       occ::log::info("            = {:20.12f} kcal/mol",
                      esolv * occ::units::AU_TO_KCAL_PER_MOL);
       write_output_files(config, wfn2);
+      frequencies_at_input_geometry(config, wfn2);
+    } else {
+      frequencies_at_input_geometry(config, wfn);
     }
   }
 }
