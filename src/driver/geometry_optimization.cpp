@@ -85,7 +85,18 @@ run_method_for_optimization(const Molecule &m, const occ::gto::AOBasis &basis,
   // Same policy as the single-point driver, with COSX refining on GRIDX3 so
   // its analytic gradient matches the energy being minimised.
   const bool coarse = cosx_step && cosx_step->coarse;
-  apply_acceleration(proc, basis.nbf(), config,
+  // No density-fitted or COSX gradients for general spinorbitals: unless
+  // asked for, use exact integrals rather than fail at the first gradient.
+  const io::OccInput *accel_config = &config;
+  io::OccInput exact_config;
+  if constexpr (SK == SpinorbitalKind::General) {
+    if (config.method.ri_policy == io::RIPolicy::Auto) {
+      exact_config = config;
+      exact_config.method.ri_policy = io::RIPolicy::None;
+      accel_config = &exact_config;
+    }
+  }
+  apply_acceleration(proc, basis.nbf(), *accel_config,
                      coarse ? AccelerationUse::CoarseGradient
                             : AccelerationUse::Gradient);
 
