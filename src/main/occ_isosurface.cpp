@@ -315,6 +315,14 @@ void run_isosurface_subcommand(IsosurfaceConfig config) {
                  isosurface::surface_to_string(surface_type));
 
   // Ensure we have at least one isovalue
+  // (a Hirshfeld surface is always the 0.5 contour of its weight function)
+  if (surface_type == SurfaceKind::Hirshfeld) {
+    if (!config.isovalues.empty() &&
+        (config.isovalues.size() > 1 || config.isovalues[0] != 0.5))
+      occ::log::warn("Ignoring --isovalue: a Hirshfeld surface is the 0.5 "
+                     "isosurface of the Hirshfeld weight");
+    config.isovalues = {0.5};
+  }
   if (config.isovalues.empty()) {
     config.isovalues.push_back(0.02);
   }

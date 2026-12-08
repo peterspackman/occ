@@ -194,7 +194,7 @@ void VolumeCalculator::list_supported_properties() {
     occ::log::info("  - Properties marked 'requires wavefunction' need wavefunction files (owf.json, .fchk, .molden, etc.)");
     occ::log::info("  - Properties marked 'requires --crystal' need --crystal with .cif file");
     occ::log::info("  - Use --orbital to specify which orbital for electron density properties");
-    occ::log::info("  - Use --spin to specify alpha/beta spin components");
+    occ::log::info("  - Give alpha or beta after the property for one spin component");
 }
 
 // Requirements checking (static)

@@ -201,7 +201,7 @@ void from_json(const nlohmann::json &J, occ::qm::Wavefunction &wfn) {
 
 void to_json(nlohmann::json &J, const occ::qm::Wavefunction &wfn) {
   J["electrons"] = wfn.num_electrons;
-  J["frozen electrons"] = wfn.num_electrons;
+  J["frozen electrons"] = wfn.num_frozen_electrons;
   J["basis functions"] = wfn.nbf;
 
   J["molecular orbitals"] = wfn.mo;

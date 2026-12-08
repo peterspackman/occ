@@ -127,7 +127,7 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
   cube->add_flag("--adaptive", config->adaptive_bounds,
                  "Use adaptive bounds calculation");
   cube->add_option("--threshold", config->value_threshold,
-                   "Value threshold for adaptive bounds (default=1e-8)");
+                   "Value threshold for adaptive bounds (default=1e-6)");
   cube->add_option("--buffer", config->buffer_distance,
                    "Buffer distance for adaptive bounds in Angstrom (default=2.0)");
   cube->add_option("--format", config->format,

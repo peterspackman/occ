@@ -377,23 +377,21 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
   // Optimization convergence criteria
   scf->add_option("--opt-gradient-max,--opt_gradient_max",
                   config->optimization.gradient_max,
-                  "Maximum internal-coordinate gradient for convergence "
-                  "(Ha/Bohr, Ha/rad for angles)")
+                  "Convergence: largest per-atom Cartesian gradient norm "
+                  "(Ha/Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-gradient-rms,--opt_gradient_rms",
                   config->optimization.gradient_rms,
-                  "RMS internal-coordinate gradient for convergence "
-                  "(Ha/Bohr, Ha/rad for angles)")
+                  "Convergence: RMS of the per-atom Cartesian gradient norms "
+                  "(Ha/Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-step-max,--opt_step_max",
                   config->optimization.step_max,
-                  "Maximum internal-coordinate step for convergence "
-                  "(Bohr, rad for angles)")
+                  "Convergence: largest per-atom Cartesian step (Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-step-rms,--opt_step_rms",
                   config->optimization.step_rms,
-                  "RMS internal-coordinate step for convergence "
-                  "(Bohr, rad for angles)")
+                  "Convergence: RMS of the per-atom Cartesian steps (Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-energy-change,--opt_energy_change",
                   config->optimization.energy_change,
