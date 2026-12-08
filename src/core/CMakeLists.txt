@@ -54,6 +54,9 @@ add_library(
     ${OCC_CORE_INCLUDE_FILES}
 )
 add_dependencies(occ_core_obj occ_build_info)
+# where `make install` puts the data, the last place occ looks for it
+target_compile_definitions(occ_core_obj PRIVATE
+    OCC_INSTALL_DATADIR="${CMAKE_INSTALL_PREFIX}/share/occ")
 add_library(occ_core $<TARGET_OBJECTS:occ_core_obj>)
 target_include_directories(occ_core_obj PUBLIC ${OCC_INCLUDE_DIR})
 
