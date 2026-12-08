@@ -1,5 +1,6 @@
 #pragma once
 #include <occ/core/linear_algebra.h>
+#include <occ/crystal/crystal.h>
 #include <occ/interaction/energy_model_base.h>
 #include <occ/interaction/pair_energy.h>
 #include <vector>
@@ -48,9 +49,14 @@ public:
   void initialize(const crystal::Crystal &crystal,
                   const EnergyModelBase &energy_model);
 
+  /// The long-range Coulomb beyond the computed pairs, per asymmetric unit
+  /// (kJ/mol, before the model's Coulomb scale factor): the Wolf energy of
+  /// the point charges, less their intramolecular part and their energy
+  /// with the neighbours already computed (weighted as in the lattice sum).
   double compute_correction(
       const std::vector<double> &charge_energies,
-      const std::vector<CEEnergyComponents> &model_energies) const;
+      const std::vector<CEEnergyComponents> &model_energies,
+      const crystal::CrystalDimers &dimers) const;
 
   Mat3N &electric_field_for_molecule(size_t idx) {
     return m_electric_field_values[idx];

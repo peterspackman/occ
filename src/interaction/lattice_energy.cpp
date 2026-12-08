@@ -150,12 +150,11 @@ LatticeEnergyResult LatticeEnergyCalculator::compute() {
           // Ensure total energy is properly computed with model scaling factors
           m_energy_model->compute_total_energy(converged_energies[dimer_idx]);
           store.save(dimer_idx, dimer, converged_energies[dimer_idx]);
-          
-          if (m_settings.wolf_sum) {
-            charge_energies[dimer_idx] =
-                coulomb_interaction_energy_asym_charges(
-                    dimer, m_wolf_sum->asymmetric_charges());
-          }
+        }
+        // whether or not the model energy came from the cache
+        if (m_settings.wolf_sum) {
+          charge_energies[dimer_idx] = coulomb_interaction_energy_asym_charges(
+              dimer, m_wolf_sum->asymmetric_charges());
         }
         
         // Update progress with mutex protection
@@ -178,7 +177,8 @@ LatticeEnergyResult LatticeEnergyCalculator::compute() {
     lattice_energy = 0.5 * total.total_kjmol();
     if (m_settings.wolf_sum) {
       double wolf_correction =
-          m_wolf_sum->compute_correction(charge_energies, converged_energies);
+          m_wolf_sum->compute_correction(charge_energies, converged_energies,
+                                          all_dimers);
       lattice_energy =
           m_energy_model->coulomb_scale_factor() * wolf_correction +
           0.5 * total.total_kjmol();
