@@ -192,10 +192,16 @@ DFTMethod get_dft_method(const std::string &method_string) {
         occ::log::info("    Dispersion: {}", def.dispersion);
       }
 
-      if (!def.gcp.empty() && result.gcp.empty()) {
-        result.gcp = def.gcp;
-        occ::log::info("    GCP: {}", def.gcp);
-      }
+      // A composite (3c) method is its functional with a geometric
+      // counterpoise correction, its own D4 parameters and its own basis:
+      // without those it is just the functional, so refuse it rather than
+      // report the functional under the composite's name.
+      if (!def.gcp.empty())
+        throw std::runtime_error(fmt::format(
+            "{} is not available yet: occ has no geometric counterpoise "
+            "(gCP) correction or {} basis. Use the plain functional with a "
+            "basis of your choice instead",
+            m, def.basis_set.empty() ? "matching" : def.basis_set));
 
       if (!def.basis_set.empty() && result.basis_set.empty()) {
         result.basis_set = def.basis_set;
