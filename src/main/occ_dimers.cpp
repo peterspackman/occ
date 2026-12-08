@@ -30,7 +30,8 @@ CLI::App *add_dimers_subcommand(CLI::App &app) {
                      "JSON filename for output");
   dimers->add_option("-r,--radius", config->max_radius,
                      "maximum radius (Angstroms) for neighbours");
-  dimers->add_flag("--xyz", config->generate_xyz_files, "Generate xyz files");
+  dimers->add_flag("--xyz", config->generate_xyz_files,
+                   "also write each unique dimer to <name>_dimer_<n>.xyz");
   dimers->fallthrough();
   dimers->callback([config]() { run_dimers_subcommand(*config); });
   return dimers;
@@ -58,6 +59,16 @@ void run_dimers_subcommand(const DimerGenerationSettings &settings) {
   occ::log::info("Writing dimers to '{}'", settings.output_json_filename);
   std::ofstream output(settings.output_json_filename);
   output << json_obj.dump();
+
+  if (settings.generate_xyz_files) {
+    for (size_t i = 0; i < dimers.unique_dimers.size(); i++) {
+      const auto xyz = fmt::format("{}_dimer_{}.xyz", basename, i);
+      std::ofstream f(xyz);
+      f << dimers.unique_dimers[i].xyz_string();
+    }
+    occ::log::info("Wrote {} dimers to {}_dimer_<n>.xyz",
+                   dimers.unique_dimers.size(), basename);
+  }
 }
 
 } // namespace occ::main
