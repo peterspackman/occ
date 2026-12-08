@@ -6,6 +6,7 @@
 #include <occ/core/parallel.h>
 #include <occ/core/timings.h>
 #include <occ/core/version.h>
+#include <occ/main/version.h>
 #include <occ/main/occ_cg.h>
 #include <occ/main/occ_compack.h>
 #include <occ/main/occ_cube.h>
@@ -129,6 +130,7 @@ int main(int argc, char *argv[]) {
 
   // identify the build in every log, so any output can be traced to a commit
   app.parse_complete_callback([&] {
+    occ::main::set_header_enabled(show_banner());
     if (show_banner())
       occ::log::info("occ {}", occ::version_string());
   });
