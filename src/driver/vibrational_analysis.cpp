@@ -7,6 +7,7 @@
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
 #include <occ/core/units.h>
+#include <occ/disp/d4.h>
 #include <tbb/task_arena.h>
 #include <occ/dft/dft.h>
 #include <occ/qm/hf.h>
@@ -63,9 +64,12 @@ Mat compute_hessian_for_method(const Molecule &m, const occ::gto::AOBasis &basis
                               const OccInput &config, const Wavefunction &wfn,
                               const VibrationalAnalysisConfig &vib_config) {
 
+  // The functional without its dispersion suffix: the dispersion Hessian is
+  // added by the caller.
+  const auto functional = parse_method_string(config.method.name).base_method;
   auto make_proc = [&]() {
     if constexpr (std::is_same<T, DFT>::value)
-      return T(config.method.name, basis, config.method.dft_grid);
+      return T(functional, basis, config.method.dft_grid);
     else
       return T(basis);
   };
@@ -184,12 +188,45 @@ Mat gfn2_hessian(const OccInput &config, const Molecule &m, double step) {
   return 0.5 * (H + H.transpose());
 }
 
+// The D4 dispersion Hessian, by central differences of its analytic gradient
+// (EEQ charges recomputed at each displacement, as in the optimiser).
+Mat d4_hessian(const Molecule &m, const std::string &functional, int charge,
+               double step) {
+  const auto atoms0 = m.atoms();
+  occ::disp::D4Dispersion d4(atoms0, occ::disp::RefqMode::DFT);
+  try {
+    d4.set_functional(functional);
+  } catch (const std::exception &ex) {
+    occ::log::warn("D4 parameters not found for functional '{}' ({}), "
+                   "using default PBE parameters",
+                   functional, ex.what());
+    d4.set_functional("pbe");
+  }
+  const int n3 = 3 * static_cast<int>(atoms0.size());
+  Mat H(n3, n3);
+  for (int c = 0; c < n3; c++) {
+    Mat3N g[2];
+    for (int side = 0; side < 2; side++) {
+      auto atoms = atoms0;
+      double &x = c % 3 == 0 ? atoms[c / 3].x
+                  : c % 3 == 1 ? atoms[c / 3].y
+                               : atoms[c / 3].z;
+      x += side == 0 ? step : -step;
+      d4.update_positions(atoms);
+      d4.set_charges_eeq(static_cast<double>(charge));
+      g[side] = d4.energy_and_gradient().second;
+    }
+    H.col(c) = (g[0] - g[1]).reshaped() / (2.0 * step);
+  }
+  return 0.5 * (H + H.transpose());
+}
+
 /**
  * @brief Dispatch Hessian computation based on method type
  */
-Mat compute_hessian_driver(const OccInput &config, const Molecule &m,
-                          const Wavefunction &wfn,
-                          const VibrationalAnalysisConfig &vib_config) {
+Mat electronic_hessian(const OccInput &config, const Molecule &m,
+                       const Wavefunction &wfn,
+                       const VibrationalAnalysisConfig &vib_config) {
   constexpr auto R = SpinorbitalKind::Restricted;
   constexpr auto U = SpinorbitalKind::Unrestricted;
   constexpr auto G = SpinorbitalKind::General;
@@ -239,6 +276,23 @@ Mat compute_hessian_driver(const OccInput &config, const Molecule &m,
     throw std::runtime_error("Unknown method kind for Hessian computation");
   }
   }
+}
+
+Mat compute_hessian_driver(const OccInput &config, const Molecule &m,
+                           const Wavefunction &wfn,
+                           const VibrationalAnalysisConfig &vib_config) {
+  const auto spec = parse_method_string(config.method.name);
+  if (spec.dispersion == "xdm" || config.dispersion.evaluate_correction)
+    throw std::runtime_error(
+        "Frequencies with XDM dispersion are not available: the XDM energy "
+        "depends on the density, so it has no cheap Hessian");
+  Mat hessian = electronic_hessian(config, m, wfn, vib_config);
+  if (spec.dispersion == "d4") {
+    occ::log::info("Adding the D4 dispersion Hessian");
+    hessian += d4_hessian(m, spec.base_method, config.electronic.charge,
+                          vib_config.step_size);
+  }
+  return hessian;
 }
 
 Mat compute_hessian(const OccInput &config, const Wavefunction &wfn,
