@@ -467,16 +467,13 @@ void ShelxFile::parse_sfac_line(const std::string &line) {
     // SHELX has a second form of SFAC that spells out the scattering factor
     // coefficients for one element: `SFAC label a1 b1 ... c f' f" mu r wt`.
     // Only the label is usable here.
-    try {
-      size_t consumed = 0;
-      std::stod(element, &consumed);
-      if (consumed == element.size()) {
-        occ::log::warn("Ignoring the numeric part of an SFAC line: occ uses "
-                       "its own scattering factors");
-        break;
-      }
-    } catch (const std::exception &) {
-      // not a number, so it is an element symbol
+    // strtod rather than stod: the WASM build cannot catch exceptions
+    char *end = nullptr;
+    std::strtod(element.c_str(), &end);
+    if (end == element.c_str() + element.size()) {
+      occ::log::warn("Ignoring the numeric part of an SFAC line: occ uses "
+                     "its own scattering factors");
+      break;
     }
     m_sfac.push_back(element);
   }

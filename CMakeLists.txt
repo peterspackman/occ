@@ -216,11 +216,15 @@ if(${EMSCRIPTEN})
         FORCE
     )
 
-    # Set Emscripten-specific compile flags (serial build)
+    # Set Emscripten-specific compile flags (serial build). -fexceptions for
+    # everything, not just the bindings: Emscripten compiles without exception
+    # support by default, so a throw inside the library aborts the module
+    # instead of reaching its catch (or the bindings' error handling).
     add_compile_options(
         -Wno-unused-command-line-argument
         -matomics
         -mbulk-memory
+        -fexceptions
     )
 
     # Set Emscripten-specific linker flags
