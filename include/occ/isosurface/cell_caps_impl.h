@@ -151,11 +151,14 @@ add_cell_caps(const F &functor, float iso,
     for (int side = 0; side < 2; side++) {
       float face_frac = float(side);
 
-      // Outward normal (cartesian) for this face. CCW polygon winding in the
-      // (u_axis, v_axis) plane gives a +axis frac normal; for side=1 that's
-      // outward, for side=0 we need the opposite winding so we flip below.
+      // Caps face into the cell, as the void surface does: its triangles and
+      // normals point into the void, and a cap's must too, or the mesh is
+      // not consistently oriented and its signed volume is wrong (urea at
+      // 0.002: 40.8 for a 23.3 A^3 void). CCW polygon winding in the
+      // (u_axis, v_axis) plane gives a +axis frac normal, which is inward for
+      // side 0; side 1 reverses it below.
       FVec3 n_cart = J_inv_T.col(axis).normalized();
-      if (side == 0)
+      if (side == 1)
         n_cart = -n_cart;
 
       // 1) Sample density on the face's Nu x Nv grid.
@@ -294,8 +297,8 @@ add_cell_caps(const F &functor, float iso,
             for (int k = 2; k < n; k++) {
               uint32_t va = label_id(p[k]);
               uint32_t vb = label_id(p[k + 1]);
-              if (side == 0) {
-                // Side-0 face's outward normal is -axis; reverse winding.
+              if (side == 1) {
+                // Side-1 face's inward normal is -axis; reverse winding.
                 indices.push_back(v0);
                 indices.push_back(vb);
                 indices.push_back(va);

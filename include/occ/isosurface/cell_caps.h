@@ -22,7 +22,8 @@ struct CellCapClassification {
 // coordinates over [0, 1]^3. For each of the six cell faces, runs a 2D
 // marching-squares-style triangulation of the void region (where density <
 // iso) on that face, appending new vertices, normals, curvatures (set to 0
-// for caps), and triangle indices in place.
+// for caps), and triangle indices in place. Caps are wound, and their
+// normals point, into the cell: the same way as the void surface.
 //
 // Vertex deduplication happens within each face (so adjacent 2D cells share
 // corner / edge-crossing vertices). Vertices on the cell rim are shared
