@@ -1,3 +1,5 @@
+#include <nlohmann/json.hpp>
+#include <fstream>
 #include <CLI/App.hpp>
 #include <fmt/os.h>
 #include <occ/core/elastic_tensor.h>
@@ -152,7 +154,7 @@ compute_mesh_properties(const IcosphereMesh &icosphere,
 }
 
 inline void write_meshes(const ElasticTensor &tensor, int subdivisions,
-                         const std::string &basename) {
+                         const std::string &basename, double scale) {
 
   IcosphereMesh icosphere(subdivisions);
 
@@ -164,10 +166,15 @@ inline void write_meshes(const ElasticTensor &tensor, int subdivisions,
     std::string filename = fmt::format("{}_{}.ply", basename, name);
     occ::Mat3N v = icosphere.vertices();
     const auto &fvals = std::get<occ::FVec>(vals);
+    // the value is the radius, scaled so the largest is `scale` if asked
+    const double largest = fvals.cwiseAbs().maxCoeff();
+    const double factor =
+        (scale > 0.0 && largest > 0.0) ? scale / largest : 1.0;
     for (int i = 0; i < v.cols(); i++) {
-      v.col(i) *= static_cast<double>(fvals(i));
+      v.col(i) *= factor * static_cast<double>(fvals(i));
     }
     Isosurface mesh;
+    mesh.properties.add(name, fvals);
     mesh.vertices = v.cast<float>();
     mesh.faces = icosphere.faces();
     mesh.normals = icosphere.vertices().cast<float>();
@@ -197,7 +204,9 @@ CLI::App *add_elastic_subcommand(CLI::App &app) {
                       "icosphere mesh subdivisions (resolution) for surfaces");
   elastic->add_option("--json", config->output_json_filename,
                       "JSON filename for output");
-  elastic->add_option("--scale", config->scale, "maximum extent for property");
+  elastic->add_option("--scale", config->scale,
+                      "scale each mesh so its largest value is this radius "
+                      "(default: the values themselves)");
   elastic->fallthrough();
   elastic->callback([config]() { run_elastic_subcommand(*config); });
   return elastic;
@@ -240,7 +249,35 @@ void run_elastic_subcommand(const ElasticSettings &settings) {
   }
 
   print_averaged_properties(tensor, crystal_ptr);
-  write_meshes(tensor, settings.subdivisions, "elastic");
+  write_meshes(tensor, settings.subdivisions, "elastic", settings.scale);
+
+  if (!settings.output_json_filename.empty()) {
+    using Scheme = ElasticTensor::AveragingScheme;
+    nlohmann::json j;
+    auto matrix = [](const occ::Mat6 &m) {
+      std::vector<std::vector<double>> rows(6, std::vector<double>(6));
+      for (int r = 0; r < 6; r++)
+        for (int c = 0; c < 6; c++)
+          rows[r][c] = m(r, c);
+      return rows;
+    };
+    j["voigt_c_gpa"] = matrix(tensor.voigt_c());
+    j["voigt_s_per_gpa"] = matrix(tensor.voigt_s());
+    j["eigenvalues_gpa"] = std::vector<double>(e.data(), e.data() + 6);
+    for (const auto &[label, scheme] :
+         {std::pair{"voigt", Scheme::Voigt}, std::pair{"reuss", Scheme::Reuss},
+          std::pair{"hill", Scheme::Hill}}) {
+      j["averages"][label] = {
+          {"bulk_modulus_gpa", tensor.average_bulk_modulus(scheme)},
+          {"shear_modulus_gpa", tensor.average_shear_modulus(scheme)},
+          {"youngs_modulus_gpa", tensor.average_youngs_modulus(scheme)},
+          {"poisson_ratio", tensor.average_poisson_ratio(scheme)}};
+    }
+    std::ofstream out(settings.output_json_filename);
+    out << j.dump(2) << "\n";
+    occ::log::info("Wrote elastic properties to {}",
+                   settings.output_json_filename);
+  }
 
   // Crystal face analysis if crystal was loaded
   if (crystal_ptr) {

@@ -7,7 +7,7 @@ namespace occ::main {
 
 struct ElasticSettings {
   std::string tensor_filename;
-  double scale{1.0};
+  double scale{0.0}; ///< largest radius of each mesh; 0 leaves it unscaled
   std::string output_json_filename{"elastic_properties.json"};
   std::string basename;
   int subdivisions{5};
