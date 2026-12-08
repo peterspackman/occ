@@ -267,6 +267,20 @@ void run_molecular(const TbConfig &cfg) {
                    cfg.solvent.empty() ? "none (gas phase)" : cfg.solvent);
     occ::log::info("");
     auto wfn = occ::driver::geometry_optimization(input);
+    if (!cfg.solvent.empty()) {
+      // the solvation free energy at the optimised geometry
+      occ::core::Molecule opt_mol(wfn.atoms);
+      occ::xtb::XtbCalculator gas(opt_mol);
+      gas.set_charge(cfg.charge);
+      gas.set_num_unpaired_electrons(cfg.multiplicity - 1);
+      gas.set_spin_polarization(cfg.spin_polarization);
+      gas.set_temperature(cfg.electronic_temperature);
+      const double dg = (wfn.energy.total - gas.single_point_energy()) *
+                        occ::units::AU_TO_KJ_PER_MOL;
+      occ::log::info("dG(solv) at the optimised geometry: {:.3f} kJ/mol "
+                     "({:.3f} kcal/mol)",
+                     dg, dg * occ::units::KJ_TO_KCAL);
+    }
     // Save the converged wavefunction at the optimised geometry. The
     // driver already returned it from `to_wavefunction()`, so no extra
     // SCC is needed.

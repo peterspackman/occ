@@ -568,6 +568,20 @@ void run_scf_subcommand(occ::io::OccInput config, ScfCommandLine given) {
     auto [wfn, vib_modes] = driver::geometry_optimization_with_frequencies(
         config, freq, {}, &converged);
     write_output_files(config, wfn);
+    if (converged && !config.solvent.solvent_name.empty()) {
+      // the solvation free energy at the optimised geometry: one more SCF,
+      // in the gas phase
+      OccInput gas = config;
+      gas.solvent.solvent_name.clear();
+      gas.geometry.set_molecule(occ::core::Molecule(wfn.atoms));
+      const double esolv =
+          wfn.energy.total - occ::driver::single_point(gas).energy.total;
+      occ::log::info("{:-<72s}", "Solvation free energy at the optimised "
+                                 "geometry (SMD)  ");
+      occ::log::info("dG(solv)    = {:20.12f} Hartree", esolv);
+      occ::log::info("            = {:20.12f} kJ/mol",
+                     esolv * occ::units::AU_TO_KJ_PER_MOL);
+    }
     // the last geometry and wavefunction are written, but it is a failure
     if (!converged)
       throw std::runtime_error("The optimisation did not converge; the last "
