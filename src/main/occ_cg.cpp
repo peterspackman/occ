@@ -12,8 +12,7 @@ CLI::App *add_cg_subcommand(CLI::App &app) {
       app.add_subcommand("cg", "compute crystal growth free energies");
   auto config = std::make_shared<occ::driver::CGConfig>();
   cg->add_option("input", config->lattice_settings.crystal_filename,
-                 "input CIF")
-      ->required();
+                 "input CIF");
   cg->add_option("-r,--radius", config->lattice_settings.max_radius,
                  "maximum radius (Angstroms) for neighbours");
   cg->add_option("-m,--model", config->lattice_settings.model_name,
@@ -121,6 +120,8 @@ void run_cg_subcommand(occ::driver::CGConfig const &config) {
     occ::solvent::list_available_solvents();
     return;
   }
+  if (config.lattice_settings.crystal_filename.empty())
+    throw std::runtime_error("occ cg needs an input CIF");
   (void)occ::mults::run_crystal_growth(config);
 }
 

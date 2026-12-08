@@ -81,8 +81,7 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
   auto config = std::make_shared<CubeConfig>();
 
   cube->add_option("input", config->input_filename,
-                   "input geometry file (xyz, wavefunction ...)")
-      ->required();
+                   "input geometry file (xyz, wavefunction ...)");
 
   cube->add_option("property", config->property,
                    "property to evaluate (default=density)");
@@ -275,6 +274,8 @@ void run_cube_subcommand(CubeConfig const &config_in) {
     isosurface::VolumeCalculator::list_supported_properties();
     return;
   }
+  if (config_in.input_filename.empty())
+    throw std::runtime_error("occ cube needs an input file");
   
   // Make a mutable copy so we can modify for convenience features
   CubeConfig config = config_in;
