@@ -2,6 +2,7 @@
 #include <occ/core/units.h>
 #include <occ/dft/dft.h>
 #include <occ/driver/cosmors_driver.h>
+#include <occ/driver/solvated_procedure.h>
 #include <occ/io/xyz.h>
 #include <occ/main/occ_cosmors.h>
 #include <occ/qm/scf.h>
@@ -46,7 +47,8 @@ CLI::App *add_cosmors_subcommand(CLI::App &app) {
 
   cosmors->add_option("geometry", config->geometry_filename,
                       "input geometry file (xyz)");
-  cosmors->add_option("--method", config->method, "DFT functional");
+  cosmors->add_option("--method", config->method,
+                      "SCF method: hf or a DFT functional");
   cosmors->add_option("--basis", config->basis, "basis set");
   cosmors->add_option("--solvent", config->solvent,
                       "solvent name, resolved against the shipped segment "
@@ -120,9 +122,12 @@ void run_cosmors_subcommand(CosmoRSConfig const &config) {
     auto result = occ::driver::cosmors_solvation_free_energy(
         solute, config.solvent, settings);
     report(result, config.solvent, config.temperature);
-    if (!config.segments_filename.empty())
-      occ::log::warn("--write-segments needs the solute's own ensemble; run "
-                     "without a solvent to produce one");
+    if (!config.segments_filename.empty() && result.component) {
+      cosmors::write_segments(config.segments_filename, solute.name(),
+                              *result.component, cosmors::Parameters{},
+                              config.method, config.basis);
+      occ::log::info("wrote segment ensemble to {}", config.segments_filename);
+    }
     return;
   }
 
@@ -146,11 +151,12 @@ void run_cosmors_subcommand(CosmoRSConfig const &config) {
   occ::gto::AOBasis basis =
       occ::gto::AOBasis::load(solute.atoms(), config.basis);
   basis.set_pure(!config.cartesian);
-  occ::dft::DFT gas(config.method, basis);
-  occ::qm::SCF<occ::dft::DFT> gas_scf(gas);
-  gas_scf.compute_scf_energy();
-  auto result =
-      occ::driver::conductor_profile(gas_scf.wavefunction(), conductor);
+  auto gas = occ::driver::with_procedure(config.method, basis, [](auto &proc) {
+    occ::qm::SCF<std::remove_reference_t<decltype(proc)>> scf(proc);
+    scf.compute_scf_energy();
+    return scf.wavefunction();
+  });
+  auto result = occ::driver::conductor_profile(gas, conductor);
   auto component = cosmors::Component::from_segments(
       result.segments, result.cavity_volume, result.cavity_area);
   cosmors::write_segments(config.segments_filename, solute.name(), component,

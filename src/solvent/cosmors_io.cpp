@@ -245,6 +245,16 @@ std::vector<std::string> SegmentStore::available() const {
       if (extension != json_extension && extension != text_extension)
         continue;
       auto stem = entry.path().stem().string();
+      // only segment ensembles: not, say, a wavefunction (x.owf.json) or
+      // any other JSON file in the working directory
+      if (stem.find('.') != std::string::npos)
+        continue;
+      if (extension == json_extension) {
+        std::ifstream in(entry.path());
+        const auto doc = nlohmann::json::parse(in, nullptr, false);
+        if (doc.is_discarded() || !doc.is_object() || !doc.contains("sigma"))
+          continue;
+      }
       if (std::find(names.begin(), names.end(), stem) == names.end())
         names.push_back(std::move(stem));
     }

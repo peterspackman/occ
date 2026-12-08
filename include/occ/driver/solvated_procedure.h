@@ -44,4 +44,24 @@ decltype(auto) with_solvated_procedure(const std::string &method,
   }
 }
 
+/// The same choice of procedure without the solvation: Hartree-Fock or the
+/// DFT functional `method` names, handed to `run`.
+template <typename Run>
+decltype(auto) with_procedure(const std::string &method,
+                              const occ::gto::AOBasis &basis, Run &&run) {
+  switch (method_kind_from_string(method)) {
+  case MethodKind::HF: {
+    occ::qm::HartreeFock hf(basis);
+    return run(hf);
+  }
+  case MethodKind::DFT: {
+    occ::dft::DFT ks(method, basis);
+    return run(ks);
+  }
+  default:
+    throw std::invalid_argument(fmt::format(
+        "SCF needs Hartree-Fock or a DFT functional, not '{}'", method));
+  }
+}
+
 } // namespace occ::driver
