@@ -95,18 +95,20 @@ inline cg::FreeEnergySummary
 write_energy_summary(double total, const occ::core::Molecule &molecule,
                      double solvation_free_energy,
                      double total_interaction_energy,
-                     double standard_state_shift) {
-  double Gr = molecule.rotational_free_energy(298);
+                     double standard_state_shift, double temperature) {
+  const double T = temperature;
+  double Gr = molecule.rotational_free_energy(T);
   occ::core::MolecularPointGroup pg(molecule);
   occ::log::debug("Molecule point group = {}, symmetry number = {}",
                   pg.point_group_string(), pg.symmetry_number());
-  double Gt = molecule.translational_free_energy(298);
+  double Gt = molecule.translational_free_energy(T);
   double molar_mass = molecule.molar_mass();
 
   constexpr double R = 8.31446261815324;
-  constexpr double RT = 298 * R / 1000;
-  occ::log::warn("Free energy estimates at T = 298 K, P = 1 atm., "
-                 "units: kJ/mol");
+  const double RT = T * R / 1000;
+  occ::log::warn("Free energy estimates at T = {:.2f} K, P = 1 atm., "
+                 "units: kJ/mol",
+                 T);
   occ::log::warn("-------------------------------------------------------");
   occ::log::warn("lattice energy (crystal)             {: 9.3f}  (E_lat)",
                  0.5 * total);
@@ -120,7 +122,7 @@ write_energy_summary(double total, const occ::core::Molecule &molecule,
   double dH_sub = -0.5 * total - 2 * RT;
   occ::log::warn("dH sublimation                       {: 9.3f}", dH_sub);
   double dS_sub = Gr + Gt;
-  occ::log::warn("dS sublimation                       {: 9.3f}", dS_sub);
+  occ::log::warn("rot + trans free energy              {: 9.3f}", dS_sub);
   double dG_sub = dH_sub + dS_sub;
   occ::log::warn("dG sublimation                       {: 9.3f}", dG_sub);
   double dG_solubility = dG_solv + dG_sub;
@@ -137,6 +139,7 @@ write_energy_summary(double total, const occ::core::Molecule &molecule,
                  total_interaction_energy);
 
   cg::FreeEnergySummary summary;
+  summary.temperature = T;
   summary.lattice_energy = 0.5 * total;
   summary.rotational_free_energy = Gr;
   summary.translational_free_energy = Gt;
@@ -496,6 +499,7 @@ void CEModelCrystalGrowthCalculator::converge_lattice_energy() {
           ? fmt::format("{}_solvated_{}", opts.energy_model, opts.solvent_tag)
           : opts.energy_model;
   convergence_settings.max_radius = opts.outer_radius;
+  convergence_settings.energy_tolerance = opts.energy_tolerance;
   convergence_settings.wolf_sum = opts.use_wolf_sum;
   convergence_settings.cache_pair_energies = opts.cache_pair_energies;
   convergence_settings.crystal_field_polarization =
@@ -578,7 +582,8 @@ CEModelCrystalGrowthCalculator::evaluate_molecular_surroundings() {
     result.molecule_results.back().free_energy = write_energy_summary(
         mol_dimer_results.total.crystal_energy, m_molecules[i],
         mol_dimer_results.total.solution_term,
-        mol_dimer_results.total.interaction_energy, m_standard_state_shift);
+        mol_dimer_results.total.interaction_energy, m_standard_state_shift,
+        opts.temperature);
 
     if (opts.write_debug_output_files) {
       // write neighbors file for molecule i
@@ -608,6 +613,7 @@ void XTBCrystalGrowthCalculator::converge_lattice_energy() {
   occ::interaction::LatticeConvergenceSettings convergence_settings;
   convergence_settings.wolf_sum = opts.use_wolf_sum;
   convergence_settings.max_radius = opts.outer_radius;
+  convergence_settings.energy_tolerance = opts.energy_tolerance;
   convergence_settings.cache_pair_energies = opts.cache_pair_energies;
   // The on-disk pair energy cache tag, kept apart from the CE models' tags.
   convergence_settings.model_name = "xtb";
@@ -653,7 +659,8 @@ XTBCrystalGrowthCalculator::evaluate_molecular_surroundings() {
         occ::driver::write_energy_summary(
             mol_dimer_results.total.crystal_energy, m_molecules[i],
             mol_dimer_results.total.solution_term,
-            mol_dimer_results.total.interaction_energy, m_standard_state_shift);
+            mol_dimer_results.total.interaction_energy, m_standard_state_shift,
+        opts.temperature);
   }
   return result;
 }

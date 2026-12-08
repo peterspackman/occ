@@ -61,6 +61,8 @@ struct CrystalGrowthCalculatorOptions {
   /// Redistribute each molecule's solvation over its contacts using
   /// dimer-difference weights instead of the nearest-atom surface partition.
   /// The total per molecule is preserved; only the distribution changes.
+  /// Lattice sum convergence threshold, kJ/mol
+  double energy_tolerance{1.0};
   double inner_radius{3.8};
   double outer_radius{3.8};
   WavefunctionChoice wavefunction_choice{WavefunctionChoice::GasPhase};

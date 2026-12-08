@@ -196,9 +196,16 @@ occ::cg::CrystalGrowthResult run_cg_dma(const occ::driver::CGConfig &config) {
 
 occ::cg::CrystalGrowthResult
 run_crystal_growth(const occ::driver::CGConfig &config) {
-  if (model_name_is_dma(config.lattice_settings.model_name))
-    return run_cg_dma(config);
-  return occ::driver::run_cg(config);
+  // a dry run computes no energies, so the model does not matter
+  if (config.dry_run ||
+      !model_name_is_dma(config.lattice_settings.model_name))
+    return occ::driver::run_cg(config);
+  if (config.solvation_model != "smd")
+    throw std::runtime_error(fmt::format(
+        "--solvation-model {} does not apply to the DMA models: they use "
+        "their own electrostatic continuum solvation of the multipoles",
+        config.solvation_model));
+  return run_cg_dma(config);
 }
 
 } // namespace occ::mults

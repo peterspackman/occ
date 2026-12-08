@@ -121,6 +121,12 @@ inline void write_wulff(const std::string &filename,
     expanded_energies(j) = energies[j];
   }
   auto wulff = occ::geometry::WulffConstruction(directions, expanded_energies);
+  if (wulff.vertices().cols() == 0) {
+    occ::log::warn("No Wulff shape to write to {}: the surface energies do "
+                   "not enclose one",
+                   filename);
+    return;
+  }
   occ::isosurface::Isosurface mesh;
   mesh.vertices = wulff.vertices().cast<float>();
   mesh.faces = wulff.triangles();
@@ -139,7 +145,7 @@ inline void serialize_cg_dimers(nlohmann::json &j, const Crystal &crystal,
     e["solution_term"] = mol_total.solution_term;
     if (const auto &fe = mol_result.free_energy) {
       e["free_energy"] = {
-          {"temperature", 298.0},
+          {"temperature", fe->temperature},
           {"lattice_energy", fe->lattice_energy},
           {"rotational_free_energy", fe->rotational_free_energy},
           {"translational_free_energy", fe->translational_free_energy},
@@ -340,6 +346,7 @@ CGPreparation prepare_cg(CGConfig const &config) {
                                            : WavefunctionChoice::Solvated);
   opts.inner_radius = config.cg_radius;
   opts.outer_radius = config.lattice_settings.max_radius;
+  opts.energy_tolerance = config.lattice_settings.energy_tolerance;
 
   // Setup calculator parameters
   std::vector<int> charges;
@@ -528,7 +535,12 @@ CrystalGrowthResult run_cg(CGConfig const &config) {
                             config.lattice_settings.model_name);
 
   if (config.dry_run) {
-    result = run_cg_impl<DummyCrystalGrowthCalculator>(config);
+    // dummy energies make no morphology
+    CGConfig dry = config;
+    if (dry.compute_morphology)
+      occ::log::warn("--morphology is skipped in a dry run");
+    dry.compute_morphology = false;
+    result = run_cg_impl<DummyCrystalGrowthCalculator>(dry);
   } else if (use_xtb_route) {
     if (!config.use_xtb) {
       occ::log::info(

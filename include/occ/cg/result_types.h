@@ -72,6 +72,7 @@ using DimerResults = std::vector<DimerResult>;
 /// The free energy terms occ reports for each symmetry-unique molecule, at
 /// T = 298 K and P = 1 atm, in kJ/mol unless noted.
 struct FreeEnergySummary {
+  double temperature{298.15}; ///< K, the temperature the terms are for
   double lattice_energy{0.0};
   double rotational_free_energy{0.0};
   double translational_free_energy{0.0};
