@@ -4,6 +4,7 @@
 #include <occ/disp/d4.h>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace occ::driver {
 
@@ -27,6 +28,13 @@ inline void set_d4_functional(occ::disp::D4Dispersion &d4,
         "use another functional or dispersion correction",
         functional));
   }
+}
+
+/// Check a method's -d4 suffix can be honoured before any SCF is run.
+inline void check_d4_parameters(const std::vector<core::Atom> &atoms,
+                                const std::string &functional) {
+  occ::disp::D4Dispersion d4(atoms, occ::disp::RefqMode::DFT);
+  set_d4_functional(d4, functional);
 }
 
 } // namespace occ::driver

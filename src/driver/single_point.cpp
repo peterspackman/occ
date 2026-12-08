@@ -346,6 +346,10 @@ single_point_driver(const OccInput &config,
   }
 
   auto method_kind = method_kind_from_string(config.method.name);
+  if (const auto spec = parse_method_string(config.method.name);
+      spec.dispersion == "d4" && (method_kind == MethodKind::DFT ||
+                                  method_kind == MethodKind::HF))
+    check_d4_parameters(m.atoms(), spec.base_method);
   if ((method_kind == MethodKind::MP2 || method_kind == MethodKind::CCSD ||
        method_kind == MethodKind::CCSD_T) &&
       !parse_method_string(config.method.name).dispersion.empty())

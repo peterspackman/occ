@@ -432,6 +432,9 @@ Wavefunction geometry_optimization(const OccInput &config,
   Mat3N gradient;
   Molecule m = config.geometry.molecule();
   int current_step{0};
+  if (const auto spec = parse_method_string(config.method.name);
+      spec.dispersion == "d4")
+    check_d4_parameters(m.atoms(), spec.base_method);
   
   // Create trajectory filename based on input filename
   std::string traj_filename;
