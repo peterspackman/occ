@@ -388,7 +388,11 @@ CLI::App *add_lua_subcommand(CLI::App &app) {
 }
 
 void run_lua_subcommand(const LuaConfig &config) {
-  const bool from_stdin = config.script.empty();
+  // As stock `lua`: -e without a script runs the snippets and stops, rather
+  // than then waiting on stdin for a script body.
+  const bool snippets_only =
+      config.script.empty() && !config.exec_snippets.empty();
+  const bool from_stdin = config.script.empty() && !snippets_only;
 #ifdef OCC_HAVE_LINENOISE
   const bool interactive = from_stdin && ::isatty(STDIN_FILENO) != 0;
 #else
@@ -399,15 +403,14 @@ void run_lua_subcommand(const LuaConfig &config) {
       interactive ? "=repl" : (from_stdin ? "-" : config.script);
 
   occ::main::print_header();
-  occ::log::info("");
-  occ::log::info("{:-<72s}", "Lua ");
-  occ::log::info("script    : {}",
-                 interactive ? "<interactive>"
-                             : (from_stdin ? "<stdin>" : config.script));
+  // debug only: a script's output is usually the point, and goes to stdout
+  occ::log::debug("{:-<72s}", "Lua ");
+  occ::log::debug("script    : {}",
+                  interactive ? "<interactive>"
+                              : (from_stdin ? "<stdin>" : config.script));
   if (!config.script_args.empty()) {
-    occ::log::info("arguments : {}", fmt::join(config.script_args, " "));
+    occ::log::debug("arguments : {}", fmt::join(config.script_args, " "));
   }
-  occ::log::info("");
 
   LuaState lua;
   occ::lua_bindings::open_occ_module(lua);
@@ -427,6 +430,8 @@ void run_lua_subcommand(const LuaConfig &config) {
   for (const auto &snippet : config.exec_snippets) {
     run_chunk(lua, snippet, "=-e");
   }
+  if (snippets_only)
+    return;
 
 #ifdef OCC_HAVE_LINENOISE
   if (interactive) {

@@ -120,7 +120,7 @@ int main(int argc, char *argv[]) {
   app.require_subcommand();
 
   // subcommands whose output is the point, with nothing around it
-  const std::vector<CLI::App *> without_banner{view};
+  const std::vector<CLI::App *> without_banner{view, lua};
   auto show_banner = [&] {
     if (banner_option->count() > 0)
       return banner;

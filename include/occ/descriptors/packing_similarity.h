@@ -27,7 +27,7 @@ enum class PackingMethod {
 };
 
 struct PackingSimilarityOptions {
-  PackingMethod method{PackingMethod::Rigid};
+  PackingMethod method{PackingMethod::Compack}; /// as occ compack
   /// Reference cluster size: the central molecule's nearest neighbours by
   /// centroid distance. COMPACK and Mercury use 15.
   int n_neighbours{15};

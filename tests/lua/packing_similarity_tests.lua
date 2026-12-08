@@ -13,6 +13,9 @@ end
 local a, b = crystal("acetic-a"), crystal("acetic-b")
 check(occ.has_improper_symmetry(a), "P2_1/c has an inversion")
 
+check(occ.PackingSimilarityOptions().method == "compack",
+  "the default method is compack, as in occ compack")
+
 for _, method in ipairs({ "compack", "rigid", "overlay" }) do
   local opts = occ.PackingSimilarityOptions()
   opts.method = method
@@ -29,6 +32,24 @@ opts.method = "rigid"
 opts.allow_inversion = true
 local r = occ.compare_packing(crystal("acetic-carboxyl-a"), crystal("acetic-carboxyl-b"), opts)
 check(r.n_matched == 1, "klasp's count for swapped carboxyls, " .. tostring(r))
+-- several data blocks in one file, as occ compack reads them
+local function read(path)
+  local f = assert(io.open(path)); local text = f:read("a"); f:close()
+  return text
+end
+local multi = os.tmpname() .. ".cif"
+local out = assert(io.open(multi, "w"))
+out:write(read(data_dir .. "/acetic-a.cif"), "\n",
+          read(data_dir .. "/acetic-b.cif"))
+out:close()
+local blocks = occ.crystals_from_file(multi)
+os.remove(multi)
+check(#blocks == 2, "two blocks, got " .. #blocks)
+check(blocks[1].index == 0 and blocks[2].index == 1, "block indices")
+check(blocks[1].crystal and blocks[2].crystal, "both blocks are crystals")
+check(occ.compare_packing(blocks[1].crystal, blocks[2].crystal, opts).n_matched == 15,
+  "blocks compare like the separate files")
+
 print("packing similarity: ok")
 
 -- prepared once, compared many times
