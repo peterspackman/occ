@@ -1,3 +1,5 @@
+#include <cctype>
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -27,32 +29,69 @@ XyzFileReader::XyzFileReader(const std::string &filename) {
 
 XyzFileReader::XyzFileReader(std::istream &stream) { parse(stream); }
 
+namespace {
+// An element from an xyz token: a symbol in any case (o, Cl, CL) or an
+// atomic number.
+Element xyz_element(const std::string &token, const std::string &line) {
+  if (!token.empty() &&
+      std::all_of(token.begin(), token.end(),
+                  [](unsigned char c) { return std::isdigit(c); })) {
+    const int z = std::stoi(token);
+    if (z < 1 || z > 118)
+      throw std::runtime_error(
+          fmt::format("xyz: no element with atomic number {}: '{}'", z, line));
+    return Element(z);
+  }
+  std::string symbol = token;
+  for (size_t k = 0; k < symbol.size(); k++)
+    symbol[k] = k == 0 ? std::toupper(static_cast<unsigned char>(symbol[k]))
+                       : std::tolower(static_cast<unsigned char>(symbol[k]));
+  Element element(symbol, /* exact_match = */ true);
+  if (element.atomic_number() == 0)
+    throw std::runtime_error(
+        fmt::format("xyz: unknown element '{}' in line '{}'", token, line));
+  return element;
+}
+} // namespace
+
 void XyzFileReader::parse(std::istream &is) {
   std::string line;
   std::getline(is, line);
   auto result = scn::scan<int>(line, "{}");
-  if (!result) {
-    occ::log::error("failed reading atom count line");
-    return;
-  }
-  int num_atoms = result->value();
-  std::vector<occ::core::Atom> atoms;
+  if (!result)
+    throw std::runtime_error(
+        fmt::format("xyz: the first line should be the atom count: '{}'",
+                    line));
+  const int expected = result->value();
+  int num_atoms = expected;
   positions.reserve(num_atoms);
   elements.reserve(num_atoms);
   // comment line
   std::getline(is, comment);
-  while (std::getline(is, line) && num_atoms > 0) {
+  while (num_atoms > 0 && std::getline(is, line)) {
+    if (line.find_first_not_of(" \t\r") == std::string::npos)
+      continue;
     auto result =
         scn::scan<std::string, double, double, double>(line, "{} {} {} {}");
-    if (!result) {
-      occ::log::error("failed reading {}", result.error().msg());
-      continue;
-    }
+    if (!result)
+      throw std::runtime_error(
+          fmt::format("xyz: expected 'element x y z': '{}'", line));
     auto &[el, x, y, z] = result->values();
-    occ::log::debug("Found atom line: {} {} {} {}", el, x, y, z);
-    elements.emplace_back(occ::core::Element(el));
+    elements.emplace_back(xyz_element(el, line));
     positions.emplace_back(std::array<double, 3>{x, y, z});
     num_atoms--;
+  }
+  if (num_atoms > 0)
+    throw std::runtime_error(fmt::format(
+        "xyz: the file says {} atoms but has {}", expected,
+        expected - num_atoms));
+  // anything after the first frame: another frame, which is not read
+  while (std::getline(is, line)) {
+    if (line.find_first_not_of(" \t\r") == std::string::npos)
+      continue;
+    occ::log::warn("xyz: the file holds more than one frame; only the first "
+                   "is used");
+    break;
   }
 }
 
@@ -64,9 +103,9 @@ void XyzFileReader::update_occ_input(OccInput &result) const {
 bool XyzFileReader::is_likely_xyz_filename(const std::string &filename) {
   fs::path path(filename);
   std::string ext = path.extension().string();
-  if (ext == ".xyz")
-    return true;
-  return false;
+  std::transform(ext.begin(), ext.end(), ext.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return ext == ".xyz";
 }
 
 OccInput XyzFileReader::as_occ_input() const {

@@ -1,3 +1,5 @@
+#include <cctype>
+#include <algorithm>
 #include <fmt/core.h>
 #include <ankerl/unordered_dense.h>
 #include <filesystem>
@@ -21,9 +23,9 @@ DftbGenFormat::DftbGenFormat() { m_origin = Vec3::Zero(); }
 bool DftbGenFormat::is_likely_gen_filename(const std::string &filename) {
   fs::path path(filename);
   std::string ext = path.extension().string();
-  if (ext == ".gen")
-    return true;
-  return false;
+  std::transform(ext.begin(), ext.end(), ext.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return ext == ".gen";
 }
 
 void DftbGenFormat::parse(const std::string &filename) {
@@ -72,12 +74,26 @@ auto parse_vector_line(const std::string &line) {
   return result->values();
 }
 
+namespace {
+// The next line that is not blank or a # comment (DFTB+ allows both), with
+// any trailing # comment removed.
+void next_gen_line(std::istream &stream, std::string &line) {
+  while (std::getline(stream, line)) {
+    if (const auto hash = line.find('#'); hash != std::string::npos)
+      line.erase(hash);
+    if (line.find_first_not_of(" \t\r") != std::string::npos)
+      return;
+  }
+  throw std::runtime_error("DFTB gen format: unexpected end of file");
+}
+} // namespace
+
 void DftbGenFormat::parse(std::istream &stream) {
 
   std::string line;
 
   // read num atoms line
-  std::getline(stream, line);
+  next_gen_line(stream, line);
   auto [num_atoms, fmt_character] = parse_atoms_line(line);
 
   if (fmt_character == 'f' || fmt_character == 'F') {
@@ -98,12 +114,12 @@ void DftbGenFormat::parse(std::istream &stream) {
   m_symbol_index.resize(num_atoms);
 
   // read element symbols line
-  std::getline(stream, line);
+  next_gen_line(stream, line);
   auto element_map = parse_elements_line(line);
   std::vector<int> element_count(element_map.size());
 
   for (int i = 0; i < num_atoms; i++) {
-    std::getline(stream, line);
+    next_gen_line(stream, line);
     auto [idx, el, x, y, z] = parse_atom_line(line);
     m_symbol_index(i) = el - 1;
     // dftb gen indexes are start from 1
@@ -117,14 +133,14 @@ void DftbGenFormat::parse(std::istream &stream) {
   if (!m_periodic)
     return;
 
-  std::getline(stream, line);
+  next_gen_line(stream, line);
   auto [x, y, z] = parse_vector_line(line);
   m_origin(0) = x;
   m_origin(1) = y;
   m_origin(2) = z;
 
   for (int i = 0; i < 3; i++) {
-    std::getline(stream, line);
+    next_gen_line(stream, line);
     auto [x, y, z] = parse_vector_line(line);
     m_lattice(0, i) = x;
     m_lattice(1, i) = y;

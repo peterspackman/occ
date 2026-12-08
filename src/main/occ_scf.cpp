@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <CLI/Config.hpp>
 #include <CLI/Formatter.hpp>
 #include <filesystem>
@@ -38,6 +39,8 @@ void read_input_file(const std::string &filename, OccInput &config) {
   occ::timing::stop(occ::timing::category::io);
   auto path = fs::path(filename);
   std::string ext = path.extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
   occ::log::debug("Attempting to read input from {}, file extension = {}",
                   filename, ext);
   if (!fs::exists(path))
