@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <ankerl/unordered_dense.h>
 #include <fmt/os.h>
 #include <occ/core/format_matrix.h>
@@ -11,6 +12,42 @@ namespace occ::elastic_fit {
 
 // FittingSettings conversion moved to main module to avoid circular
 // dependencies
+
+namespace {
+
+// The furthest computed pair: dimers beyond it have no energy to fit.
+double computed_pair_radius(const occ::crystal::CrystalDimers &dimers) {
+  double radius = 0.0;
+  for (const auto &dimer : dimers.unique_dimers)
+    if (dimer.interaction_energy() != 0.0)
+      radius = std::max(radius, dimer.nearest_distance());
+  return radius;
+}
+
+// Give each unit cell dimer the energies of the symmetry-unique dimer it is
+// equivalent to. The two lists are in different orders (and the unit cell
+// one may hold dimers the other lacks), so match them, not their positions.
+void map_unique_energies(const occ::crystal::CrystalDimers &symm,
+                         occ::crystal::CrystalDimers &uc) {
+  size_t unmatched = 0;
+  for (auto &dimer : uc.unique_dimers) {
+    auto it = std::find(symm.unique_dimers.begin(), symm.unique_dimers.end(),
+                        dimer);
+    if (it == symm.unique_dimers.end()) {
+      dimer.set_interaction_energy(0.0);
+      unmatched++;
+      continue;
+    }
+    dimer.set_interaction_energy(it->interaction_energy());
+    dimer.set_interaction_energies(it->interaction_energies());
+  }
+  if (unmatched > 0)
+    occ::log::warn("{} unit cell dimers match no symmetry-unique dimer and "
+                   "are left out of the fit",
+                   unmatched);
+}
+
+} // namespace
 
 ElasticFitter::ElasticFitter(const FittingSettings &settings)
     : m_settings(settings) {}
@@ -40,29 +77,11 @@ ElasticFitInput ElasticFitter::convert_elat_to_input(
   // Generate unit cell dimers and map energies
   const auto &symm_dimers = elat_data.lattice_energy_result.dimers;
 
-  // Determine radius from symmetry-unique dimers
-  double max_radius = 0.0;
-  for (const auto &dimer : symm_dimers.unique_dimers) {
-    double radius = dimer.nearest_distance();
-    if (radius > max_radius) {
-      max_radius = radius;
-    }
-  }
-
+  const double max_radius = computed_pair_radius(symm_dimers);
   occ::log::info("Converting elat data: using radius {:.3f} A", max_radius);
 
-  // Generate unit cell dimers
   auto uc_dimers = elat_data.crystal.unit_cell_dimers(max_radius);
-
-  // Map energies from symmetry-unique dimers to unit cell dimers
-  for (size_t i = 0; i < uc_dimers.unique_dimers.size(); i++) {
-    if (i < symm_dimers.unique_dimers.size()) {
-      double energy = symm_dimers.unique_dimers[i].interaction_energy();
-      uc_dimers.unique_dimers[i].set_interaction_energy(energy);
-      uc_dimers.unique_dimers[i].set_interaction_energies(
-          symm_dimers.unique_dimers[i].interaction_energies());
-    }
-  }
+  map_unique_energies(symm_dimers, uc_dimers);
 
   // Convert dimers to PairInput
   for (const auto &mol_pairs : uc_dimers.molecule_neighbors) {
@@ -328,34 +347,13 @@ PES ElasticFitter::build_pes_from_elat_data(
   // symmetry-unique dimers
   const auto &symm_dimers = elat_data.lattice_energy_result.dimers;
 
-  // Determine radius from symmetry-unique dimers (max nearest_atom_distance)
-  double max_radius = 0.0;
-  for (const auto &dimer : symm_dimers.unique_dimers) {
-    double radius = dimer.nearest_distance();
-    if (radius > max_radius) {
-      max_radius = radius;
-    }
-  }
-
+  const double max_radius = computed_pair_radius(symm_dimers);
   occ::log::info(
       "Using radius {:.3f} A to generate unit cell dimers for elastic fitting",
       max_radius);
 
-  // Generate unit cell dimers using the determined radius
   auto uc_dimers = elat_data.crystal.unit_cell_dimers(max_radius);
-
-  // CRITICAL: Map energies from symmetry-unique dimers to unit cell dimers
-  // The unit cell dimers have unique_idx that should map to
-  // symm_dimers.unique_dimers
-  for (size_t i = 0; i < uc_dimers.unique_dimers.size(); i++) {
-    if (i < symm_dimers.unique_dimers.size()) {
-      // Copy energy from corresponding symmetry-unique dimer
-      double energy = symm_dimers.unique_dimers[i].interaction_energy();
-      uc_dimers.unique_dimers[i].set_interaction_energy(energy);
-      uc_dimers.unique_dimers[i].set_interaction_energies(
-          symm_dimers.unique_dimers[i].interaction_energies());
-    }
-  }
+  map_unique_energies(symm_dimers, uc_dimers);
 
   // Debug: count total dimers
   size_t total_uc_dimers = 0;
