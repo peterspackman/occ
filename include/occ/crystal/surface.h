@@ -122,8 +122,10 @@ private:
  * \brief Parameters for crystal surface generation
  */
 struct CrystalSurfaceGenerationParameters {
-  double d_min{0.1};  ///< Minimum d-spacing
-  double d_max{1.0};  ///< Maximum d-spacing
+  /// Bounds on |h a* + k b* + l c*| = 1/d (Angstrom^-1), not on the
+  /// interplanar spacing d itself: the defaults keep 1 < d < 10 Angstrom.
+  double d_min{0.1};
+  double d_max{1.0};
   bool unique{true};  ///< Generate only symmetry-unique surfaces
   bool reduced{true}; ///< Use reduced Miller indices
   bool systematic_absences_allowed{true}; ///< Allow systematic absences

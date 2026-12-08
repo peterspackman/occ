@@ -7,7 +7,7 @@ namespace occ::main {
 
 struct SurfaceCutsConfig {
   std::string filename{""};
-  double dmin{0.1};
+  double dmin{1.0}; ///< smallest interplanar spacing, Angstrom
   size_t count{10};
 };
 

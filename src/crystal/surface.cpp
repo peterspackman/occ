@@ -177,8 +177,9 @@ double Surface::d() const { return m_hkl.d(m_crystal_unit_cell.reciprocal()); }
 Vec3 Surface::dipole() const { return m_dipole; }
 
 void Surface::print() const {
-  occ::log::info("({} {} {}) spacing = {:.3f} area = {:.3f}", m_hkl.h, m_hkl.k,
-                 m_hkl.l, d(), area());
+  // d() is 1/d (the reciprocal lattice vector's length)
+  occ::log::info("({} {} {}) d = {:.3f} A, area = {:.3f} A^2", m_hkl.h,
+                 m_hkl.k, m_hkl.l, 1.0 / d(), area());
   occ::log::debug(
       "A vector    : [{:9.3f}, {:9.3f}, {:9.3f}] (length = {:9.3f})",
       m_a_vector(0), m_a_vector(1), m_a_vector(2), m_a_vector.norm());

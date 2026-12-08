@@ -295,7 +295,7 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
     for (const auto &[dimer, idx] : n) {
       auto s_ab = c.dimer_symmetry_string(dimer);
       double rn = dimer.nearest_distance();
-      double rc = dimer.center_of_mass_distance();
+      double rc = dimer.centroid_distance(); // as in occ cg
       const auto &e = lattice_energy_result.energy_components[idx];
       if (!e.is_computed) {
         j++;
