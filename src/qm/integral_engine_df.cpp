@@ -1,3 +1,12 @@
+#include <algorithm>
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif !defined(__EMSCRIPTEN__)
+#include <unistd.h>
+#endif
 #include <Eigen/Cholesky>
 #include "detail/df_kernels.h"
 
@@ -326,12 +335,41 @@ bool IntegralEngineDF::ensure_packed_store() {
   return !m_packed.empty();
 }
 
+size_t IntegralEngineDF::default_integral_store_memory_limit() {
+  constexpr size_t MiB = 1024 * 1024;
+#ifdef __EMSCRIPTEN__
+  return 128 * MiB;
+#else
+  size_t physical = 0;
+#if defined(_WIN32)
+  MEMORYSTATUSEX status;
+  status.dwLength = sizeof(status);
+  if (GlobalMemoryStatusEx(&status))
+    physical = static_cast<size_t>(status.ullTotalPhys);
+#else
+  const long pages = sysconf(_SC_PHYS_PAGES), page = sysconf(_SC_PAGE_SIZE);
+  if (pages > 0 && page > 0)
+    physical = static_cast<size_t>(pages) * static_cast<size_t>(page);
+#endif
+  return std::clamp(physical / 8, 512 * MiB, 8192 * MiB);
+#endif
+}
+
 bool IntegralEngineDF::ensure_complete_store_for_exchange() {
   if (!use_stored_integrals())
     return false;
   if (!m_packed.built() && m_policy == Policy::Choose &&
-      packed_storage_bytes() > m_integral_store_memory_limit)
+      packed_storage_bytes() > m_integral_store_memory_limit) {
+    if (!m_reported_direct_exchange) {
+      occ::log::warn("Exchange (K): the 3-centre integrals ({:.0f} MiB) do "
+                     "not fit the {:.0f} MiB store, so they are recomputed "
+                     "every iteration; raise --df-max-memory to store them",
+                     packed_storage_bytes() / 1048576.0,
+                     m_integral_store_memory_limit / 1048576.0);
+      m_reported_direct_exchange = true;
+    }
     return false;
+  }
   return ensure_packed_store() && m_packed.complete();
 }
 

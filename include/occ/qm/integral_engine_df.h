@@ -77,13 +77,10 @@ public:
   /// is capped at 1 GB and the wavefunction, grids and Fock matrices have to
   /// live there too, so half a gigabyte of integrals is not affordable even
   /// when the allocation nominally succeeds.
-#ifdef __EMSCRIPTEN__
-  static constexpr size_t default_integral_store_memory_limit{128 * 1024 *
-                                                              1024};
-#else
-  static constexpr size_t default_integral_store_memory_limit{512 * 1024 *
-                                                              1024};
-#endif
+  /// Natively, an eighth of physical memory between 0.5 and 8 GiB (0.5 GiB
+  /// when that cannot be read): a fixed 0.5 GiB pushed ordinary triple-zeta
+  /// molecules onto slower paths on machines with memory to spare.
+  static size_t default_integral_store_memory_limit();
 
   /// Bytes the packed 3-centre store may take under `Policy::Choose`; what
   /// does not fit is recomputed every build.
@@ -177,7 +174,8 @@ private:
 #else
   Policy m_policy{Policy::Choose};
 #endif
-  size_t m_integral_store_memory_limit{default_integral_store_memory_limit};
+  size_t m_integral_store_memory_limit{default_integral_store_memory_limit()};
+  mutable bool m_reported_direct_exchange{false};
 
   // Coulomb method selection
   CoulombMethod m_coulomb_method{CoulombMethod::Traditional};
