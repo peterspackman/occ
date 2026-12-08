@@ -117,11 +117,13 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
   input_option->check(CLI::ExistingFile);
   input_option->required();
 
-  scf->add_option("method_name,--method", config->method.name, "method name");
-  scf->add_option("basis_name,--basis", config->basis.name, "basis set name");
+  auto *method_option = scf->add_option("method_name,--method",
+                                        config->method.name, "method name");
+  auto *basis_option = scf->add_option("basis_name,--basis", config->basis.name,
+                                       "basis set name");
   // electronic
-  scf->add_option("-c,--charge", config->electronic.charge,
-                  "system net charge");
+  auto *charge_option = scf->add_option("-c,--charge", config->electronic.charge,
+                                        "system net charge");
 
   scf->add_option("-o,--output", config->output.formats, "output formats");
 
@@ -500,8 +502,14 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
                 "(always on with a solvent)")
       ->group(gOpt);
 
-  scf->callback([config, driver_opt]() {
-    run_scf_subcommand(*config, driver_opt->count() > 0);
+  scf->callback([=]() {
+    ScfCommandLine given;
+    given.driver = driver_opt->count() > 0;
+    given.method = method_option->count() > 0;
+    given.basis = basis_option->count() > 0;
+    given.charge = charge_option->count() > 0;
+    given.multiplicity = multiplicity_option->count() > 0;
+    run_scf_subcommand(*config, given);
   });
   return scf;
 }
@@ -517,18 +525,26 @@ void frequencies_at_input_geometry(const OccInput &config,
   driver::vibrational_analysis(config, wfn, driver::vibrational_config(config));
 }
 
-void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
+void run_scf_subcommand(occ::io::OccInput config, ScfCommandLine given) {
 
   occ::main::print_header();
 
   occ::timing::start(occ::timing::category::io);
 
   config.name = config.filename;
-  // An explicit --driver beats the one named in the input file
-  const std::string cli_driver = config.driver.driver;
+  // What was given on the command line beats what the input file names
+  const occ::io::OccInput cli = config;
   read_input_file(config.filename, config);
-  if (driver_from_cli)
-    config.driver.driver = cli_driver;
+  if (given.driver)
+    config.driver.driver = cli.driver.driver;
+  if (given.method)
+    config.method.name = cli.method.name;
+  if (given.basis)
+    config.basis.name = cli.basis.name;
+  if (given.charge)
+    config.electronic.charge = cli.electronic.charge;
+  if (given.multiplicity)
+    config.electronic.multiplicity = cli.electronic.multiplicity;
   if (config.filename.empty()) {
     config.filename = config.name;
   }
