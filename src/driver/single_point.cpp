@@ -3,6 +3,7 @@
 #include <occ/core/data_directory.h>
 #include <occ/dft/dft.h>
 #include <occ/disp/d4.h>
+#include <occ/driver/d4_setup.h>
 #include <occ/driver/acceleration.h>
 #include <occ/driver/correlation.h>
 #include <occ/driver/method_parser.h>
@@ -156,14 +157,7 @@ Wavefunction run_method(Molecule &m, const occ::gto::AOBasis &basis,
   if (use_d4 || use_xdm) {
     if (use_d4) {
       occ::disp::D4Dispersion disp(m.atoms(), occ::disp::RefqMode::DFT);
-      try {
-        disp.set_functional(method_spec.base_method);
-      } catch (const std::exception &ex) {
-        log::warn("D4 parameters not found for functional '{}' ({}), "
-                  "using default PBE parameters",
-                  method_spec.base_method, ex.what());
-        disp.set_functional("pbe");
-      }
+      set_d4_functional(disp, method_spec.base_method);
       disp.set_charges_eeq(static_cast<double>(config.electronic.charge));
       double e_disp = disp.energy();
       log::info("D4 dispersion correction:        {: 20.12f}", e_disp);

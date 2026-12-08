@@ -27,6 +27,7 @@ std::optional<XDM::Parameters> get_xdm_parameters(const std::string &functional)
     {"b3p86",      {1.0400, 0.3741}},
     {"pbe0",       {0.4186, 2.6791}},
     {"camb3lyp",   {0.3248, 2.8607}},
+    {"cam-b3lyp",  {0.3248, 2.8607}},  // Alias
     {"b97-1",      {0.1998, 3.5367}},
     {"bhalfandhalf", {0.5610, 1.9894}},
     {"bhahlyp",    {0.5610, 1.9894}},  // Alias
@@ -44,7 +45,6 @@ std::optional<XDM::Parameters> get_xdm_parameters(const std::string &functional)
 
     // Dispersion-corrected (parameters for base functional)
     {"b97d",       {0.6484, 1.1589}},
-    {"b97",       {0.6484, 1.1589}},
   };
 
   auto lc_func = occ::util::to_lower_copy(functional);

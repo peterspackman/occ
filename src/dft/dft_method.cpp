@@ -151,6 +151,16 @@ void add_component(DFTMethod &method, const FuncComponent &comp) {
 
 } // namespace
 
+std::string builtin_dispersion(const std::string &method) {
+  std::string m = occ::util::trim_copy(method);
+  occ::util::to_lower(m);
+  const auto definitions = get_method_definitions();
+  auto it = definitions.find(m);
+  if (it == definitions.end() && !m.empty() && m[0] == 'u')
+    it = definitions.find(m.substr(1));
+  return it == definitions.end() ? std::string{} : it->second.dispersion;
+}
+
 DFTMethod create_dft_method_from_definition(const MethodDefinition &def) {
 
   DFTMethod result;

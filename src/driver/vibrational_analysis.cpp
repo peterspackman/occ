@@ -8,6 +8,7 @@
 #include <occ/core/parallel.h>
 #include <occ/core/units.h>
 #include <occ/disp/d4.h>
+#include <occ/driver/d4_setup.h>
 #include <tbb/task_arena.h>
 #include <occ/dft/dft.h>
 #include <occ/qm/hf.h>
@@ -194,14 +195,7 @@ Mat d4_hessian(const Molecule &m, const std::string &functional, int charge,
                double step) {
   const auto atoms0 = m.atoms();
   occ::disp::D4Dispersion d4(atoms0, occ::disp::RefqMode::DFT);
-  try {
-    d4.set_functional(functional);
-  } catch (const std::exception &ex) {
-    occ::log::warn("D4 parameters not found for functional '{}' ({}), "
-                   "using default PBE parameters",
-                   functional, ex.what());
-    d4.set_functional("pbe");
-  }
+  set_d4_functional(d4, functional);
   const int n3 = 3 * static_cast<int>(atoms0.size());
   Mat H(n3, n3);
   for (int c = 0; c < n3; c++) {
