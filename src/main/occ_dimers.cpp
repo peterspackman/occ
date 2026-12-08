@@ -3,6 +3,7 @@
 #include <occ/core/log.h>
 #include <occ/crystal/crystal.h>
 #include <occ/io/cifparser.h>
+#include <occ/io/load_geometry.h>
 #include <occ/io/core_json.h>
 #include <occ/io/crystal_json.h>
 #include <occ/main/occ_dimers.h>
@@ -11,8 +12,7 @@ namespace fs = std::filesystem;
 using occ::crystal::Crystal;
 
 inline Crystal dimer_read_crystal(const std::string &filename) {
-  occ::io::CifParser parser;
-  return parser.parse_crystal_from_file(filename).value();
+  return occ::io::load_crystal(filename);
 }
 
 namespace occ::main {

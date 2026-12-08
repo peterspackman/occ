@@ -16,6 +16,7 @@
 #include <occ/xtb/smd_xtb.h>
 #include <occ/io/dftb_gen.h>
 #include <occ/io/load_geometry.h>
+#include <occ/io/shelxfile.h>
 #include <occ/io/occ_input.h>
 #include <occ/io/xyz.h>
 #include <occ/main/occ_tb.h>
@@ -62,7 +63,8 @@ void write_wavefunction(const occ::qm::Wavefunction &wfn,
 enum class Kind { Molecule, Crystal };
 
 Kind classify(const std::string &filename) {
-  if (occ::io::CifParser::is_likely_cif_filename(filename))
+  if (occ::io::CifParser::is_likely_cif_filename(filename) ||
+      occ::io::ShelxFile::is_likely_shelx_filename(filename))
     return Kind::Crystal;
   if (occ::io::DftbGenFormat::is_likely_gen_filename(filename)) {
     // DftbGenFormat::is_periodic() is declared but undefined; probe by
@@ -74,7 +76,7 @@ Kind classify(const std::string &filename) {
   if (occ::io::XyzFileReader::is_likely_xyz_filename(filename))
     return Kind::Molecule;
   throw std::runtime_error(fmt::format(
-      "occ tb: unsupported input '{}' (expect .xyz / .cif / .gen)",
+      "occ tb: unsupported input '{}' (expect .xyz / .cif / .res / .gen)",
       filename));
 }
 

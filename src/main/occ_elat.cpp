@@ -18,6 +18,7 @@
 #include <occ/interaction/pairinteraction.h>
 #include <occ/interaction/xtb_energy_model.h>
 #include <occ/io/cifparser.h>
+#include <occ/io/load_geometry.h>
 #include <occ/io/cifwriter.h>
 #include <occ/io/core_json.h>
 #include <occ/io/crystal_json.h>
@@ -39,8 +40,7 @@ using occ::interaction::XTBEnergyModel;
 using occ::qm::Wavefunction;
 
 inline Crystal read_crystal(const std::string &filename) {
-  occ::io::CifParser parser;
-  return parser.parse_crystal_from_file(filename).value();
+  return occ::io::load_crystal(filename);
 }
 
 inline void map_interactions_to_uc(const Crystal &crystal,

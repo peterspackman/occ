@@ -18,6 +18,7 @@
 #include <occ/core/units.h>
 #include <occ/crystal/crystal.h>
 #include <occ/io/cifparser.h>
+#include <occ/io/load_geometry.h>
 #include <occ/io/cifwriter.h>
 #include <occ/io/structure_format.h>
 #include <occ/main/occ_ropt.h>
@@ -433,8 +434,7 @@ const char* method_name(OptimizationMethod method) {
 }
 
 Crystal read_crystal(const std::string &filename) {
-    occ::io::CifParser parser;
-    return parser.parse_crystal_from_file(filename).value();
+    return occ::io::load_crystal(filename);
 }
 
 void set_charges_and_multiplicities(const std::string &charge_string,
