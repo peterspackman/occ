@@ -1,7 +1,9 @@
 #include "test_utils.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
+#include <occ/isosurface/point_functors.h>
 #include <occ/isosurface/volume_calculator.h>
+#include <occ/slater/slaterbasis.h>
 #include <occ/qm/io/moldenreader.h>
 #include <occ/qm/wavefunction.h>
 #include <occ/core/molecule.h>
@@ -383,4 +385,20 @@ TEST_CASE("VolumeCalculator MO amplitude and density", "[volume_calculator][mo]"
   auto density = calc.compute_volume(params);
   Eigen::Tensor<double, 0> diff = (density.data - mo.data.square()).abs().maximum();
   REQUIRE(diff() < 1e-12);
+}
+
+TEST_CASE("Promolecule density holds its value at the nucleus",
+          "[volume][promolecule]") {
+  // an O atom at the origin and one 1 bohr away: the density at each nucleus
+  // is close to the free atom's there, not its value 0.2 bohr out
+  std::vector<occ::core::Atom> atoms{{8, 0.0, 0.0, 0.0}, {8, 1.0, 0.0, 0.0}};
+  occ::isosurface::pointwise::PromolDensityFunctor func(atoms);
+  occ::Mat3N points(3, 1);
+  points << 0.0, 0.0, 0.0;
+  occ::Vec values = occ::Vec::Zero(1);
+  func(points, values);
+  const auto basis = occ::slater::load_slaterbasis("thakkar");
+  const auto &o = basis.at("O");
+  const double expected = o.rho(0.0) + o.rho(1.0);
+  REQUIRE(values(0) == Catch::Approx(expected).epsilon(1e-3));
 }

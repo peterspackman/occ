@@ -57,7 +57,15 @@ slater::PromoleculeDensity make_promolecule_density(const AtomList &atoms) {
     positions(1, i) = static_cast<float>(atoms[i].y);
     positions(2, i) = static_cast<float>(atoms[i].z);
   }
-  return slater::PromoleculeDensity(numbers, positions);
+  // Tabulated from the nucleus out, finely: these functors give values at
+  // points (cube files, deformation densities), where the core matters. The
+  // default table starts 0.2 bohr out and holds the density there inside it,
+  // ~20x too little at an oxygen nucleus, which is fine for surfaces at
+  // valence isovalues but not here.
+  slater::InterpolatorParams params;
+  params.domain_lower = 0.0f;
+  params.num_points = 1 << 16;
+  return slater::PromoleculeDensity(numbers, positions, params);
 }
 } // namespace
 
