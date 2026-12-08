@@ -61,7 +61,7 @@ struct AccelerationPlan {
  */
 inline std::size_t df_exchange_memory_budget() {
 #ifdef __EMSCRIPTEN__
-  // The whole wasm heap is capped at 1 GB and the wavefunction, grids and
+  // The whole wasm heap is capped at 4 GB and the wavefunction, grids and
   // Fock matrices share it.
   constexpr std::size_t default_mib = 192;
 #else
