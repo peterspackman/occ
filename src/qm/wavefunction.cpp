@@ -36,6 +36,19 @@ Wavefunction::Wavefunction(const FchkReader &fchk)
     : num_electrons(fchk.num_electrons()), basis(fchk.basis_set()),
       nbf(basis.nbf()), atoms(fchk.atoms()) {
   energy.total = fchk.scf_energy();
+  // Effective nuclear charges without ECP blocks: a valence-only
+  // wavefunction (GFN2-xTB); its core electrons are those charges' deficit.
+  const auto zeff = fchk.nuclear_charges();
+  if (!basis.have_ecps() && zeff.size() == static_cast<Eigen::Index>(atoms.size())) {
+    std::vector<int> core(atoms.size(), 0);
+    bool any = false;
+    for (size_t i = 0; i < atoms.size(); i++) {
+      core[i] = static_cast<int>(std::lround(atoms[i].atomic_number - zeff(i)));
+      any = any || core[i] != 0;
+    }
+    if (any)
+      basis.set_ecp_electrons(core);
+  }
   set_molecular_orbitals(fchk);
   compute_density_matrix();
   // A natural-orbital fchk (a correlated density, fractional occupations)

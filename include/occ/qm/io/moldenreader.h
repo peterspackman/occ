@@ -36,7 +36,10 @@ public:
   occ::qm::SpinorbitalKind spinorbital_kind() const { return m_kind; }
   const std::vector<occ::core::Atom> &atoms() const { return m_atoms; }
   occ::gto::AOBasis basis_set() const {
-    return occ::gto::AOBasis(atoms(), m_shells);
+    occ::gto::AOBasis basis(atoms(), m_shells);
+    if (!m_core_electrons.empty())
+      basis.set_ecp_electrons(m_core_electrons);
+    return basis;
   }
   size_t nbf() const { return m_nbf; }
   size_t num_electrons() const { return m_num_alpha + m_num_beta; }
@@ -70,6 +73,7 @@ private:
 
   void parse(std::istream &);
   void parse_atoms_section(const std::string &args, const Lines &, size_t &);
+  void parse_pseudo_section(const Lines &lines, size_t &i);
   void parse_gto_section(const Lines &, size_t &);
   void parse_mo_section(const Lines &, size_t &);
   void parse_title_section(const Lines &, size_t &);
@@ -100,6 +104,8 @@ private:
   bool m_pure_f{false};
   bool m_pure_g{false};
   bool m_have_ecp_core{false};
+  /// per atom, from [Pseudo]'s effective nuclear charges
+  std::vector<int> m_core_electrons;
   Source m_source{Source::Unknown};
 };
 

@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <cctype>
+#include <algorithm>
 #include <fmt/core.h>
 #include <fmt/ostream.h>
 #include <fstream>
@@ -107,6 +109,17 @@ void write_molden(const occ::qm::Wavefunction &wfn, std::ostream &os) {
     fmt::print(os, "{:<3s} {:5d} {:4d} {:20.12f} {:20.12f} {:20.12f}\n",
                occ::core::Element(a.atomic_number).symbol(), i + 1,
                a.atomic_number, a.x, a.y, a.z);
+  }
+
+  // effective nuclear charges for atoms whose core electrons the basis leaves
+  // out (an ECP, or a valence-only method such as GFN2-xTB)
+  const auto &core = basis.ecp_electrons();
+  if (std::any_of(core.begin(), core.end(), [](int c) { return c != 0; })) {
+    fmt::print(os, "[Pseudo]\n");
+    for (size_t i = 0; i < wfn.atoms.size() && i < core.size(); i++)
+      fmt::print(os, "{:<3s} {:5d} {:4d}\n",
+                 occ::core::Element(wfn.atoms[i].atomic_number).symbol(),
+                 i + 1, wfn.atoms[i].atomic_number - core[i]);
   }
 
   // [GTO] lists shells atom by atom, so the AO order in [MO] follows that

@@ -46,6 +46,11 @@ void write_wavefunction(const occ::qm::Wavefunction &wfn,
       continue;
     fs::path path =
         parent / fmt::format("{}{}.owf.{}", stem, suffix, fmt_ext);
+    if (fmt_ext != "json")
+      occ::log::warn("{} keeps GFN2-xTB's valence orbitals and effective "
+                     "nuclear charges, not its atomic multipoles: properties "
+                     "computed from it will not match GFN2's own",
+                     path.filename().string());
     occ::qm::Wavefunction copy = wfn; // save() is non-const
     copy.save(path.string());          // save() logs the path on success
   }
