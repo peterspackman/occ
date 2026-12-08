@@ -1,3 +1,6 @@
+#include <occ/qm/io/orca_json.h>
+#include <nlohmann/json.hpp>
+#include <fstream>
 #include <Eigen/Eigenvalues>
 #include <algorithm>
 #include <cctype>
@@ -626,6 +629,14 @@ std::string wavefunction_extension(const std::string &filename) {
   return fs::path(name).extension().string();
 }
 
+// ORCA's JSON output (orca_2json): a Molecule object, not occ's own layout
+bool is_orca_json(const std::string &filename) {
+  std::ifstream in(filename);
+  const auto doc = nlohmann::json::parse(in, nullptr, false);
+  return !doc.is_discarded() && doc.is_object() && doc.contains("Molecule") &&
+         !doc.contains("electrons");
+}
+
 bool is_fchk_extension(const std::string &ext) {
   return ext == ".fchk" || ext == ".fch";
 }
@@ -636,9 +647,11 @@ Wavefunction Wavefunction::load(const std::string &filename) {
   if (is_fchk_extension(ext)) {
     FchkReader reader(filename);
     return Wavefunction(reader);
-  } else if (ext == ".molden" || ext == ".input") {
+  } else if (ext == ".molden") {
     MoldenReader reader(filename);
     return Wavefunction(reader);
+  } else if (ext == ".json" && is_orca_json(filename)) {
+    return Wavefunction(occ::io::OrcaJSONReader(filename));
   } else if (io::valid_json_format_string(ext)) {
     io::JsonFormat fmt = io::json_format(ext);
     io::JsonWavefunctionReader reader(filename, fmt);
@@ -651,7 +664,7 @@ Wavefunction Wavefunction::load(const std::string &filename) {
 bool Wavefunction::is_likely_wavefunction_filename(
     const std::string &filename) {
   std::string ext = wavefunction_extension(filename);
-  return is_fchk_extension(ext) || ext == ".molden" || ext == ".input" ||
+  return is_fchk_extension(ext) || ext == ".molden" ||
          io::valid_json_format_string(ext);
 }
 
