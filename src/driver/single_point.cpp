@@ -351,6 +351,13 @@ single_point_driver(const OccInput &config,
   }
 
   auto method_kind = method_kind_from_string(config.method.name);
+  if ((method_kind == MethodKind::MP2 || method_kind == MethodKind::CCSD ||
+       method_kind == MethodKind::CCSD_T) &&
+      !parse_method_string(config.method.name).dispersion.empty())
+    throw std::runtime_error(
+        "No dispersion correction for correlated methods: there are no D4 or "
+        "XDM parameters for them, and the correlation energy already "
+        "includes dispersion");
 
   // Methods with their own internal basis (GFN2-xTB) skip the AO basis load.
   if (method_kind == MethodKind::GFN2) {
