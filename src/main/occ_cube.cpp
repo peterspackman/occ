@@ -44,10 +44,25 @@ isosurface::VolumeGenerationParameters config_to_volume_params(const CubeConfig 
     
     // Convert spin constraint
     params.spin = isosurface::VolumeCalculator::spin_from_string(config.spin);
+    // `density alpha` is the alpha density: the spin otherwise only reaches
+    // the orbital properties
+    using Kind = isosurface::VolumePropertyKind;
+    if (params.property == Kind::ElectronDensity) {
+      if (params.spin == isosurface::SpinComponent::Alpha)
+        params.property = Kind::ElectronDensityAlpha;
+      else if (params.spin == isosurface::SpinComponent::Beta)
+        params.property = Kind::ElectronDensityBeta;
+    }
     
     // Set other parameters
     params.functional = config.functional;
     params.mo_number = config.mo_number;
+    if (params.mo_number >= 0 &&
+        (params.property == Kind::ElectronDensity ||
+         params.property == Kind::ElectronDensityAlpha ||
+         params.property == Kind::ElectronDensityBeta))
+      occ::log::info("Density of orbital {} only (--orbital)",
+                     params.mo_number);
     
     // Grid parameters (preserve exact vector structure)
     params.steps = config.steps;
@@ -56,8 +71,13 @@ isosurface::VolumeGenerationParameters config_to_volume_params(const CubeConfig 
     params.dc = config.dc;
     params.origin = config.origin;
     
-    // Adaptive bounds
+    // Adaptive bounds: a crystal grid is the unit cell
     params.adaptive_bounds = config.adaptive_bounds;
+    if (params.adaptive_bounds && !config.crystal_filename.empty()) {
+      occ::log::warn("--adaptive is ignored for a crystal: the grid is the "
+                     "unit cell");
+      params.adaptive_bounds = false;
+    }
     params.value_threshold = config.value_threshold;
     params.buffer_distance = config.buffer_distance;
     
@@ -135,7 +155,7 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
   cube->add_option("--crystal", config->crystal_filename,
                    "CIF file for crystal structure (enables symmetry-aware pgrid generation)");
   cube->add_flag("--unit-cell", config->unit_cell_only,
-                 "Generate grid for unit cell only (requires --crystal)");
+                 "no effect: a crystal's grid always covers its unit cell");
 
   cube->add_flag("--list-properties", config->list_properties,
                  "List all supported properties and exit");
