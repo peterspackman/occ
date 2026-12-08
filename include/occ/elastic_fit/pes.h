@@ -10,7 +10,6 @@ class PES {
 private:
   std::optional<crystal::Crystal> m_crystal;
   std::vector<std::unique_ptr<PotentialBase>> m_potentials;
-  double m_scale_factor;
   double m_shift_factor;
   size_t m_n_molecules = 0;
   double m_temperature = 0.0;
@@ -44,7 +43,6 @@ public:
 
   inline void set_shift(double shift) { m_shift_factor = shift; }
 
-  inline void set_scale(double scale) { m_scale_factor = scale; }
 
   inline void set_temperature(double temperature) {
     m_temperature = temperature;

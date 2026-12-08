@@ -307,7 +307,6 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
     fitting_settings.potential_type = occ::elastic_fit::PotentialType::LJ;
     fitting_settings.include_positive = false;
     fitting_settings.max_to_zero = false;
-    fitting_settings.scale_factor = 2.0;
     fitting_settings.temperature = 0.0;
     fitting_settings.gulp_scale = 0.01;
     fitting_settings.solver_type = occ::elastic_fit::LinearSolverType::SVD;

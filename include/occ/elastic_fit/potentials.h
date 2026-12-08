@@ -8,46 +8,6 @@
 
 namespace occ::elastic_fit {
 
-struct Morse {
-  double D0;
-  double r0;
-  double alpha;
-  occ::Vec3 r_vector;
-  occ::Vec3 r_hat;
-
-  Morse(double D0, double r0, double alpha, const occ::Vec3 &r_vec)
-      : D0(D0), r0(r0), alpha(alpha), r_vector(r_vec) {
-
-    double r_norm = r_vector.norm();
-    if (std::abs(r0 - r_norm) > 1e-10) {
-      throw std::invalid_argument("Input distance vector misaligned.");
-    }
-    r_hat = r_vector / r0;
-  }
-
-  std::string to_string() const {
-    return fmt::format("Morse(D0={:.3f}, r0={:.3f}, alpha={:.3f})", D0, r0,
-                       alpha);
-  }
-
-  double energy(double r) const {
-    return D0 *
-           (std::exp(-2 * alpha * (r - r0)) - 2 * std::exp(-alpha * (r - r0)));
-  }
-  double energy() const { return -D0; }
-
-  double first_derivative(double r) const {
-    return 2 * D0 * alpha *
-           (std::exp(-alpha * (r - r0)) - std::exp(-2 * alpha * (r - r0)));
-  }
-  double first_derivative() const { return 0.0; }
-
-  double second_derivative(double r) const {
-    return 2 * D0 * alpha * alpha *
-           (2 * std::exp(-2 * alpha * (r - r0)) - std::exp(-alpha * (r - r0)));
-  }
-  double second_derivative() const { return 2 * D0 * alpha * alpha; }
-};
 
 struct LJ {
   double r0;
@@ -124,7 +84,7 @@ struct LJ_A {
   double second_derivative() const { return 156 * eps / std::pow(r0, 2); }
 };
 
-enum class PotentialType { MORSE, LJ, LJ_A };
+enum class PotentialType { LJ, LJ_A };
 
 class PotentialBase {
   using PairIndices = std::pair<int, int>;
@@ -165,32 +125,6 @@ public:
   double r0;
 };
 
-class MorseWrapper : public PotentialBase {
-private:
-  Morse morse;
-
-public:
-  MorseWrapper(double D0, double r0, double alpha, const occ::Vec3 &r_vec)
-      : morse(D0, r0, alpha, r_vec) {
-    this->r_vector = r_vec;
-    this->r_hat = morse.r_hat;
-    this->r0 = r0;
-  }
-
-  double energy(double r) const override { return morse.energy(r); }
-  double energy() const override { return morse.energy(); }
-  double first_derivative(double r) const override {
-    return morse.first_derivative(r);
-  }
-  double first_derivative() const override { return morse.first_derivative(); }
-  double second_derivative(double r) const override {
-    return morse.second_derivative(r);
-  }
-  double second_derivative() const override {
-    return morse.second_derivative();
-  }
-  std::string to_string() const override { return morse.to_string(); }
-};
 
 class LJWrapper : public PotentialBase {
 private:

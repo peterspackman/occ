@@ -34,7 +34,6 @@ struct FittingSettings {
   PotentialType potential_type = PotentialType::LJ;
   bool include_positive = false;
   bool max_to_zero = false;
-  double scale_factor = 2.0;
   double temperature = 0.0;
   double gulp_scale = 0.01;
   LinearSolverType solver_type = LinearSolverType::SVD;

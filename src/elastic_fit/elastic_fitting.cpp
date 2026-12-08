@@ -121,22 +121,6 @@ std::unique_ptr<PotentialBase> ElasticFitter::create_potential_from_pair(
   const occ::Vec3 &rvec = pair.v_ab_com;
 
   switch (m_settings.potential_type) {
-  case PotentialType::MORSE: {
-    double D0 = -1.0 * adjusted_energy;
-    double h = std::pow(10, 13);
-    double conversion_factor = 1.6605388e-24 * std::pow(h, 2) * 6.0221418;
-    // Mass stored in g/mol, convert to kg/mol for calculation
-    double m = std::sqrt((mol_a.mass / 1000.0) * (mol_b.mass / 1000.0));
-    double k = m * conversion_factor; // kj/mol/angstrom^2
-    double alpha = std::sqrt(k / (2 * std::abs(D0)));
-
-    auto potential = std::make_unique<MorseWrapper>(D0, distance, alpha, rvec);
-
-    occ::log::debug("Added Morse potential: {} for pair at distance {:.4f}",
-                    potential->to_string(), distance);
-
-    return potential;
-  }
   case PotentialType::LJ: {
     double eps = -1.0 * adjusted_energy;
     auto potential = std::make_unique<LJWrapper>(eps, distance, rvec);
@@ -156,7 +140,6 @@ std::unique_ptr<PotentialBase> ElasticFitter::create_potential_from_pair(
 
 PES ElasticFitter::build_pes_from_input(const ElasticFitInput &input) {
   PES pes(input.volume, input.lattice_vectors);
-  pes.set_scale(m_settings.scale_factor);
   pes.set_temperature(m_settings.temperature);
 
   // Calculate energy shift
@@ -329,7 +312,6 @@ FittingResults ElasticFitter::fit_elastic_tensor(
 PES ElasticFitter::build_pes_from_elat_data(
     const occ::interaction::ElatResults &elat_data) {
   PES pes(elat_data.crystal);
-  pes.set_scale(m_settings.scale_factor);
   pes.set_temperature(m_settings.temperature);
 
   // Calculate energy shift
@@ -452,25 +434,6 @@ ElasticFitter::create_potential_from_dimer(const occ::core::Dimer &dimer,
                                            double adjusted_energy) const {
 
   switch (m_settings.potential_type) {
-  case PotentialType::MORSE: {
-    double D0 = -1.0 * adjusted_energy;
-    double h = std::pow(10, 13);
-    double conversion_factor = 1.6605388e-24 * std::pow(h, 2) * 6.0221418;
-    double mass_a = dimer.a().molar_mass();
-    double mass_b = dimer.b().molar_mass();
-    double m = std::sqrt(mass_a * mass_b);
-    double k = m * conversion_factor; // kj/mol/angstrom^2
-    double alpha = std::sqrt(k / (2 * std::abs(D0)));
-    double distance = dimer.center_of_mass_distance();
-    occ::Vec3 rvec = dimer.v_ab_com();
-
-    auto potential = std::make_unique<MorseWrapper>(D0, distance, alpha, rvec);
-
-    occ::log::debug("Added Morse potential: {} for dimer at distance {:.4f}",
-                    potential->to_string(), distance);
-
-    return potential;
-  }
   case PotentialType::LJ: {
     double eps = -1.0 * adjusted_energy;
     double distance = dimer.center_of_mass_distance();
@@ -565,11 +528,7 @@ std::vector<std::string>
 ElasticFitter::generate_gulp_potential_strings() const {
   std::vector<std::string> strings;
 
-  if (m_settings.potential_type == PotentialType::MORSE) {
-    strings.push_back("morse inter kjmol");
-  } else {
-    strings.push_back("lennard epsilon kjmol");
-  }
+  strings.push_back("lennard epsilon kjmol");
 
   return strings;
 }
