@@ -304,6 +304,27 @@ ElasticTensorSummary compute_elastic_tensor_summary(
     return out;
 }
 
+// The smallest eigenvalue of a (symmetrised) elastic tensor: negative means
+// it is not positive definite, so the structure is not mechanically stable
+// under the model (Born criteria) or the tensor is numerically unreliable.
+double min_elastic_eigenvalue(const occ::Mat6 &C) {
+    const occ::Mat6 sym = 0.5 * (C + C.transpose());
+    Eigen::SelfAdjointEigenSolver<occ::Mat6> solver(sym, Eigen::EigenvaluesOnly);
+    return solver.eigenvalues()(0);
+}
+
+void warn_if_not_positive_definite(const occ::Mat6 &C, const char *which) {
+    const double lmin = min_elastic_eigenvalue(C);
+    if (lmin <= 0.0)
+        occ::log::warn("  The {} elastic tensor is not positive definite "
+                       "(smallest eigenvalue {:.3f} GPa): the structure is "
+                       "not mechanically stable under this model (a cell "
+                       "optimised within its lattice symmetry can be a "
+                       "saddle point for strains that break it), or the "
+                       "tensor is not reliable",
+                       which, lmin);
+}
+
 void print_elastic_tensor_summary(const ElasticTensorSummary& summary,
                                   bool converged) {
     const auto print_mat6 = [](const occ::Mat6& C) {
@@ -325,6 +346,7 @@ void print_elastic_tensor_summary(const ElasticTensorSummary& summary,
     print_mat6(summary.clamped_raw_gpa);
     occ::log::info("  Clamped elastic constants C_ij (stress-corrected):");
     print_mat6(summary.clamped_gpa);
+    warn_if_not_positive_definite(summary.clamped_gpa, "clamped");
 
     if (summary.relaxed_gpa.has_value()) {
         if (summary.relaxed_raw_gpa.has_value()) {
@@ -333,6 +355,7 @@ void print_elastic_tensor_summary(const ElasticTensorSummary& summary,
         }
         occ::log::info("  Relaxed elastic constants C_ij (stress-corrected):");
         print_mat6(*summary.relaxed_gpa);
+        warn_if_not_positive_definite(*summary.relaxed_gpa, "relaxed");
         if (summary.dropped_modes > 0) {
             occ::log::info(
                 "  Relaxed solve: filtered {} near-null internal mode(s)",
@@ -366,8 +389,12 @@ void write_elastic_tensor(const std::string &filepath,
         };
         j["clamped_gpa"] = mat_to_json(summary.clamped_gpa);
         j["clamped_raw_gpa"] = mat_to_json(summary.clamped_raw_gpa);
+        j["clamped_min_eigenvalue_gpa"] =
+            min_elastic_eigenvalue(summary.clamped_gpa);
         if (summary.relaxed_gpa.has_value()) {
             j["relaxed_gpa"] = mat_to_json(*summary.relaxed_gpa);
+            j["relaxed_min_eigenvalue_gpa"] =
+                min_elastic_eigenvalue(*summary.relaxed_gpa);
         }
         if (summary.relaxed_raw_gpa.has_value()) {
             j["relaxed_raw_gpa"] = mat_to_json(*summary.relaxed_raw_gpa);
