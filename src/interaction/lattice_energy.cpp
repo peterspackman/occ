@@ -82,6 +82,7 @@ LatticeEnergyResult LatticeEnergyCalculator::compute() {
   double current_radius =
       std::max(m_settings.radius_increment, m_settings.min_radius);
   size_t cycle = 1;
+  double last_change = 0.0; // from the last cycle that added pairs
 
   auto all_dimers = m_crystal.symmetry_unique_dimers(m_settings.max_radius);
   const auto &dimers = all_dimers.unique_dimers;
@@ -189,6 +190,21 @@ LatticeEnergyResult LatticeEnergyCalculator::compute() {
 
     cycle++;
     current_radius += m_settings.radius_increment;
+    // past max_radius there are no more pairs to add, so the energy stops
+    // changing: that is the cap, not convergence, unless the last shell that
+    // did add pairs had already converged
+    if (!tasks_to_compute.empty()) {
+      last_change = std::abs(lattice_energy - previous_lattice_energy);
+    } else if (current_radius - m_settings.radius_increment >
+                   m_settings.max_radius &&
+               last_change > m_settings.energy_tolerance) {
+      occ::log::warn("Lattice sum stopped at the {:.1f} A radius limit "
+                     "(-r) before converging to {} kJ/mol (last change "
+                     "{:.3f}): increase -r",
+                     m_settings.max_radius, m_settings.energy_tolerance,
+                     last_change);
+      break;
+    }
   } while (!is_converged(lattice_energy, previous_lattice_energy));
 
   // Apply crystal field polarization partitioning if enabled and recalculate lattice energy
