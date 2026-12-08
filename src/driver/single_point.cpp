@@ -3,7 +3,7 @@
 #include <occ/core/data_directory.h>
 #include <occ/dft/dft.h>
 #include <occ/disp/d4.h>
-#include <occ/driver/d4_setup.h>
+#include <occ/driver/dispersion_setup.h>
 #include <occ/driver/acceleration.h>
 #include <occ/driver/correlation.h>
 #include <occ/driver/method_parser.h>
@@ -153,9 +153,16 @@ Wavefunction run_method(Molecule &m, const occ::gto::AOBasis &basis,
   // Add dispersion correction if specified via method string or --xdm flag
   bool use_xdm = (method_spec.dispersion == "xdm") || config.dispersion.evaluate_correction;
   bool use_d4 = (method_spec.dispersion == "d4");
+  bool use_d3 = (method_spec.dispersion == "d3");
 
-  if (use_d4 || use_xdm) {
-    if (use_d4) {
+  if (use_d4 || use_d3 || use_xdm) {
+    if (use_d3) {
+      const double e_disp =
+          d3_energy_and_gradient(m.atoms(), method_spec.base_method).first;
+      log::info("D3(BJ) dispersion correction:    {: 20.12f}", e_disp);
+      e += e_disp;
+      log::info("Dispersion-corrected energy:     {: 20.12f}", e);
+    } else if (use_d4) {
       occ::disp::D4Dispersion disp(m.atoms(), occ::disp::RefqMode::DFT);
       set_d4_functional(disp, method_spec.base_method);
       disp.set_charges_eeq(static_cast<double>(config.electronic.charge));
@@ -347,9 +354,8 @@ single_point_driver(const OccInput &config,
 
   auto method_kind = method_kind_from_string(config.method.name);
   if (const auto spec = parse_method_string(config.method.name);
-      spec.dispersion == "d4" && (method_kind == MethodKind::DFT ||
-                                  method_kind == MethodKind::HF))
-    check_d4_parameters(m.atoms(), spec.base_method);
+      method_kind == MethodKind::DFT || method_kind == MethodKind::HF)
+    check_dispersion_parameters(m.atoms(), spec.dispersion, spec.base_method);
   if ((method_kind == MethodKind::MP2 || method_kind == MethodKind::CCSD ||
        method_kind == MethodKind::CCSD_T) &&
       !parse_method_string(config.method.name).dispersion.empty())

@@ -4,7 +4,7 @@
 #include <occ/core/units.h>
 #include <occ/dft/dft.h>
 #include <occ/disp/d4.h>
-#include <occ/driver/d4_setup.h>
+#include <occ/driver/dispersion_setup.h>
 #include <occ/driver/acceleration.h>
 #include <occ/driver/geometry_optimization.h>
 #include <occ/driver/vibrational_analysis.h>
@@ -186,9 +186,16 @@ scf_and_gradient(P &scf_proc, T &proc, const Molecule &m,
   // Add dispersion energy if specified via method string or --xdm flag
   bool use_xdm = (method_spec.dispersion == "xdm") || config.dispersion.evaluate_correction;
   bool use_d4 = (method_spec.dispersion == "d4");
+  bool use_d3 = (method_spec.dispersion == "d3");
 
-  if (use_d4 || use_xdm) {
-    if (use_d4) {
+  if (use_d4 || use_d3 || use_xdm) {
+    if (use_d3) {
+      const double e_d3 =
+          d3_energy_and_gradient(m.atoms(), method_spec.base_method).first;
+      log::info("D3(BJ) dispersion correction:    {: 20.12f}", e_d3);
+      wfn.energy.total += e_d3;
+      log::info("Dispersion-corrected energy:     {: 20.12f}", wfn.energy.total);
+    } else if (use_d4) {
       occ::disp::D4Dispersion disp(m.atoms(), occ::disp::RefqMode::DFT);
       set_d4_functional(disp, method_spec.base_method);
       disp.set_charges_eeq(static_cast<double>(config.electronic.charge));
@@ -221,8 +228,17 @@ scf_and_gradient(P &scf_proc, T &proc, const Molecule &m,
   occ::qm::GradientEvaluator eval(scf.m_procedure);
 
   // Enable dispersion gradient if specified via method string or --xdm flag
-  if (use_d4 || use_xdm) {
-    if (use_d4) {
+  if (use_d4 || use_d3 || use_xdm) {
+    if (use_d3) {
+      const std::string d3_functional = method_spec.base_method;
+      eval.set_dispersion_callback(
+          [d3_functional](const occ::gto::AOBasis &basis,
+                          const occ::qm::MolecularOrbitals &, int) {
+            return d3_energy_and_gradient(basis.atoms(), d3_functional);
+          });
+      occ::log::info("D3(BJ) dispersion gradient enabled for functional: {}",
+                     d3_functional);
+    } else if (use_d4) {
       eval.set_dispersion_d4(method_spec.base_method);
       occ::log::info("D4 dispersion gradient enabled for functional: {}",
                      method_spec.base_method);
@@ -434,8 +450,8 @@ Wavefunction geometry_optimization(const OccInput &config,
   Molecule m = config.geometry.molecule();
   int current_step{0};
   if (const auto spec = parse_method_string(config.method.name);
-      spec.dispersion == "d4")
-    check_d4_parameters(m.atoms(), spec.base_method);
+      spec.kind == MethodKind::DFT || spec.kind == MethodKind::HF)
+    check_dispersion_parameters(m.atoms(), spec.dispersion, spec.base_method);
   
   // Create trajectory filename based on input filename
   std::string traj_filename;

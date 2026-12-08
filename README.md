@@ -262,6 +262,22 @@ for r2SCAN-D4, S. Ehlert et al., J. Chem. Phys. **154**, 061101 (2021), [doi:10.
 The parameters added since 2019 are those of the
 [dftd4](https://github.com/dftd4/dftd4) project.
 
+If you use the DFT-D3 dispersion correction (a `-d3` method, with
+Becke-Johnson damping), cite:
+
+- S. Grimme, J. Antony, S. Ehrlich, H. Krieg,
+  *A consistent and accurate ab initio parametrization of density functional
+  dispersion correction (DFT-D) for the 94 elements H-Pu*,
+  J. Chem. Phys. **132**, 154104 (2010).
+  [doi:10.1063/1.3382344](https://doi.org/10.1063/1.3382344)
+- S. Grimme, S. Ehrlich, L. Goerigk,
+  *Effect of the damping function in dispersion corrected density functional
+  theory*, J. Comput. Chem. **32**, 1456-1465 (2011).
+  [doi:10.1002/jcc.21759](https://doi.org/10.1002/jcc.21759)
+
+The damping parameters are those of the
+[s-dftd3](https://github.com/dftd3/simple-dftd3) project.
+
 If you use the openCOSMO-RS solvation model (`occ cosmo-rs`, or
 `occ cg --solvation-model cosmo-rs`), cite:
 

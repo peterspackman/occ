@@ -8,7 +8,7 @@
 #include <occ/core/parallel.h>
 #include <occ/core/units.h>
 #include <occ/disp/d4.h>
-#include <occ/driver/d4_setup.h>
+#include <occ/driver/dispersion_setup.h>
 #include <tbb/task_arena.h>
 #include <occ/dft/dft.h>
 #include <occ/qm/hf.h>
@@ -215,6 +215,29 @@ Mat d4_hessian(const Molecule &m, const std::string &functional, int charge,
   return 0.5 * (H + H.transpose());
 }
 
+// The D3(BJ) dispersion Hessian, by central differences of its gradient.
+Mat d3_hessian(const Molecule &m, const std::string &functional, double step) {
+  const auto atoms0 = m.atoms();
+  occ::disp::D3Dispersion d3(atoms0);
+  set_d3_functional(d3, functional);
+  const int n3 = 3 * static_cast<int>(atoms0.size());
+  Mat H(n3, n3);
+  for (int c = 0; c < n3; c++) {
+    Mat3N g[2];
+    for (int side = 0; side < 2; side++) {
+      auto atoms = atoms0;
+      double &x = c % 3 == 0 ? atoms[c / 3].x
+                  : c % 3 == 1 ? atoms[c / 3].y
+                               : atoms[c / 3].z;
+      x += side == 0 ? step : -step;
+      d3.update_positions(atoms);
+      g[side] = d3.energy_and_gradient().second;
+    }
+    H.col(c) = (g[0] - g[1]).reshaped() / (2.0 * step);
+  }
+  return 0.5 * (H + H.transpose());
+}
+
 /**
  * @brief Dispatch Hessian computation based on method type
  */
@@ -281,6 +304,10 @@ Mat compute_hessian_driver(const OccInput &config, const Molecule &m,
         "Frequencies with XDM dispersion are not available: the XDM energy "
         "depends on the density, so it has no cheap Hessian");
   Mat hessian = electronic_hessian(config, m, wfn, vib_config);
+  if (spec.dispersion == "d3") {
+    occ::log::info("Adding the D3(BJ) dispersion Hessian");
+    hessian += d3_hessian(m, spec.base_method, vib_config.step_size);
+  }
   if (spec.dispersion == "d4") {
     occ::log::info("Adding the D4 dispersion Hessian");
     hessian += d4_hessian(m, spec.base_method, config.electronic.charge,
