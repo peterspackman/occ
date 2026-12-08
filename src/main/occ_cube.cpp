@@ -155,8 +155,9 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
                    "Value threshold for adaptive bounds (default=1e-6)");
   cube->add_option("--buffer", config->buffer_distance,
                    "Buffer distance for adaptive bounds in Angstrom (default=2.0)");
-  cube->add_option("--format", config->format,
-                   "Output format: cube, ggrid, pgrid (default=cube)");
+  auto *format_option = cube->add_option(
+      "--format", config->format,
+      "Output format: cube, ggrid, pgrid (default: cube; pgrid for a void)");
   
   cube->add_option("--crystal", config->crystal_filename,
                    "CIF file for crystal structure (enables symmetry-aware pgrid generation)");
@@ -167,7 +168,10 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
                  "List all supported properties and exit");
 
   cube->fallthrough();
-  cube->callback([config]() { run_cube_subcommand(*config); });
+  cube->callback([config, format_option]() {
+    config->format_given = format_option->count() > 0;
+    run_cube_subcommand(*config);
+  });
   return cube;
 }
 
@@ -377,11 +381,11 @@ void run_cube_subcommand(CubeConfig const &config_in) {
     }
     // Keep property as "void" so VolumeCalculator uses CrystalVoid with crystal atoms
     config.unit_cell_only = true;  // Voids are typically calculated for unit cell
-    if (config.format == "cube") {
+    if (!config.format_given) {
       config.format = "pgrid";  // Default to pgrid for crystal voids
     }
     // Also update output filename if it ends with .cube
-    if (config.output_filename.ends_with(".cube")) {
+    if (config.format == "pgrid" && config.output_filename.ends_with(".cube")) {
       config.output_filename = config.output_filename.substr(0, config.output_filename.length() - 5) + ".pgrid";
     }
     occ::log::info("Void calculation: using crystal structure for unit cell");

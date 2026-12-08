@@ -28,6 +28,7 @@ struct CubeConfig {
   
   // Grid format options
   std::string format{"cube"}; // cube, ggrid, pgrid
+  bool format_given{false};   ///< --format on the command line
   
   // Crystal symmetry options
   std::string crystal_filename{""};  // CIF file for crystal structure
