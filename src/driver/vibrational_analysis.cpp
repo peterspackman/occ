@@ -302,6 +302,7 @@ VibrationalAnalysisConfig vibrational_config(const OccInput &config) {
   // rotations: project them out rather than report them as low modes.
   vib_config.project_tr_rot =
       config.optimization.project_tr_rot || !config.solvent.solvent_name.empty();
+  vib_config.transition_state = config.optimization.transition_state;
   vib_config.step_size = 0.005; // Bohr, as ORCA
   using HM = VibrationalAnalysisConfig::HessianMethod;
   const auto &hm = config.optimization.hessian_method;
@@ -375,7 +376,9 @@ VibrationalModes vibrational_analysis(const OccInput &config,
     }
   }
   
-  if (n_imaginary > 0) {
+  if (vib_config.transition_state && n_imaginary == 1) {
+    // a first-order saddle point: what a transition state search is for
+  } else if (n_imaginary > 0) {
     occ::log::warn("Found {} imaginary frequencies", n_imaginary);
     occ::log::warn("This may indicate the structure is not a minimum on the potential energy surface");
   } else {

@@ -426,7 +426,8 @@ std::pair<Wavefunction, Mat3N> energy_and_gradient(const OccInput &config) {
 }
 
 Wavefunction geometry_optimization(const OccInput &config,
-                                   const Vec &initial_mode) {
+                                   const Vec &initial_mode,
+                                   bool *converged_out) {
 
   Wavefunction wfn;
   Mat3N gradient;
@@ -678,6 +679,8 @@ Wavefunction geometry_optimization(const OccInput &config,
     optimizer.update(wfn.energy.total, gradient);
   }
 
+  if (converged_out)
+    *converged_out = converged;
   if (converged) {
     occ::log::info("Optimization converged successfully after {} steps", current_step);
     if (step_log)
@@ -737,8 +740,9 @@ void report_saddle_point(const core::VibrationalModes &modes) {
 std::pair<qm::Wavefunction, core::VibrationalModes> 
 geometry_optimization_with_frequencies(const io::OccInput &config,
                                        bool run_frequencies,
-                                       const Vec &initial_mode) {
-  auto optimized_wfn = geometry_optimization(config, initial_mode);
+                                       const Vec &initial_mode,
+                                       bool *converged) {
+  auto optimized_wfn = geometry_optimization(config, initial_mode, converged);
   
   core::VibrationalModes vib_modes;
   

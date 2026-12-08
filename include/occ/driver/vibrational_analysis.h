@@ -16,6 +16,7 @@ struct VibrationalAnalysisConfig {
     HessianMethod hessian_method = HessianMethod::Auto;
     bool compute_frequencies = true;          ///< Compute vibrational frequencies
     bool project_tr_rot = false;              ///< Project out translation/rotation modes
+    bool transition_state = false;            ///< one imaginary mode is the aim
     double step_size = 0.005;                 ///< Step size for finite differences (Bohr)
     bool use_acoustic_sum_rule = true;        ///< Use acoustic sum rule optimization
     bool save_hessian = false;                ///< Save Hessian matrix to file

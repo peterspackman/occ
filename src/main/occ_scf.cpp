@@ -496,10 +496,10 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
                   "else finite differences), analytic, or fd")
       ->check(CLI::IsMember({"auto", "analytic", "fd"}))
       ->group(gOpt);
-  scf->add_flag("--project-tr-rot,--project_tr_rot",
+  scf->add_flag("--project-tr-rot,--project_tr_rot,!--no-project-tr-rot",
                 config->optimization.project_tr_rot,
                 "Project translations and rotations out of the Hessian "
-                "(always on with a solvent)")
+                "(default on; always on with a solvent)")
       ->group(gOpt);
 
   scf->callback([=]() {
@@ -560,19 +560,18 @@ void run_scf_subcommand(occ::io::OccInput config, ScfCommandLine given) {
     auto result = driver::nudged_elastic_band(config);
     if (result.transition_state)
       write_output_files(config, *result.transition_state);
-  } else if (config.driver.driver == "ts") {
-    config.optimization.transition_state = true;
-    auto [wfn, vib_modes] =
-        driver::geometry_optimization_with_frequencies(config, true);
+  } else if (config.driver.driver == "ts" || config.driver.driver == "opt") {
+    config.optimization.transition_state = config.driver.driver == "ts";
+    const bool freq = config.optimization.transition_state ||
+                      config.optimization.compute_frequencies;
+    bool converged = false;
+    auto [wfn, vib_modes] = driver::geometry_optimization_with_frequencies(
+        config, freq, {}, &converged);
     write_output_files(config, wfn);
-  } else if (config.driver.driver == "opt") {
-    if (config.optimization.compute_frequencies) {
-      auto [wfn, vib_modes] = driver::geometry_optimization_with_frequencies(config, true);
-      write_output_files(config, wfn);
-    } else {
-      Wavefunction wfn = driver::geometry_optimization(config);
-      write_output_files(config, wfn);
-    }
+    // the last geometry and wavefunction are written, but it is a failure
+    if (!converged)
+      throw std::runtime_error("The optimisation did not converge; the last "
+                               "geometry and wavefunction were written");
   } else if (config.driver.driver == "grad" ||
              config.driver.driver == "gradient") {
     auto [wfn, gradient] = driver::energy_and_gradient(config);
