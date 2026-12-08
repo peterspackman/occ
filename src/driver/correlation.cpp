@@ -1,3 +1,4 @@
+#include <limits>
 #include <occ/core/log.h>
 #include <occ/core/util.h>
 #include <occ/driver/correlation.h>
@@ -187,12 +188,16 @@ CorrelationResult run_mp2(const Wavefunction &wfn,
       return occ::qm::MP2(wfn.basis, wfn.mo, wfn.energy.total);
     }();
 
-    if (opts.n_frozen < 0)
+    if (opts.n_frozen < 0) {
       mp2.set_frozen_core_auto();
-    else
+    } else {
+      // exactly the number asked for: no extra freezing by orbital energy
       mp2.set_frozen_core(
           clamp_frozen(opts.n_frozen,
                        std::min(wfn.mo.n_alpha, wfn.mo.n_beta)));
+      mp2.set_orbital_energy_cutoffs(
+          -std::numeric_limits<double>::infinity());
+    }
     mp2.set_memory_budget(budget);
     if (scaled)
       mp2.set_scs_parameters(c_ss, c_os);

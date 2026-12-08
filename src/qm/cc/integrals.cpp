@@ -4,6 +4,7 @@
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
 #include <occ/core/timings.h>
+#include <occ/qm/frozen_core.h>
 #include <occ/qm/cc/gemm.h>
 #include <occ/qm/cc/integrals.h>
 #include <occ/qm/cc/thc.h>
@@ -115,17 +116,7 @@ T4 mo_transform_packed(const Mat &A, const Mat &Cp, const Mat &Cq,
 } // namespace
 
 int num_frozen_core(const AOBasis &basis) {
-  int n = 0;
-  for (const auto &atom : basis.atoms()) {
-    const int z = atom.atomic_number;
-    if (z >= 21)
-      n += 9; // [Ar] 3d core for Sc and beyond
-    else if (z >= 11)
-      n += 5; // [Ne] core for Na-Ar
-    else if (z >= 3)
-      n += 1; // 1s core for Li-Ne
-  }
-  return n;
+  return occ::qm::frozen_core_orbitals(basis);
 }
 
 CCIntegrals exact_eris(const AOBasis &basis, const MolecularOrbitals &mo_in,

@@ -305,9 +305,11 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
                   "df/thc use --ri-basis, else a matched correlation aux is "
                   "chosen.")
       ->group(gCC);
-  scf->add_option("--ccsd-frozen-core", config->method.ccsd_frozen_core,
-                  "CCSD(T) frozen core orbitals: -1 auto (chemical core, "
-                  "default), 0 all-electron, N freeze N lowest")
+  scf->add_option("--frozen-core,--ccsd-frozen-core",
+                  config->method.ccsd_frozen_core,
+                  "MP2 and CCSD(T) frozen core orbitals: -1 auto (chemical "
+                  "core less any ECP, default), 0 all-electron, N freeze N "
+                  "lowest")
       ->group(gCC);
   scf->add_flag("--density", config->method.correlated_density,
                 "mp2 / ccsd / ccsd(t): compute the correlated one-particle "

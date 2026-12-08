@@ -296,6 +296,7 @@ Wavefunction run_mp2_method(const Wavefunction &scf_wfn,
   opts.thc_c_isdf = config.method.mp2_thc_c_isdf;
   opts.thc_isdf_method = config.method.mp2_thc_method;
   opts.laplace_points = config.method.mp2_laplace_points;
+  opts.n_frozen = config.method.ccsd_frozen_core;
   if (config.method.correlated_density ||
       config.method.correlated_density_local)
     return correlated_density_wavefunction(scf_wfn, opts, config);
