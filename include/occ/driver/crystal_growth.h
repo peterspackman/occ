@@ -45,6 +45,10 @@ struct CrystalGrowthCalculatorOptions {
   /// cosmo-rs model builds one; SMD has its own cavity construction.
   double solvent_probe_radius{0.0};
   std::string basename{"calculation"};
+  /// The prefix of cached files (wavefunctions, monomer and pair energies,
+  /// solvation): `basename` plus a key for the structure and settings, so a
+  /// changed input never picks up another run's cache. Defaults to basename.
+  std::string cache_basename{};
   std::string energy_model{"ce-b3lyp"};
 
   bool use_asymmetric_partition{true};
@@ -57,6 +61,8 @@ struct CrystalGrowthCalculatorOptions {
   /// Redistribute each molecule's solvation over its contacts using
   /// dimer-difference weights instead of the nearest-atom surface partition.
   /// The total per molecule is preserved; only the distribution changes.
+  /// Lattice sum convergence threshold, kJ/mol
+  double energy_tolerance{1.0};
   double inner_radius{3.8};
   double outer_radius{3.8};
   WavefunctionChoice wavefunction_choice{WavefunctionChoice::GasPhase};

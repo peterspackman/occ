@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <fmt/core.h>
 #include <gemmi/cif.hpp>
+#include <occ/core/log.h>
 #include <occ/io/cifparser.h>
 #include <occ/io/dftb_gen.h>
 #include <occ/io/load_geometry.h>
@@ -11,8 +12,15 @@ namespace occ::io {
 
 occ::crystal::Crystal load_crystal(const std::string &filename) {
   if (CifParser::is_likely_cif_filename(filename)) {
+    const auto doc = gemmi::cif::read_file(filename);
+    if (doc.blocks.empty())
+      throw std::runtime_error(
+          fmt::format("No data block found in CIF '{}'", filename));
+    if (doc.blocks.size() > 1)
+      occ::log::warn("'{}' has {} data blocks; using the first, '{}'",
+                     filename, doc.blocks.size(), doc.blocks.front().name);
     occ::io::CifParser parser;
-    auto crystal = parser.parse_crystal_from_file(filename);
+    auto crystal = parser.parse_crystal_from_block(doc.blocks.front());
     if (!crystal)
       throw std::runtime_error(fmt::format("Could not read CIF '{}': {}",
                                            filename,

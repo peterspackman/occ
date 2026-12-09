@@ -534,3 +534,29 @@ TEST_CASE("NEB IDPP interpolation keeps atoms apart where a straight line "
       CHECK(closest < 1.4);
   }
 }
+
+TEST_CASE("NEB interpolation routes atoms around each other for collinear "
+          "endpoints",
+          "[neb]") {
+  // HCN to HNC on one axis: the straight line, and a pair potential with
+  // forces only along it, take the H through the C and N
+  occ::IVec z(3);
+  z << 1, 6, 7;
+  occ::Mat3N r(3, 3), p(3, 3);
+  r.col(0) << 0.0, 0.0, -1.066;
+  r.col(1) << 0.0, 0.0, 0.0;
+  r.col(2) << 0.0, 0.0, 1.153;
+  p.col(0) << 0.0, 0.0, 2.153;
+  p.col(1) << 0.0, 0.0, 0.0;
+  p.col(2) << 0.0, 0.0, 1.169;
+  const occ::core::Molecule reactant(z, r), product(z, p);
+  NebSettings settings;
+  settings.images = 7;
+  NudgedElasticBand band(reactant, product, settings);
+  double closest = 1e10;
+  for (const auto &image : band.images())
+    for (int i = 0; i < 3; i++)
+      for (int j = i + 1; j < 3; j++)
+        closest = std::min(closest, distance(image, i, j));
+  CHECK(closest > 1.5); // Bohr
+}

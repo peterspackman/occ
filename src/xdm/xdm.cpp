@@ -507,15 +507,14 @@ xdm_dispersion_gradient(const occ::gto::AOBasis &basis,
                     params.a1, params.a2);
   } else {
     auto params_opt = get_xdm_parameters(functional);
-    params = params_opt.value_or(XDM::Parameters{0.7, 1.4});
-    if (!params_opt.has_value()) {
-      occ::log::warn("XDM parameters not found for functional '{}', using "
-                     "defaults (a1={:.4f}, a2={:.4f})",
-                     functional, params.a1, params.a2);
-    } else {
-      occ::log::debug("XDM parameters for '{}': a1={:.4f}, a2={:.4f}",
-                      functional, params.a1, params.a2);
-    }
+    if (!params_opt.has_value())
+      throw std::runtime_error(fmt::format(
+          "No published XDM parameters for '{}': give them with --xdm-a1 and "
+          "--xdm-a2, or use another functional",
+          functional));
+    params = *params_opt;
+    occ::log::debug("XDM parameters for '{}': a1={:.4f}, a2={:.4f}",
+                    functional, params.a1, params.a2);
   }
 
   XDM xdm(basis, charge, params);

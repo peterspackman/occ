@@ -12,8 +12,7 @@ CLI::App *add_cg_subcommand(CLI::App &app) {
       app.add_subcommand("cg", "compute crystal growth free energies");
   auto config = std::make_shared<occ::driver::CGConfig>();
   cg->add_option("input", config->lattice_settings.crystal_filename,
-                 "input CIF")
-      ->required();
+                 "input CIF");
   cg->add_option("-r,--radius", config->lattice_settings.max_radius,
                  "maximum radius (Angstroms) for neighbours");
   cg->add_option("-m,--model", config->lattice_settings.model_name,
@@ -49,7 +48,9 @@ CLI::App *add_cg_subcommand(CLI::App &app) {
   cg->add_option("--solvation-model", config->solvation_model,
                  "solvation model: smd (default), cosmo-rs, none");
   cg->add_option("--temperature", config->temperature,
-                 "temperature in K for the solvation model");
+                 "temperature in K for the free-energy summary, and for "
+                 "cosmo-rs (SMD is parametrised at 298 K and has no "
+                 "temperature dependence)");
   cg->add_option("--solvent-probe", config->solvent_probe_radius,
                  "solvent probe radius (Angstrom) for the conductor cavity "
                  "(cosmo-rs only; SMD builds its own cavity)");
@@ -59,7 +60,8 @@ CLI::App *add_cg_subcommand(CLI::App &app) {
   cg->add_option("--charges", config->charge_string, "system net charge");
   cg->add_option("-w,--wavefunction-choice", config->wavefunction_choice,
                  "wavefunctions used for pair interactions: gas or solvated "
-                 "(cosmo-rs supports gas only)");
+                 "(cosmo-rs supports gas only)")
+      ->check(CLI::IsMember({"gas", "solvated"}));
   cg->add_flag("--write-kmcpp", config->write_kmcpp_file,
                "write out an input file for kmcpp program");
   cg->add_flag("--xtb", config->use_xtb, "use xtb for interaction energies");
@@ -121,6 +123,8 @@ void run_cg_subcommand(occ::driver::CGConfig const &config) {
     occ::solvent::list_available_solvents();
     return;
   }
+  if (config.lattice_settings.crystal_filename.empty())
+    throw std::runtime_error("occ cg needs an input CIF");
   (void)occ::mults::run_crystal_growth(config);
 }
 

@@ -26,7 +26,7 @@ DMACalculator::DMACalculator(const qm::Wavefunction &wfn)
 
   m_sites.atom_indices = IVec::LinSpaced(N, 0, N-1);
   m_sites.radii = Vec::Ones(N) * 0.65 * occ::units::ANGSTROM_TO_BOHR;
-  m_sites.limits = IVec::Ones(N) * 4;
+  m_sites.limits = IVec::Ones(N) * m_settings.max_rank;
   
   for (int i = 0; i < m_sites.size(); i++) {
     int atom_idx = m_sites.atom_indices(i);
@@ -71,8 +71,14 @@ void DMACalculator::set_limit_for_element(int atomic_number, int limit) {
 }
 
 void DMACalculator::update_settings(const DMASettings &settings) {
+  // sites at the old maximum rank follow the new one; lower (per-element)
+  // limits are kept, capped by it
+  const int old_max = m_settings.max_rank;
   m_settings = settings;
-  m_sites.limits = m_sites.limits.cwiseMin(settings.max_rank);
+  for (int i = 0; i < m_sites.limits.size(); i++)
+    m_sites.limits(i) = m_sites.limits(i) >= old_max
+                            ? settings.max_rank
+                            : std::min(m_sites.limits(i), settings.max_rank);
 }
 
 DMAResult DMACalculator::compute_multipoles() {

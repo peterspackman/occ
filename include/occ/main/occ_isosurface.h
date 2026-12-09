@@ -20,6 +20,7 @@ struct IsosurfaceConfig {
   double quality_relaxation{0.0};
   double quality_collapse_ratio{0.0};
   std::vector<double> isovalues{0.02};
+  bool isovalue_given{false}; ///< --isovalue on the command line
   double background_density{0.0};
   bool use_hashed_mc{false};
   std::string wavefunction_filename{""};

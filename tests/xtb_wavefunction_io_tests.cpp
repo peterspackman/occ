@@ -10,6 +10,7 @@
 #include <occ/qm/io/wavefunction_json.h>
 #include <occ/qm/wavefunction.h>
 #include <occ/xtb/xtb_calculator.h>
+#include <filesystem>
 #include <sstream>
 
 #ifndef OCC_GFN2_DATA_DIR
@@ -350,4 +351,37 @@ TEST_CASE("XtbCalculator(Crystal): to_wavefunction returns a Γ-only snapshot",
   occ::Vec rho2 = wfn2.electron_density(pts);
   REQUIRE((rho1 - rho2).cwiseAbs().maxCoeff() < 1e-10);
   REQUIRE(rho1.maxCoeff() > 1e-3);
+}
+
+TEST_CASE("GFN2-xTB wavefunctions keep their effective nuclear charges "
+          "through fchk and molden",
+          "[xtb][wavefunction][fchk][molden]") {
+  occ::core::Molecule mol(water_atoms_bohr());
+  occ::xtb::XtbCalculator calc(mol);
+  (void)calc.single_point_energy();
+  REQUIRE(calc.last_result().converged);
+  const auto wfn = calc.to_wavefunction();
+
+  auto oxygen_charge = [](const occ::qm::Wavefunction &w) {
+    occ::dma::DMACalculator dma(w);
+    auto settings = dma.settings();
+    settings.max_rank = 0;
+    dma.update_settings(settings);
+    return dma.compute_multipoles().multipoles[0].Q00();
+  };
+  const double q_ref = oxygen_charge(wfn);
+
+  const auto dir = std::filesystem::temp_directory_path();
+  for (const std::string ext : {"fchk", "molden"}) {
+    const auto path = (dir / ("occ_gfn2_water." + ext)).string();
+    occ::qm::Wavefunction copy = wfn;
+    copy.save(path);
+    const auto read = occ::qm::Wavefunction::load(path);
+    std::filesystem::remove(path);
+    INFO(ext);
+    const occ::Vec zeff = read.nuclear_charges();
+    CHECK(zeff(0) == Approx(6.0));
+    CHECK(zeff(1) == Approx(1.0));
+    CHECK(oxygen_charge(read) == Approx(q_ref).margin(1e-6));
+  }
 }

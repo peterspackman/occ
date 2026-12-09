@@ -1,3 +1,5 @@
+#include <fstream>
+#include <nlohmann/json.hpp>
 #include <CLI/App.hpp>
 #include <filesystem>
 #include <fmt/format.h>
@@ -6,6 +8,7 @@
 #include <occ/crystal/crystal.h>
 #include <occ/crystal/dimer_labeller.h>
 #include <occ/crystal/dimer_mapping_table.h>
+#include <occ/driver/cache_key.h>
 #include <occ/driver/monomer_wavefunctions.h>
 #include <occ/elastic_fit/elastic_fitting.h>
 #include <occ/interaction/ce_energy_model.h>
@@ -15,6 +18,7 @@
 #include <occ/interaction/pairinteraction.h>
 #include <occ/interaction/xtb_energy_model.h>
 #include <occ/io/cifparser.h>
+#include <occ/io/load_geometry.h>
 #include <occ/io/cifwriter.h>
 #include <occ/io/core_json.h>
 #include <occ/io/crystal_json.h>
@@ -36,8 +40,7 @@ using occ::interaction::XTBEnergyModel;
 using occ::qm::Wavefunction;
 
 inline Crystal read_crystal(const std::string &filename) {
-  occ::io::CifParser parser;
-  return parser.parse_crystal_from_file(filename).value();
+  return occ::io::load_crystal(filename);
 }
 
 inline void map_interactions_to_uc(const Crystal &crystal,
@@ -103,9 +106,11 @@ inline void map_interactions_to_uc(const Crystal &crystal,
       double rn = dimer.nearest_distance();
       double rc = dimer.centroid_distance();
 
+      // the asymmetric neighbour's unique dimer, not its place in the list
+      const auto unique = asymmetric_neighbors[idx].unique_index;
       dimer.set_interaction_energies(
-          dimers.unique_dimers[idx].interaction_energies());
-      dimer.set_interaction_id(idx);
+          dimers.unique_dimers[unique].interaction_energies());
+      dimer.set_interaction_id(unique);
     }
   }
 }
@@ -184,6 +189,15 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
   occ::log::info("Symmetry unique molecules in {}: {}", filename,
                  molecules.size());
 
+  // Cached wavefunctions and pair energies are keyed on the structure (after
+  // any normalisation) and the settings they depend on, not just the name.
+  const std::string cache_basename = fmt::format(
+      "{}_{}", basename,
+      occ::driver::cache_key(
+          c, {settings.model_name, settings.spherical_basis ? "pure" : "cart",
+              settings.charge_string, settings.multiplicity_string,
+              settings.external_command}));
+
   std::vector<Wavefunction> wfns;
   occ::log::info("Calculating symmetry unique dimers");
   occ::crystal::CrystalDimers crystal_dimers;
@@ -192,7 +206,10 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
   std::unique_ptr<occ::interaction::EnergyModelBase> energy_model;
 
   if (occ::interaction::model_name_implies_xtb(settings.model_name)) {
-    energy_model = std::make_unique<XTBEnergyModel>(c);
+    std::vector<int> charges;
+    for (const auto &m : molecules)
+      charges.push_back(static_cast<int>(m.charge()));
+    energy_model = std::make_unique<XTBEnergyModel>(c, charges);
   } else if (settings.model_name == "external") {
     if (settings.external_command.empty()) {
       throw std::runtime_error(
@@ -203,17 +220,18 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
   } else {
     occ::io::FileJsonCache cache;
     wfns = occ::driver::calculate_wavefunctions(
-        basename, molecules, settings.model_name, settings.spherical_basis,
-        cache);
-    occ::driver::compute_monomer_energies(basename, wfns, settings.model_name,
-                                          cache);
+        cache_basename, molecules, settings.model_name,
+        settings.spherical_basis, cache);
+    occ::driver::compute_monomer_energies(cache_basename, wfns,
+                                          settings.model_name, cache);
 
     auto ce_model = std::make_unique<CEEnergyModel>(c, wfns, wfns);
     ce_model->set_model_name(settings.model_name);
     energy_model = std::move(ce_model);
   }
 
-  LatticeEnergyCalculator calculator(std::move(energy_model), c, basename,
+  LatticeEnergyCalculator calculator(std::move(energy_model), c,
+                                     cache_basename,
                                      settings);
 
   LatticeEnergyResult lattice_energy_result = calculator.compute();
@@ -223,9 +241,37 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
     throw std::runtime_error(fmt::format(
         "No dimers found using neighbour radius {:.3f}", settings.max_radius));
   }
-  std::optional<occ::crystal::CrystalDimers> uc_dimers;
-  if (settings.write_all_pairs || settings.run_elastic_fitting) {
-    uc_dimers = c.unit_cell_dimers(settings.max_radius);
+  if (settings.write_all_pairs) {
+    // every unit cell molecule's neighbours, with the energies of the
+    // symmetry-unique pairs they are equivalent to
+    auto uc_dimers = c.unit_cell_dimers(lattice_energy_result.dimers.radius);
+    map_interactions_to_uc(c, lattice_energy_result.dimers, uc_dimers);
+    nlohmann::json j;
+    j["units"] = "kJ/mol";
+    j["molecules"] = nlohmann::json::array();
+    for (size_t i = 0; i < uc_dimers.molecule_neighbors.size(); i++) {
+      nlohmann::json pairs = nlohmann::json::array();
+      for (const auto &[dimer, unique_idx] : uc_dimers.molecule_neighbors[i]) {
+        const auto &energies = dimer.interaction_energies();
+        if (energies.empty())
+          continue;
+        nlohmann::json e;
+        for (const auto &[k, v] : energies)
+          e[k] = v;
+        const auto shift = dimer.b().cell_shift();
+        pairs.push_back({{"a", i},
+                         {"b", dimer.b().unit_cell_molecule_idx()},
+                         {"b_cell_shift", {shift(0), shift(1), shift(2)}},
+                         {"unique_pair", dimer.interaction_id()},
+                         {"nearest_distance", dimer.nearest_distance()},
+                         {"centroid_distance", dimer.centroid_distance()},
+                         {"energies", e}});
+      }
+      j["molecules"].push_back(pairs);
+    }
+    const auto filename = fmt::format("{}_all_pairs.json", basename);
+    std::ofstream(filename) << j.dump(2) << "\n";
+    occ::log::info("Wrote every unit cell pair to '{}'", filename);
   }
 
   const std::string row_fmt_string = "{:>7.3f} {:>7.3f} {:>20s} {: 8.3f} {: "
@@ -249,7 +295,7 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
     for (const auto &[dimer, idx] : n) {
       auto s_ab = c.dimer_symmetry_string(dimer);
       double rn = dimer.nearest_distance();
-      double rc = dimer.center_of_mass_distance();
+      double rc = dimer.centroid_distance(); // as in occ cg
       const auto &e = lattice_energy_result.energy_components[idx];
       if (!e.is_computed) {
         j++;
@@ -296,7 +342,6 @@ void calculate_lattice_energy(const LatticeConvergenceSettings settings) {
     fitting_settings.potential_type = occ::elastic_fit::PotentialType::LJ;
     fitting_settings.include_positive = false;
     fitting_settings.max_to_zero = false;
-    fitting_settings.scale_factor = 2.0;
     fitting_settings.temperature = 0.0;
     fitting_settings.gulp_scale = 0.01;
     fitting_settings.solver_type = occ::elastic_fit::LinearSolverType::SVD;
@@ -357,7 +402,8 @@ CLI::App *add_elat_subcommand(CLI::App &app) {
       config->crystal_field_polarization,
       "calculate polarization term using full crystal electric field");
   elat->add_flag("--all-pairs", config->write_all_pairs,
-                 "write all pairs of interactions");
+                 "also write every unit cell molecule's pairs and their "
+                 "energies to <name>_all_pairs.json");
   elat->add_flag("--xtb", *use_xtb, "use xtb for interaction energies");
   elat->add_option(
       "--external-command", config->external_command,

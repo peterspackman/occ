@@ -1,3 +1,4 @@
+import { cppExceptionToError } from '../module-loader.js';
 /**
  * Core quantum chemistry classes and utilities
  */
@@ -360,7 +361,11 @@ export function loadBasisSet(module, molecule, basisName, options = {}) {
   }
   
   // Otherwise, load by name
-  return module.AOBasis.load(molecule.atoms(), basisName);
+  try {
+    return module.AOBasis.load(molecule.atoms(), basisName);
+  } catch (e) {
+    throw cppExceptionToError(module, e);
+  }
 }
 
 /**

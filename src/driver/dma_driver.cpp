@@ -68,6 +68,10 @@ DMADriver::DMAOutput DMADriver::run(const occ::qm::Wavefunction& wfn) {
     }
     output.axis_method = axis_method;
     output.axis_atoms = m_config.axis_atoms;
+    if (!m_config.axis_atoms.empty() && axis_method != "nc")
+        occ::log::warn("--axis-atoms only applies to --axis-method nc; the {} "
+                       "frame ignores it",
+                       axis_method);
 
     // Apply molecular orientation if requested
     if (axis_method != "none") {
@@ -132,6 +136,13 @@ DMADriver::DMAOutput DMADriver::run(const occ::qm::Wavefunction& wfn) {
 
     // Write neighcrys axis file if requested
     if (m_config.write_axis_file || !m_config.axis_filename.empty()) {
+        // the file defines its frame by three atoms: only the nc frame is
+        // that one, so another frame's multipoles would not match it
+        if (output.axis_method != "nc")
+            throw std::runtime_error(fmt::format(
+                "The neighcrys axis file defines the frame by three atoms; "
+                "use --axis-method nc (the multipoles are in the {} frame)",
+                output.axis_method));
         std::string axis_filename = m_config.axis_filename.empty() ?
                                   "molecule.mols" : m_config.axis_filename;
 

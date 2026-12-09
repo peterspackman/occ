@@ -73,17 +73,12 @@ public:
   inline Policy integral_policy() const { return m_policy; }
 
   /// Ceiling on the stored 3-centre integrals, only consulted by
-  /// `Policy::Choose`. The browser gets a much smaller share: its whole heap
-  /// is capped at 1 GB and the wavefunction, grids and Fock matrices have to
-  /// live there too, so half a gigabyte of integrals is not affordable even
-  /// when the allocation nominally succeeds.
-#ifdef __EMSCRIPTEN__
-  static constexpr size_t default_integral_store_memory_limit{128 * 1024 *
-                                                              1024};
-#else
-  static constexpr size_t default_integral_store_memory_limit{512 * 1024 *
-                                                              1024};
-#endif
+  /// `Policy::Choose`. The browser gets 128 MiB: its whole heap is capped at
+  /// 4 GB (MAXIMUM_MEMORY), often less in practice, and the wavefunction,
+  /// grids and Fock matrices have to live there too. Natively, an eighth of physical memory between 0.5 and 8 GiB (0.5 GiB
+  /// when that cannot be read): a fixed 0.5 GiB pushed ordinary triple-zeta
+  /// molecules onto slower paths on machines with memory to spare.
+  static size_t default_integral_store_memory_limit();
 
   /// Bytes the packed 3-centre store may take under `Policy::Choose`; what
   /// does not fit is recomputed every build.
@@ -170,14 +165,15 @@ private:
   /// Natively, store the 3-centre integrals when they fit the limit below
   /// (otherwise they are recomputed every SCF iteration). In the browser,
   /// direct: a failed allocation of the store cannot be recovered from, and
-  /// the heap is capped at 1 GB. Ask for `Stored` or `Direct` explicitly to
+  /// the heap is capped at 4 GB. Ask for `Stored` or `Direct` explicitly to
   /// override either.
 #ifdef __EMSCRIPTEN__
   Policy m_policy{Policy::Direct};
 #else
   Policy m_policy{Policy::Choose};
 #endif
-  size_t m_integral_store_memory_limit{default_integral_store_memory_limit};
+  size_t m_integral_store_memory_limit{default_integral_store_memory_limit()};
+  mutable bool m_reported_direct_exchange{false};
 
   // Coulomb method selection
   CoulombMethod m_coulomb_method{CoulombMethod::Traditional};

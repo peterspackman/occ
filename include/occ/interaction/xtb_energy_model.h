@@ -6,7 +6,10 @@ namespace occ::interaction {
 
 class XTBEnergyModel : public EnergyModelBase {
 public:
-  explicit XTBEnergyModel(const crystal::Crystal &crystal);
+  /// `charges`: the net charge of each symmetry-unique molecule (all
+  /// neutral when empty).
+  explicit XTBEnergyModel(const crystal::Crystal &crystal,
+                          std::vector<int> charges = {});
 
   CEEnergyComponents compute_energy(const core::Dimer &dimer) override;
   Mat3N compute_electric_field(const core::Dimer &dimer) override;
@@ -15,6 +18,7 @@ public:
 
 private:
   crystal::Crystal m_crystal;
+  std::vector<int> m_charges;
   std::vector<double> m_monomer_energies;
   std::vector<Vec> m_partial_charges;
 };

@@ -126,10 +126,12 @@ ConductorResult conductor_for(const core::Molecule &molecule,
   occ::gto::AOBasis basis =
       occ::gto::AOBasis::load(molecule.atoms(), settings.basis);
   basis.set_pure(settings.pure_spherical);
-  occ::dft::DFT gas(settings.method, basis);
-  occ::qm::SCF<occ::dft::DFT> scf(gas);
-  scf.compute_scf_energy();
-  return conductor_profile(scf.wavefunction(), settings);
+  auto gas = with_procedure(settings.method, basis, [](auto &proc) {
+    occ::qm::SCF<std::remove_reference_t<decltype(proc)>> scf(proc);
+    scf.compute_scf_energy();
+    return scf.wavefunction();
+  });
+  return conductor_profile(gas, settings);
 }
 
 CosmoRSSolvation assemble(const core::Molecule &solute,
@@ -160,6 +162,7 @@ CosmoRSSolvation assemble(const core::Molecule &solute,
   out.cavity_area = conductor.cavity_area;
   out.cavity_volume = conductor.cavity_volume;
   out.conductor = conductor.wavefunction;
+  out.component = component;
   return out;
 }
 

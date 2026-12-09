@@ -21,6 +21,13 @@ using occ::interaction::XTBEnergyModel;
 
 namespace occ::driver {
 
+namespace {
+const std::string &cache_basename(const CrystalGrowthCalculatorOptions &opts) {
+  return opts.cache_basename.empty() ? opts.basename : opts.cache_basename;
+}
+} // namespace
+
+
 std::vector<AssignedEnergy> assign_interaction_terms_to_nearest_neighbours(
     const crystal::CrystalDimers::MoleculeNeighbors &neighbors,
     const std::vector<double> &dimer_energies, double cg_radius) {
@@ -88,18 +95,20 @@ inline cg::FreeEnergySummary
 write_energy_summary(double total, const occ::core::Molecule &molecule,
                      double solvation_free_energy,
                      double total_interaction_energy,
-                     double standard_state_shift) {
-  double Gr = molecule.rotational_free_energy(298);
+                     double standard_state_shift, double temperature) {
+  const double T = temperature;
+  double Gr = molecule.rotational_free_energy(T);
   occ::core::MolecularPointGroup pg(molecule);
   occ::log::debug("Molecule point group = {}, symmetry number = {}",
                   pg.point_group_string(), pg.symmetry_number());
-  double Gt = molecule.translational_free_energy(298);
+  double Gt = molecule.translational_free_energy(T);
   double molar_mass = molecule.molar_mass();
 
   constexpr double R = 8.31446261815324;
-  constexpr double RT = 298 * R / 1000;
-  occ::log::warn("Free energy estimates at T = 298 K, P = 1 atm., "
-                 "units: kJ/mol");
+  const double RT = T * R / 1000;
+  occ::log::warn("Free energy estimates at T = {:.2f} K, P = 1 atm., "
+                 "units: kJ/mol",
+                 T);
   occ::log::warn("-------------------------------------------------------");
   occ::log::warn("lattice energy (crystal)             {: 9.3f}  (E_lat)",
                  0.5 * total);
@@ -113,7 +122,7 @@ write_energy_summary(double total, const occ::core::Molecule &molecule,
   double dH_sub = -0.5 * total - 2 * RT;
   occ::log::warn("dH sublimation                       {: 9.3f}", dH_sub);
   double dS_sub = Gr + Gt;
-  occ::log::warn("dS sublimation                       {: 9.3f}", dS_sub);
+  occ::log::warn("rot + trans free energy              {: 9.3f}", dS_sub);
   double dG_sub = dH_sub + dS_sub;
   occ::log::warn("dG sublimation                       {: 9.3f}", dG_sub);
   double dG_solubility = dG_solv + dG_sub;
@@ -130,6 +139,7 @@ write_energy_summary(double total, const occ::core::Molecule &molecule,
                  total_interaction_energy);
 
   cg::FreeEnergySummary summary;
+  summary.temperature = T;
   summary.lattice_energy = 0.5 * total;
   summary.rotational_free_energy = Gr;
   summary.translational_free_energy = Gt;
@@ -407,7 +417,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
     occ::timing::StopWatch sw;
     sw.start();
     m_gas_phase_wavefunctions =
-        calculate_wavefunctions(opts.basename, m_molecules, opts.energy_model,
+        calculate_wavefunctions(cache_basename(opts), m_molecules, opts.energy_model,
                                 /*spherical=*/false, *opts.cache);
     sw.stop();
 
@@ -448,7 +458,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
     m_standard_state_shift =
         model->standard_state_shift() * occ::units::AU_TO_KJ_PER_MOL;
 
-    auto result = model->compute(opts.basename, m_molecules,
+    auto result = model->compute(cache_basename(opts), m_molecules,
                                  m_gas_phase_wavefunctions, spec);
     m_solvated_surface_properties = std::move(result.surfaces);
     m_solvated_wavefunctions = std::move(result.wavefunctions);
@@ -460,7 +470,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
   occ::timing::StopWatch sw;
   sw.start();
   occ::log::info("Computing monomer energies for gas phase");
-  compute_monomer_energies(opts.basename, m_gas_phase_wavefunctions,
+  compute_monomer_energies(cache_basename(opts), m_gas_phase_wavefunctions,
                            opts.energy_model, *opts.cache);
   // Only the solvated wavefunctions that will actually be used: a model whose
   // reference is the ideal conductor forces the gas-phase choice, and those
@@ -468,7 +478,7 @@ void CEModelCrystalGrowthCalculator::init_monomer_energies() {
   if (opts.wavefunction_choice == WavefunctionChoice::Solvated) {
     occ::log::info("Computing monomer energies for solution phase");
     compute_monomer_energies(
-        fmt::format("{}_{}", opts.basename, opts.solvent_tag),
+        fmt::format("{}_{}", cache_basename(opts), opts.solvent_tag),
         m_solvated_wavefunctions, opts.energy_model, *opts.cache);
   }
   sw.stop();
@@ -489,6 +499,7 @@ void CEModelCrystalGrowthCalculator::converge_lattice_energy() {
           ? fmt::format("{}_solvated_{}", opts.energy_model, opts.solvent_tag)
           : opts.energy_model;
   convergence_settings.max_radius = opts.outer_radius;
+  convergence_settings.energy_tolerance = opts.energy_tolerance;
   convergence_settings.wolf_sum = opts.use_wolf_sum;
   convergence_settings.cache_pair_energies = opts.cache_pair_energies;
   convergence_settings.crystal_field_polarization =
@@ -499,7 +510,7 @@ void CEModelCrystalGrowthCalculator::converge_lattice_energy() {
   energy_model->set_model_name(opts.energy_model);
 
   LatticeEnergyCalculator calculator(std::move(energy_model), m_crystal,
-                                     opts.basename, convergence_settings);
+                                     cache_basename(opts), convergence_settings);
 
   auto result = calculator.compute();
 
@@ -571,7 +582,8 @@ CEModelCrystalGrowthCalculator::evaluate_molecular_surroundings() {
     result.molecule_results.back().free_energy = write_energy_summary(
         mol_dimer_results.total.crystal_energy, m_molecules[i],
         mol_dimer_results.total.solution_term,
-        mol_dimer_results.total.interaction_energy, m_standard_state_shift);
+        mol_dimer_results.total.interaction_energy, m_standard_state_shift,
+        opts.temperature);
 
     if (opts.write_debug_output_files) {
       // write neighbors file for molecule i
@@ -601,6 +613,7 @@ void XTBCrystalGrowthCalculator::converge_lattice_energy() {
   occ::interaction::LatticeConvergenceSettings convergence_settings;
   convergence_settings.wolf_sum = opts.use_wolf_sum;
   convergence_settings.max_radius = opts.outer_radius;
+  convergence_settings.energy_tolerance = opts.energy_tolerance;
   convergence_settings.cache_pair_energies = opts.cache_pair_energies;
   // The on-disk pair energy cache tag, kept apart from the CE models' tags.
   convergence_settings.model_name = "xtb";
@@ -609,7 +622,7 @@ void XTBCrystalGrowthCalculator::converge_lattice_energy() {
   std::vector<interaction::CEEnergyComponents> energies;
 
   LatticeEnergyCalculator calculator(
-      std::make_unique<XTBEnergyModel>(m_crystal), m_crystal, opts.basename,
+      std::make_unique<XTBEnergyModel>(m_crystal), m_crystal, cache_basename(opts),
       convergence_settings);
 
   auto result = calculator.compute();
@@ -646,7 +659,8 @@ XTBCrystalGrowthCalculator::evaluate_molecular_surroundings() {
         occ::driver::write_energy_summary(
             mol_dimer_results.total.crystal_energy, m_molecules[i],
             mol_dimer_results.total.solution_term,
-            mol_dimer_results.total.interaction_energy, m_standard_state_shift);
+            mol_dimer_results.total.interaction_energy, m_standard_state_shift,
+        opts.temperature);
   }
   return result;
 }
@@ -687,7 +701,7 @@ void XTBCrystalGrowthCalculator::init_monomer_energies() {
     const std::string cache_tag =
         use_smd ? fmt::format("gfn2_{}", opts.solvent_tag) : "gfn2_gas";
     const std::string monomer_cache = fmt::format(
-        "{}_{}_{}_xtb_monomer.json", opts.basename, index, cache_tag);
+        "{}_{}_{}_xtb_monomer.json", cache_basename(opts), index, cache_tag);
     bool loaded = false;
     try {
       if (const auto cached = opts.cache->load(monomer_cache)) {

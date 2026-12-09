@@ -19,7 +19,7 @@ enum class MethodKind {
 
 struct MethodSpec {
   std::string base_method; ///< name with dispersion + "ri-/df-/thc-" stripped
-  std::string dispersion;  ///< "", "d4" or "xdm"
+  std::string dispersion;  ///< "", "d4", "d3" or "xdm"
   MethodKind kind{MethodKind::DFT}; ///< classified method family
   std::string backend; ///< correlation backend from a name prefix: "", "df" or "thc"
 
@@ -34,8 +34,8 @@ namespace impl {
 // suffixes whose correction the drivers actually apply are listed; anything
 // else (e.g. the "-d" in the functional name "b97-d") is left as part of the
 // base name for libxc to resolve.
-inline constexpr std::array<std::string_view, 2> dispersion_suffixes{"d4",
-                                                                      "xdm"};
+inline constexpr std::array<std::string_view, 3> dispersion_suffixes{
+    "d4", "d3", "xdm"};
 
 // Leading prefixes that select a correlation backend, e.g. "ri-ccsd(t)",
 // "thc-mp2". Only applied when the remainder is a correlation method

@@ -194,6 +194,8 @@ void MoldenReader::parse(std::istream &stream) {
           "Slater-type orbitals ([STO]) in molden files are not supported");
     } else if (name == "CORE") {
       m_have_ecp_core = true;
+    } else if (name == "PSEUDO") {
+      parse_pseudo_section(lines, i);
     } else {
       set_angular_flags(name);
     }
@@ -255,6 +257,26 @@ void MoldenReader::parse_atoms_section(const std::string &args,
     atom.y = parse_double(tokens[4], line) * factor;
     atom.z = parse_double(tokens[5], line) * factor;
     m_atoms.push_back(atom);
+  }
+}
+
+// [Pseudo]: "symbol index Zeff" per atom with core electrons left out
+void MoldenReader::parse_pseudo_section(const Lines &lines, size_t &i) {
+  if (m_atoms.empty())
+    throw std::runtime_error(
+        "Unable to parse molden file: [Pseudo] section found before [Atoms]");
+  m_core_electrons.assign(m_atoms.size(), 0);
+  for (; i < lines.size() && !is_section_line(lines[i]); i++) {
+    auto tokens = split_whitespace(lines[i]);
+    if (tokens.empty())
+      continue;
+    if (tokens.size() < 3)
+      fail_with_error("expected 'symbol index Zeff' in [Pseudo]", lines[i]);
+    const int idx = parse_int(tokens[1], lines[i]) - 1;
+    if (idx < 0 || idx >= static_cast<int>(m_atoms.size()))
+      fail_with_error("atom index out of range in [Pseudo]", lines[i]);
+    m_core_electrons[idx] =
+        m_atoms[idx].atomic_number - parse_int(tokens[2], lines[i]);
   }
 }
 

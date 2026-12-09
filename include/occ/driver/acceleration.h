@@ -61,7 +61,7 @@ struct AccelerationPlan {
  */
 inline std::size_t df_exchange_memory_budget() {
 #ifdef __EMSCRIPTEN__
-  // The whole wasm heap is capped at 1 GB and the wavefunction, grids and
+  // The whole wasm heap is capped at 4 GB and the wavefunction, grids and
   // Fock matrices share it.
   constexpr std::size_t default_mib = 192;
 #else
@@ -88,7 +88,7 @@ inline std::size_t df_store_memory_limit(const io::OccInput &config) {
   if (config.method.df_max_memory_gb > 0.0)
     return static_cast<std::size_t>(config.method.df_max_memory_gb * 1024.0 *
                                     1024.0 * 1024.0);
-  return occ::qm::IntegralEngineDF::default_integral_store_memory_limit;
+  return occ::qm::IntegralEngineDF::default_integral_store_memory_limit();
 }
 
 inline std::size_t df_exchange_intermediate_bytes(std::size_t nocc,

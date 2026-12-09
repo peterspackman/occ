@@ -44,10 +44,25 @@ isosurface::VolumeGenerationParameters config_to_volume_params(const CubeConfig 
     
     // Convert spin constraint
     params.spin = isosurface::VolumeCalculator::spin_from_string(config.spin);
+    // `density alpha` is the alpha density: the spin otherwise only reaches
+    // the orbital properties
+    using Kind = isosurface::VolumePropertyKind;
+    if (params.property == Kind::ElectronDensity) {
+      if (params.spin == isosurface::SpinComponent::Alpha)
+        params.property = Kind::ElectronDensityAlpha;
+      else if (params.spin == isosurface::SpinComponent::Beta)
+        params.property = Kind::ElectronDensityBeta;
+    }
     
     // Set other parameters
     params.functional = config.functional;
     params.mo_number = config.mo_number;
+    if (params.mo_number >= 0 &&
+        (params.property == Kind::ElectronDensity ||
+         params.property == Kind::ElectronDensityAlpha ||
+         params.property == Kind::ElectronDensityBeta))
+      occ::log::info("Density of orbital {} only (--orbital)",
+                     params.mo_number);
     
     // Grid parameters (preserve exact vector structure)
     params.steps = config.steps;
@@ -56,8 +71,19 @@ isosurface::VolumeGenerationParameters config_to_volume_params(const CubeConfig 
     params.dc = config.dc;
     params.origin = config.origin;
     
-    // Adaptive bounds
+    // Adaptive bounds: a crystal grid is the unit cell. With no grid given
+    // at all, fit one to the molecule (the fixed default grid did not even
+    // reach water's hydrogens)
     params.adaptive_bounds = config.adaptive_bounds;
+    if (config.steps.empty() && config.da.empty() && config.db.empty() &&
+        config.dc.empty() && config.origin.empty() &&
+        config.crystal_filename.empty() && config.points_filename.empty())
+      params.adaptive_bounds = true;
+    if (params.adaptive_bounds && !config.crystal_filename.empty()) {
+      occ::log::warn("--adaptive is ignored for a crystal: the grid is the "
+                     "unit cell");
+      params.adaptive_bounds = false;
+    }
     params.value_threshold = config.value_threshold;
     params.buffer_distance = config.buffer_distance;
     
@@ -81,8 +107,7 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
   auto config = std::make_shared<CubeConfig>();
 
   cube->add_option("input", config->input_filename,
-                   "input geometry file (xyz, wavefunction ...)")
-      ->required();
+                   "input geometry file (xyz, wavefunction ...)");
 
   cube->add_option("property", config->property,
                    "property to evaluate (default=density)");
@@ -127,22 +152,26 @@ CLI::App *add_cube_subcommand(CLI::App &app) {
   cube->add_flag("--adaptive", config->adaptive_bounds,
                  "Use adaptive bounds calculation");
   cube->add_option("--threshold", config->value_threshold,
-                   "Value threshold for adaptive bounds (default=1e-8)");
+                   "Value threshold for adaptive bounds (default=1e-6)");
   cube->add_option("--buffer", config->buffer_distance,
                    "Buffer distance for adaptive bounds in Angstrom (default=2.0)");
-  cube->add_option("--format", config->format,
-                   "Output format: cube, ggrid, pgrid (default=cube)");
+  auto *format_option = cube->add_option(
+      "--format", config->format,
+      "Output format: cube, ggrid, pgrid (default: cube; pgrid for a void)");
   
   cube->add_option("--crystal", config->crystal_filename,
                    "CIF file for crystal structure (enables symmetry-aware pgrid generation)");
   cube->add_flag("--unit-cell", config->unit_cell_only,
-                 "Generate grid for unit cell only (requires --crystal)");
+                 "no effect: a crystal's grid always covers its unit cell");
 
   cube->add_flag("--list-properties", config->list_properties,
                  "List all supported properties and exit");
 
   cube->fallthrough();
-  cube->callback([config]() { run_cube_subcommand(*config); });
+  cube->callback([config, format_option]() {
+    config->format_given = format_option->count() > 0;
+    run_cube_subcommand(*config);
+  });
   return cube;
 }
 
@@ -275,6 +304,8 @@ void run_cube_subcommand(CubeConfig const &config_in) {
     isosurface::VolumeCalculator::list_supported_properties();
     return;
   }
+  if (config_in.input_filename.empty())
+    throw std::runtime_error("occ cube needs an input file");
   
   // Make a mutable copy so we can modify for convenience features
   CubeConfig config = config_in;
@@ -350,11 +381,11 @@ void run_cube_subcommand(CubeConfig const &config_in) {
     }
     // Keep property as "void" so VolumeCalculator uses CrystalVoid with crystal atoms
     config.unit_cell_only = true;  // Voids are typically calculated for unit cell
-    if (config.format == "cube") {
+    if (!config.format_given) {
       config.format = "pgrid";  // Default to pgrid for crystal voids
     }
     // Also update output filename if it ends with .cube
-    if (config.output_filename.ends_with(".cube")) {
+    if (config.format == "pgrid" && config.output_filename.ends_with(".cube")) {
       config.output_filename = config.output_filename.substr(0, config.output_filename.length() - 5) + ".pgrid";
     }
     occ::log::info("Void calculation: using crystal structure for unit cell");

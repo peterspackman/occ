@@ -23,8 +23,11 @@ void configure_xtb_calculator(xtb::XtbCalculator &calc,
  */
 /// For a saddle-point search, `initial_mode` (Cartesian, 3N) chooses the
 /// mode followed at the start in place of the input's ts_mode.
+/// `converged`, when given, says whether the optimisation converged (the
+/// last geometry is returned either way).
 qm::Wavefunction geometry_optimization(const io::OccInput &config,
-                                       const Vec &initial_mode = {});
+                                       const Vec &initial_mode = {},
+                                       bool *converged = nullptr);
 
 /**
  * @brief Energy and analytic gradient at the input geometry, evaluated as a
@@ -53,6 +56,7 @@ energy_and_gradient_at(const io::OccInput &config, const core::Molecule &m,
 std::pair<qm::Wavefunction, core::VibrationalModes>
 geometry_optimization_with_frequencies(const io::OccInput &config,
                                        bool run_frequencies = true,
-                                       const Vec &initial_mode = {});
+                                       const Vec &initial_mode = {},
+                                       bool *converged = nullptr);
 
 } // namespace occ::driver

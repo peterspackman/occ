@@ -3,7 +3,7 @@
  * This is the actual implementation without Node.js dependencies
  */
 
-import { loadOCC, getModule } from './module-loader.js';
+import { loadOCC, getModule, cppExceptionToError } from './module-loader.js';
 
 /**
  * Helper function to create a molecule from XYZ string
@@ -12,7 +12,11 @@ import { loadOCC, getModule } from './module-loader.js';
  */
 async function moleculeFromXYZ(xyzString) {
   const Module = await loadOCC();
-  return Module.Molecule.fromXyzString(xyzString);
+  try {
+    return Module.Molecule.fromXyzString(xyzString);
+  } catch (e) {
+    throw cppExceptionToError(Module, e);
+  }
 }
 
 /**
@@ -125,7 +129,11 @@ export const createOCC = loadOCC;
  */
 export async function loadBasisSet(molecule, basisName) {
   const Module = await loadOCC();
-  return Module.AOBasis.load(molecule.atoms(), basisName);
+  try {
+    return Module.AOBasis.load(molecule.atoms(), basisName);
+  } catch (e) {
+    throw cppExceptionToError(Module, e);
+  }
 }
 
 // getModule is now imported from module-loader.js
@@ -141,12 +149,7 @@ export async function wavefunctionFromString(content, format) {
   try {
     return Module.Wavefunction.fromString(content, format);
   } catch (e) {
-    // C++ exceptions surface as raw pointers; translate to a readable Error.
-    if (typeof e === 'number' && Module.getExceptionMessage) {
-      const [type, message] = Module.getExceptionMessage(e);
-      throw new Error(`${type}: ${message ?? ''}`);
-    }
-    throw e;
+    throw cppExceptionToError(Module, e);
   }
 }
 

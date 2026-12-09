@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include <occ/core/molecule.h>
 #include <occ/qm/wavefunction.h>
 #include <occ/solvent/cosmors.h>
@@ -84,6 +85,8 @@ struct CosmoRSSolvation {
   int num_rings{0};          ///< as used, whether given or counted
   qm::Wavefunction gas;
   qm::Wavefunction conductor;
+  /// The solute's segment ensemble (what --write-segments writes).
+  std::optional<solvent::cosmors::Component> component;
 
   /// The model's solvation free energy, Hartree.
   [[nodiscard]] double total() const { return energy.total(); }

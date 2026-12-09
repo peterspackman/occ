@@ -38,6 +38,10 @@ DFTMethod get_dft_method(const std::string &method_string);
 
 DFTMethod create_dft_method_from_definition(const MethodDefinition &def);
 
+/// The dispersion a method's definition already includes (e.g. "vv10" for
+/// wB97X-V), or empty for an unknown method or one without its own.
+std::string builtin_dispersion(const std::string &method);
+
 ankerl::unordered_dense::map<std::string, MethodDefinition>
 load_method_definitions(const std::string &filename);
 

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <ankerl/unordered_dense.h>
 #include <fmt/os.h>
 #include <occ/core/format_matrix.h>
@@ -11,6 +12,42 @@ namespace occ::elastic_fit {
 
 // FittingSettings conversion moved to main module to avoid circular
 // dependencies
+
+namespace {
+
+// The furthest computed pair: dimers beyond it have no energy to fit.
+double computed_pair_radius(const occ::crystal::CrystalDimers &dimers) {
+  double radius = 0.0;
+  for (const auto &dimer : dimers.unique_dimers)
+    if (dimer.interaction_energy() != 0.0)
+      radius = std::max(radius, dimer.nearest_distance());
+  return radius;
+}
+
+// Give each unit cell dimer the energies of the symmetry-unique dimer it is
+// equivalent to. The two lists are in different orders (and the unit cell
+// one may hold dimers the other lacks), so match them, not their positions.
+void map_unique_energies(const occ::crystal::CrystalDimers &symm,
+                         occ::crystal::CrystalDimers &uc) {
+  size_t unmatched = 0;
+  for (auto &dimer : uc.unique_dimers) {
+    auto it = std::find(symm.unique_dimers.begin(), symm.unique_dimers.end(),
+                        dimer);
+    if (it == symm.unique_dimers.end()) {
+      dimer.set_interaction_energy(0.0);
+      unmatched++;
+      continue;
+    }
+    dimer.set_interaction_energy(it->interaction_energy());
+    dimer.set_interaction_energies(it->interaction_energies());
+  }
+  if (unmatched > 0)
+    occ::log::warn("{} unit cell dimers match no symmetry-unique dimer and "
+                   "are left out of the fit",
+                   unmatched);
+}
+
+} // namespace
 
 ElasticFitter::ElasticFitter(const FittingSettings &settings)
     : m_settings(settings) {}
@@ -40,29 +77,11 @@ ElasticFitInput ElasticFitter::convert_elat_to_input(
   // Generate unit cell dimers and map energies
   const auto &symm_dimers = elat_data.lattice_energy_result.dimers;
 
-  // Determine radius from symmetry-unique dimers
-  double max_radius = 0.0;
-  for (const auto &dimer : symm_dimers.unique_dimers) {
-    double radius = dimer.nearest_distance();
-    if (radius > max_radius) {
-      max_radius = radius;
-    }
-  }
-
+  const double max_radius = computed_pair_radius(symm_dimers);
   occ::log::info("Converting elat data: using radius {:.3f} A", max_radius);
 
-  // Generate unit cell dimers
   auto uc_dimers = elat_data.crystal.unit_cell_dimers(max_radius);
-
-  // Map energies from symmetry-unique dimers to unit cell dimers
-  for (size_t i = 0; i < uc_dimers.unique_dimers.size(); i++) {
-    if (i < symm_dimers.unique_dimers.size()) {
-      double energy = symm_dimers.unique_dimers[i].interaction_energy();
-      uc_dimers.unique_dimers[i].set_interaction_energy(energy);
-      uc_dimers.unique_dimers[i].set_interaction_energies(
-          symm_dimers.unique_dimers[i].interaction_energies());
-    }
-  }
+  map_unique_energies(symm_dimers, uc_dimers);
 
   // Convert dimers to PairInput
   for (const auto &mol_pairs : uc_dimers.molecule_neighbors) {
@@ -102,22 +121,6 @@ std::unique_ptr<PotentialBase> ElasticFitter::create_potential_from_pair(
   const occ::Vec3 &rvec = pair.v_ab_com;
 
   switch (m_settings.potential_type) {
-  case PotentialType::MORSE: {
-    double D0 = -1.0 * adjusted_energy;
-    double h = std::pow(10, 13);
-    double conversion_factor = 1.6605388e-24 * std::pow(h, 2) * 6.0221418;
-    // Mass stored in g/mol, convert to kg/mol for calculation
-    double m = std::sqrt((mol_a.mass / 1000.0) * (mol_b.mass / 1000.0));
-    double k = m * conversion_factor; // kj/mol/angstrom^2
-    double alpha = std::sqrt(k / (2 * std::abs(D0)));
-
-    auto potential = std::make_unique<MorseWrapper>(D0, distance, alpha, rvec);
-
-    occ::log::debug("Added Morse potential: {} for pair at distance {:.4f}",
-                    potential->to_string(), distance);
-
-    return potential;
-  }
   case PotentialType::LJ: {
     double eps = -1.0 * adjusted_energy;
     auto potential = std::make_unique<LJWrapper>(eps, distance, rvec);
@@ -137,7 +140,6 @@ std::unique_ptr<PotentialBase> ElasticFitter::create_potential_from_pair(
 
 PES ElasticFitter::build_pes_from_input(const ElasticFitInput &input) {
   PES pes(input.volume, input.lattice_vectors);
-  pes.set_scale(m_settings.scale_factor);
   pes.set_temperature(m_settings.temperature);
 
   // Calculate energy shift
@@ -310,7 +312,6 @@ FittingResults ElasticFitter::fit_elastic_tensor(
 PES ElasticFitter::build_pes_from_elat_data(
     const occ::interaction::ElatResults &elat_data) {
   PES pes(elat_data.crystal);
-  pes.set_scale(m_settings.scale_factor);
   pes.set_temperature(m_settings.temperature);
 
   // Calculate energy shift
@@ -328,34 +329,13 @@ PES ElasticFitter::build_pes_from_elat_data(
   // symmetry-unique dimers
   const auto &symm_dimers = elat_data.lattice_energy_result.dimers;
 
-  // Determine radius from symmetry-unique dimers (max nearest_atom_distance)
-  double max_radius = 0.0;
-  for (const auto &dimer : symm_dimers.unique_dimers) {
-    double radius = dimer.nearest_distance();
-    if (radius > max_radius) {
-      max_radius = radius;
-    }
-  }
-
+  const double max_radius = computed_pair_radius(symm_dimers);
   occ::log::info(
       "Using radius {:.3f} A to generate unit cell dimers for elastic fitting",
       max_radius);
 
-  // Generate unit cell dimers using the determined radius
   auto uc_dimers = elat_data.crystal.unit_cell_dimers(max_radius);
-
-  // CRITICAL: Map energies from symmetry-unique dimers to unit cell dimers
-  // The unit cell dimers have unique_idx that should map to
-  // symm_dimers.unique_dimers
-  for (size_t i = 0; i < uc_dimers.unique_dimers.size(); i++) {
-    if (i < symm_dimers.unique_dimers.size()) {
-      // Copy energy from corresponding symmetry-unique dimer
-      double energy = symm_dimers.unique_dimers[i].interaction_energy();
-      uc_dimers.unique_dimers[i].set_interaction_energy(energy);
-      uc_dimers.unique_dimers[i].set_interaction_energies(
-          symm_dimers.unique_dimers[i].interaction_energies());
-    }
-  }
+  map_unique_energies(symm_dimers, uc_dimers);
 
   // Debug: count total dimers
   size_t total_uc_dimers = 0;
@@ -454,25 +434,6 @@ ElasticFitter::create_potential_from_dimer(const occ::core::Dimer &dimer,
                                            double adjusted_energy) const {
 
   switch (m_settings.potential_type) {
-  case PotentialType::MORSE: {
-    double D0 = -1.0 * adjusted_energy;
-    double h = std::pow(10, 13);
-    double conversion_factor = 1.6605388e-24 * std::pow(h, 2) * 6.0221418;
-    double mass_a = dimer.a().molar_mass();
-    double mass_b = dimer.b().molar_mass();
-    double m = std::sqrt(mass_a * mass_b);
-    double k = m * conversion_factor; // kj/mol/angstrom^2
-    double alpha = std::sqrt(k / (2 * std::abs(D0)));
-    double distance = dimer.center_of_mass_distance();
-    occ::Vec3 rvec = dimer.v_ab_com();
-
-    auto potential = std::make_unique<MorseWrapper>(D0, distance, alpha, rvec);
-
-    occ::log::debug("Added Morse potential: {} for dimer at distance {:.4f}",
-                    potential->to_string(), distance);
-
-    return potential;
-  }
   case PotentialType::LJ: {
     double eps = -1.0 * adjusted_energy;
     double distance = dimer.center_of_mass_distance();
@@ -567,11 +528,7 @@ std::vector<std::string>
 ElasticFitter::generate_gulp_potential_strings() const {
   std::vector<std::string> strings;
 
-  if (m_settings.potential_type == PotentialType::MORSE) {
-    strings.push_back("morse inter kjmol");
-  } else {
-    strings.push_back("lennard epsilon kjmol");
-  }
+  strings.push_back("lennard epsilon kjmol");
 
   return strings;
 }

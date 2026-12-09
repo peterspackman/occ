@@ -17,7 +17,8 @@ CLI::App *add_surface_cuts_subcommand(CLI::App &app) {
   cuts->add_option("crystal", config->filename, "input geometry file (crystal)")
       ->required();
 
-  cuts->add_option("--dmin", config->dmin, "Minimum interplanar spacing");
+  cuts->add_option("--dmin", config->dmin,
+                   "minimum interplanar spacing d (Angstrom)");
   cuts->add_option("--count", config->count, "Number of cuts");
   cuts->fallthrough();
   cuts->callback([config]() { run_surface_cuts_subcommand(*config); });
@@ -27,7 +28,9 @@ CLI::App *add_surface_cuts_subcommand(CLI::App &app) {
 void run_surface_cuts_subcommand(SurfaceCutsConfig config) {
   Crystal crystal = occ::io::load_crystal(config.filename);
   crystal::CrystalSurfaceGenerationParameters params;
-  params.d_min = config.dmin;
+  // the generator bounds 1/d: a smallest spacing is a largest 1/d
+  if (config.dmin > 0.0)
+    params.d_max = 1.0 / config.dmin;
   params.unique = true;
   auto surfaces = crystal::generate_surfaces(crystal, params);
   log::debug("Top {} surfaces", config.count);

@@ -73,7 +73,7 @@ OCC provides comprehensive functionality for ground-state single-point calculati
 ### GFN2-xTB
 
 OCC ships a native C++ implementation of the GFN2-xTB semi-empirical
-tight-binding method (Bannwarth, Ehlers, Grimme, *J. Chem. Theory Comput.*
+tight-binding method (Bannwarth, Ehlert, Grimme, *J. Chem. Theory Comput.*
 **15**, 1652 (2019), [doi:10.1021/acs.jctc.8b01176](https://doi.org/10.1021/acs.jctc.8b01176)).
 The implementation was developed with reference to Grimme's xTB and the
 [tblite](https://github.com/tblite/tblite) reference implementation
@@ -234,19 +234,49 @@ dependencies here.
 
 If you use the GFN2-xTB implementation, cite:
 
-- C. Bannwarth, S. Ehlers, S. Grimme,
+- C. Bannwarth, S. Ehlert, S. Grimme,
   *GFN2-xTB -- An Accurate and Broadly Parametrized Self-Consistent
   Tight-Binding Quantum Chemical Method with Multipole Electrostatics and
   Density-Dependent Dispersion Contributions*,
   J. Chem. Theory Comput. **15**, 1652-1671 (2019).
   [doi:10.1021/acs.jctc.8b01176](https://doi.org/10.1021/acs.jctc.8b01176)
-- E. Caldeweyher, S. Ehlers, S. Grimme et al.,
+- E. Caldeweyher, S. Ehlert, S. Grimme et al.,
   *A generally applicable atomic-charge dependent London dispersion
   correction*, J. Chem. Phys. **150**, 154122 (2019).
   [doi:10.1063/1.5090222](https://doi.org/10.1063/1.5090222)
 
 The OCC implementation of GFN2-xTB is independent of, but was developed
 with reference to, the [tblite](https://github.com/tblite/tblite) project.
+
+If you use the DFT-D4 dispersion correction (a `-d4` method), cite:
+
+- E. Caldeweyher, S. Ehlert, A. Hansen, H. Neugebauer, S. Spicher,
+  C. Bannwarth, S. Grimme,
+  *A generally applicable atomic-charge dependent London dispersion
+  correction*, J. Chem. Phys. **150**, 154122 (2019).
+  [doi:10.1063/1.5090222](https://doi.org/10.1063/1.5090222)
+
+and, for the functional's damping parameters, the paper the `doi` beside it
+in `share/dftd4/functionals.json` names (the 2019 paper above for most;
+for r2SCAN-D4, S. Ehlert et al., J. Chem. Phys. **154**, 061101 (2021), [doi:10.1063/5.0041008](https://doi.org/10.1063/5.0041008)).
+The parameters added since 2019 are those of the
+[dftd4](https://github.com/dftd4/dftd4) project.
+
+If you use the DFT-D3 dispersion correction (a `-d3` method, with
+Becke-Johnson damping), cite:
+
+- S. Grimme, J. Antony, S. Ehrlich, H. Krieg,
+  *A consistent and accurate ab initio parametrization of density functional
+  dispersion correction (DFT-D) for the 94 elements H-Pu*,
+  J. Chem. Phys. **132**, 154104 (2010).
+  [doi:10.1063/1.3382344](https://doi.org/10.1063/1.3382344)
+- S. Grimme, S. Ehrlich, L. Goerigk,
+  *Effect of the damping function in dispersion corrected density functional
+  theory*, J. Comput. Chem. **32**, 1456-1465 (2011).
+  [doi:10.1002/jcc.21759](https://doi.org/10.1002/jcc.21759)
+
+The damping parameters are those of the
+[s-dftd3](https://github.com/dftd3/simple-dftd3) project.
 
 If you use the openCOSMO-RS solvation model (`occ cosmo-rs`, or
 `occ cg --solvation-model cosmo-rs`), cite:

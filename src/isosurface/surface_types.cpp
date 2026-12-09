@@ -119,8 +119,8 @@ ankerl::unordered_dense::map<std::string, PropertyKind> name_to_property{
     {"di", PropertyKind::Dint},
     {"d_i", PropertyKind::Dint},
 
-    {"de", PropertyKind::Dint},
-    {"d_e", PropertyKind::Dint},
+    {"de", PropertyKind::Dext},
+    {"d_e", PropertyKind::Dext},
 
     {"di_norm", PropertyKind::Dint_norm},
     {"d_i_norm", PropertyKind::Dint_norm},

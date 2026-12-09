@@ -80,8 +80,32 @@ NudgedElasticBand::NudgedElasticBand(const core::Molecule &reactant,
     m_x.push_back((1.0 - t) * x0 + t * x1);
   }
   m_energy = Vec::Zero(m + 1);
-  if (settings.idpp)
+  if (settings.idpp) {
+    // A straight line between endpoints related by a symmetric motion (HCN to
+    // HNC, all on one axis) has pair forces along that line only, so the
+    // pair potential could never move atoms around each other. A small fixed
+    // displacement of the interior images breaks that symmetry.
+    for (int k = 1; k < m; k++)
+      for (int a = 0; a < m_x[k].cols(); a++)
+        for (int c = 0; c < 3; c++)
+          m_x[k](c, a) += 0.02 * std::sin(1.0 + 7.0 * k + 3.0 * a + 1.7 * c);
     interpolate_idpp();
+  }
+  // Atoms on top of each other in the starting band: the optimisation would
+  // only drive them through each other (and the method's SCF to nonsense).
+  for (int k = 1; k < m; k++) {
+    const Mat d = distances(m_x[k]);
+    for (int i = 0; i < d.rows(); i++)
+      for (int j = i + 1; j < d.cols(); j++)
+        if (d(i, j) < 0.5 * occ::units::ANGSTROM_TO_BOHR)
+          throw std::runtime_error(fmt::format(
+              "NEB: image {} of the interpolated path puts atoms {} and {} "
+              "{:.2f} Angstrom apart; the straight path between the "
+              "endpoints passes atoms through each other. Give an "
+              "intermediate structure or endpoints that are not related by "
+              "a motion along one line",
+              k, i + 1, j + 1, d(i, j) * occ::units::BOHR_TO_ANGSTROM));
+  }
 }
 
 // Relax the straight line on the pair potential whose target distances

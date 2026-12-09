@@ -234,24 +234,30 @@ void WolfSum::compute_wolf_energies(const crystal::Crystal &crystal) {
 
 double WolfSum::compute_correction(
     const std::vector<double> &charge_energies,
-    const std::vector<CEEnergyComponents> &model_energies) const {
+    const std::vector<CEEnergyComponents> &model_energies,
+    const crystal::CrystalDimers &dimers) const {
 
+  // Point-charge energy with the neighbours whose model energies are in the
+  // lattice sum, weighted by how often each unique dimer occurs, as that sum
+  // is. The model's own Coulomb for those pairs stays in the lattice sum.
   double ecoul_real = 0.0;
-  double ecoul_exact_real = 0.0;
-  double ecoul_self = 0.0;
-
-  for (size_t i = 0; i < charge_energies.size(); i++) {
-    if (model_energies[i].is_computed) {
-      ecoul_exact_real += 0.5 * model_energies[i].coulomb_kjmol();
-      ecoul_real += 0.5 * charge_energies[i] * units::AU_TO_KJ_PER_MOL;
+  for (const auto &neighbors : dimers.molecule_neighbors) {
+    for (const auto &[dimer, unique_idx] : neighbors) {
+      if (model_energies[unique_idx].is_computed)
+        ecoul_real +=
+            0.5 * charge_energies[unique_idx] * units::AU_TO_KJ_PER_MOL;
     }
   }
 
+  double ecoul_self = 0.0;
   for (double self_energy : m_charge_self_energies) {
     ecoul_self += self_energy * units::AU_TO_KJ_PER_MOL;
   }
 
-  return (m_total_energy - ecoul_self - ecoul_real + ecoul_exact_real);
+  occ::log::debug("Wolf: total {:.3f}, intramolecular {:.3f}, computed "
+                  "pairs {:.3f} kJ/mol",
+                  m_total_energy, ecoul_self, ecoul_real);
+  return m_total_energy - ecoul_self - ecoul_real;
 }
 
 } // namespace occ::interaction

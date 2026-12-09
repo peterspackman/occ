@@ -33,22 +33,18 @@ constexpr int MAX_SUPPORTED_RANK = 10;
 std::vector<std::pair<std::string, std::string>>
 split_element_value_pairs(const std::string &flag,
                           const std::vector<std::string> &tokens) {
+  // each value is <element>=<value>, or several joined by commas; one value
+  // per flag, so a following positional (the wavefunction) is never taken
   std::vector<std::pair<std::string, std::string>> pairs;
-  for (size_t i = 0; i < tokens.size();) {
-    const auto eq = tokens[i].find('=');
-    if (eq != std::string::npos) {
-      pairs.emplace_back(tokens[i].substr(0, eq), tokens[i].substr(eq + 1));
-      i += 1;
-      continue;
+  for (const auto &token : tokens) {
+    for (const auto &item : occ::util::tokenize(token, ",")) {
+      const auto eq = item.find('=');
+      if (eq == std::string::npos)
+        throw CLI::ValidationError(
+            flag, fmt::format("'{}' should be <element>=<value>, e.g. {} H=0.35",
+                              item, flag));
+      pairs.emplace_back(item.substr(0, eq), item.substr(eq + 1));
     }
-    if (i + 1 >= tokens.size()) {
-      throw CLI::ValidationError(
-          flag, fmt::format("'{}' has no value; expected '{}=<value>' or "
-                            "'{} <element> <value>'",
-                            tokens[i], tokens[i], flag));
-    }
-    pairs.emplace_back(tokens[i], tokens[i + 1]);
-    i += 2;
   }
   return pairs;
 }
@@ -195,11 +191,11 @@ CLI::App *add_dma_subcommand(CLI::App &app) {
            }
          },
          "site radius in Angstrom for an element, repeatable: "
-         "--atom-radius H=0.35 --atom-radius C=0.65 "
-         "(--atom-radius H 0.35 C 0.65 also accepted)")
-      ->expected(-1)
-      ->allow_extra_args()
-      ->type_name("<El>=<Angstrom>");
+         "--atom-radius H=0.35 --atom-radius C=0.65 (or H=0.35,C=0.65)")
+      ->expected(1)
+      ->type_name("<El>=<Angstrom>")
+      ->multi_option_policy(CLI::MultiOptionPolicy::TakeAll)
+      ->allow_extra_args(false);
 
   dma->add_option_function<std::vector<std::string>>(
          "--atom-limit",
@@ -218,11 +214,11 @@ CLI::App *add_dma_subcommand(CLI::App &app) {
            }
          },
          "maximum rank for an element, repeatable: --atom-limit H=1 "
-         "--atom-limit C=4 (--atom-limit H 1 C 4 also accepted). Clamped to "
-         "--max-rank")
-      ->expected(-1)
-      ->allow_extra_args()
-      ->type_name("<El>=<rank>");
+         "--atom-limit C=4 (or H=1,C=4). Clamped to --max-rank")
+      ->expected(1)
+      ->type_name("<El>=<rank>")
+      ->multi_option_policy(CLI::MultiOptionPolicy::TakeAll)
+      ->allow_extra_args(false);
 
   // --- input transform ------------------------------------------------
   dma->add_option_function<std::vector<double>>(

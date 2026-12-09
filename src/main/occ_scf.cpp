@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <CLI/Config.hpp>
 #include <CLI/Formatter.hpp>
 #include <filesystem>
@@ -11,8 +12,8 @@
 #include <occ/driver/geometry_optimization.h>
 #include <occ/driver/neb.h>
 #include <occ/driver/single_point.h>
+#include <occ/driver/vibrational_analysis.h>
 #include <occ/interaction/pair_energy.h>
-#include <occ/io/cifparser.h>
 #include <occ/io/crystal_json.h>
 #include <occ/qm/io/fchkwriter.h>
 #include <occ/qm/io/gaussian_input_file.h>
@@ -38,6 +39,8 @@ void read_input_file(const std::string &filename, OccInput &config) {
   occ::timing::stop(occ::timing::category::io);
   auto path = fs::path(filename);
   std::string ext = path.extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
   occ::log::debug("Attempting to read input from {}, file extension = {}",
                   filename, ext);
   if (!fs::exists(path))
@@ -55,16 +58,9 @@ void read_input_file(const std::string &filename, OccInput &config) {
     occ::io::XyzFileReader xyz(filename);
     xyz.update_occ_input(config);
   } else if (ext == ".cif") {
-    occ::log::debug("Detected CIF input");
-    occ::io::CifParser cif;
-    auto crystal = cif.parse_crystal_from_file(filename);
-    if (!crystal)
-      throw std::runtime_error(fmt::format("Could not parse crystal: {}",
-                                           cif.failure_description()));
-    config.crystal.asymmetric_unit = (*crystal).asymmetric_unit();
-    config.crystal.unit_cell = (*crystal).unit_cell();
-    config.crystal.space_group = (*crystal).space_group();
-    config.driver.driver = "crystal";
+    throw std::runtime_error(
+        "occ scf takes a molecule, not a crystal: for a CIF use occ elat, "
+        "occ cg or occ tb");
   } else {
     throw std::runtime_error("unknown file type");
   }
@@ -124,11 +120,13 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
   input_option->check(CLI::ExistingFile);
   input_option->required();
 
-  scf->add_option("method_name,--method", config->method.name, "method name");
-  scf->add_option("basis_name,--basis", config->basis.name, "basis set name");
+  auto *method_option = scf->add_option("method_name,--method",
+                                        config->method.name, "method name");
+  auto *basis_option = scf->add_option("basis_name,--basis", config->basis.name,
+                                       "basis set name");
   // electronic
-  scf->add_option("-c,--charge", config->electronic.charge,
-                  "system net charge");
+  auto *charge_option = scf->add_option("-c,--charge", config->electronic.charge,
+                                        "system net charge");
 
   scf->add_option("-o,--output", config->output.formats, "output formats");
 
@@ -212,8 +210,9 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
 
   scf->add_option("--df-max-memory", config->method.df_max_memory_gb,
                   "memory in GiB for the stored 3-centre DF integrals "
-                  "(default: 0.5); under --ri auto, exact exchange switches "
-                  "to COSX when they do not fit")
+                  "(default: an eighth of physical memory, 0.5-8); under "
+                  "--ri auto, exact exchange switches to COSX when they do "
+                  "not fit")
       ->check(CLI::NonNegativeNumber)
       ->group(gDF);
 
@@ -312,9 +311,11 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
                   "df/thc use --ri-basis, else a matched correlation aux is "
                   "chosen.")
       ->group(gCC);
-  scf->add_option("--ccsd-frozen-core", config->method.ccsd_frozen_core,
-                  "CCSD(T) frozen core orbitals: -1 auto (chemical core, "
-                  "default), 0 all-electron, N freeze N lowest")
+  scf->add_option("--frozen-core,--ccsd-frozen-core",
+                  config->method.ccsd_frozen_core,
+                  "MP2 and CCSD(T) frozen core orbitals: -1 auto (chemical "
+                  "core less any ECP, default), 0 all-electron, N freeze N "
+                  "lowest")
       ->group(gCC);
   scf->add_flag("--density", config->method.correlated_density,
                 "mp2 / ccsd / ccsd(t): compute the correlated one-particle "
@@ -384,23 +385,21 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
   // Optimization convergence criteria
   scf->add_option("--opt-gradient-max,--opt_gradient_max",
                   config->optimization.gradient_max,
-                  "Maximum internal-coordinate gradient for convergence "
-                  "(Ha/Bohr, Ha/rad for angles)")
+                  "Convergence: largest per-atom Cartesian gradient norm "
+                  "(Ha/Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-gradient-rms,--opt_gradient_rms",
                   config->optimization.gradient_rms,
-                  "RMS internal-coordinate gradient for convergence "
-                  "(Ha/Bohr, Ha/rad for angles)")
+                  "Convergence: RMS of the per-atom Cartesian gradient norms "
+                  "(Ha/Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-step-max,--opt_step_max",
                   config->optimization.step_max,
-                  "Maximum internal-coordinate step for convergence "
-                  "(Bohr, rad for angles)")
+                  "Convergence: largest per-atom Cartesian step (Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-step-rms,--opt_step_rms",
                   config->optimization.step_rms,
-                  "RMS internal-coordinate step for convergence "
-                  "(Bohr, rad for angles)")
+                  "Convergence: RMS of the per-atom Cartesian steps (Bohr)")
       ->group(gOpt);
   scf->add_option("--opt-energy-change,--opt_energy_change",
                   config->optimization.energy_change,
@@ -492,7 +491,7 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
       ->group(gNeb);
   scf->add_flag("--frequencies,--freq",
                 config->optimization.compute_frequencies,
-                "Compute vibrational frequencies after geometry optimization")
+                "Compute vibrational frequencies (after optimisation with --driver opt, otherwise at the input geometry)")
       ->group(gOpt);
   scf->add_option("--hessian-method,--hessian_method",
                   config->optimization.hessian_method,
@@ -500,30 +499,55 @@ CLI::App *add_scf_subcommand(CLI::App &app) {
                   "else finite differences), analytic, or fd")
       ->check(CLI::IsMember({"auto", "analytic", "fd"}))
       ->group(gOpt);
-  scf->add_flag("--project-tr-rot,--project_tr_rot",
+  scf->add_flag("--project-tr-rot,--project_tr_rot,!--no-project-tr-rot",
                 config->optimization.project_tr_rot,
                 "Project translations and rotations out of the Hessian "
-                "(always on with a solvent)")
+                "(default on; always on with a solvent)")
       ->group(gOpt);
 
-  scf->callback([config, driver_opt]() {
-    run_scf_subcommand(*config, driver_opt->count() > 0);
+  scf->callback([=]() {
+    ScfCommandLine given;
+    given.driver = driver_opt->count() > 0;
+    given.method = method_option->count() > 0;
+    given.basis = basis_option->count() > 0;
+    given.charge = charge_option->count() > 0;
+    given.multiplicity = multiplicity_option->count() > 0;
+    run_scf_subcommand(*config, given);
   });
   return scf;
 }
 
-void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
+// --freq without --driver opt: frequencies where the structure is, which is
+// only meaningful if it is already a stationary point.
+void frequencies_at_input_geometry(const OccInput &config,
+                                   const Wavefunction &wfn) {
+  if (!config.optimization.compute_frequencies)
+    return;
+  occ::log::warn("Frequencies at the input geometry, which was not "
+                 "optimised: use --driver opt for a minimum");
+  driver::vibrational_analysis(config, wfn, driver::vibrational_config(config));
+}
+
+void run_scf_subcommand(occ::io::OccInput config, ScfCommandLine given) {
 
   occ::main::print_header();
 
   occ::timing::start(occ::timing::category::io);
 
   config.name = config.filename;
-  // An explicit --driver beats the one named in the input file
-  const std::string cli_driver = config.driver.driver;
+  // What was given on the command line beats what the input file names
+  const occ::io::OccInput cli = config;
   read_input_file(config.filename, config);
-  if (driver_from_cli)
-    config.driver.driver = cli_driver;
+  if (given.driver)
+    config.driver.driver = cli.driver.driver;
+  if (given.method)
+    config.method.name = cli.method.name;
+  if (given.basis)
+    config.basis.name = cli.basis.name;
+  if (given.charge)
+    config.electronic.charge = cli.electronic.charge;
+  if (given.multiplicity)
+    config.electronic.multiplicity = cli.electronic.multiplicity;
   if (config.filename.empty()) {
     config.filename = config.name;
   }
@@ -539,23 +563,37 @@ void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
     auto result = driver::nudged_elastic_band(config);
     if (result.transition_state)
       write_output_files(config, *result.transition_state);
-  } else if (config.driver.driver == "ts") {
-    config.optimization.transition_state = true;
-    auto [wfn, vib_modes] =
-        driver::geometry_optimization_with_frequencies(config, true);
+  } else if (config.driver.driver == "ts" || config.driver.driver == "opt") {
+    config.optimization.transition_state = config.driver.driver == "ts";
+    const bool freq = config.optimization.transition_state ||
+                      config.optimization.compute_frequencies;
+    bool converged = false;
+    auto [wfn, vib_modes] = driver::geometry_optimization_with_frequencies(
+        config, freq, {}, &converged);
     write_output_files(config, wfn);
-  } else if (config.driver.driver == "opt") {
-    if (config.optimization.compute_frequencies) {
-      auto [wfn, vib_modes] = driver::geometry_optimization_with_frequencies(config, true);
-      write_output_files(config, wfn);
-    } else {
-      Wavefunction wfn = driver::geometry_optimization(config);
-      write_output_files(config, wfn);
+    if (converged && !config.solvent.solvent_name.empty()) {
+      // the solvation free energy at the optimised geometry: one more SCF,
+      // in the gas phase
+      OccInput gas = config;
+      gas.solvent.solvent_name.clear();
+      gas.geometry.set_molecule(occ::core::Molecule(wfn.atoms));
+      const double esolv =
+          wfn.energy.total - occ::driver::single_point(gas).energy.total;
+      occ::log::info("{:-<72s}", "Solvation free energy at the optimised "
+                                 "geometry (SMD)  ");
+      occ::log::info("dG(solv)    = {:20.12f} Hartree", esolv);
+      occ::log::info("            = {:20.12f} kJ/mol",
+                     esolv * occ::units::AU_TO_KJ_PER_MOL);
     }
+    // the last geometry and wavefunction are written, but it is a failure
+    if (!converged)
+      throw std::runtime_error("The optimisation did not converge; the last "
+                               "geometry and wavefunction were written");
   } else if (config.driver.driver == "grad" ||
              config.driver.driver == "gradient") {
     auto [wfn, gradient] = driver::energy_and_gradient(config);
     write_output_files(config, wfn);
+    frequencies_at_input_geometry(config, wfn);
   } else {
     // store solvent name so we can do an unsolvated calculation first
     std::string stored_solvent_name = config.solvent.solvent_name;
@@ -585,6 +623,9 @@ void run_scf_subcommand(occ::io::OccInput config, bool driver_from_cli) {
       occ::log::info("            = {:20.12f} kcal/mol",
                      esolv * occ::units::AU_TO_KCAL_PER_MOL);
       write_output_files(config, wfn2);
+      frequencies_at_input_geometry(config, wfn2);
+    } else {
+      frequencies_at_input_geometry(config, wfn);
     }
   }
 }

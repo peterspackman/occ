@@ -8,6 +8,7 @@
 #include <occ/qm/cc/einsum.h>
 #include <occ/qm/cc/integrals.h>
 #include <occ/qm/cc/laplace.h>
+#include <occ/qm/frozen_core.h>
 #include <occ/qm/cc/thc.h>
 #include <occ/qm/cc/thc_mp2.h>
 #include <occ/qm/correlation/mp2.h>
@@ -717,4 +718,19 @@ TEST_CASE("einsum and transpose match explicit loops", "[cc][einsum]") {
     REQUIRE_THROWS(einsum<4>("ijab,ib->ijab", t2, t1)); // batch label
     REQUIRE_THROWS(einsum<2>("ijab,ab->ij", t2, t1));   // unequal sum dims
   }
+}
+
+TEST_CASE("Frozen core counts the chemical core less ECP electrons",
+          "[cc][frozen-core]") {
+  using occ::qm::frozen_core_orbitals;
+  REQUIRE(frozen_core_orbitals(1) == 0);
+  REQUIRE(frozen_core_orbitals(8) == 1);
+  REQUIRE(frozen_core_orbitals(17) == 5);
+  REQUIRE(frozen_core_orbitals(26) == 9);
+  REQUIRE(frozen_core_orbitals(38) == 18);
+  // def2 Sr: a 28-electron ECP replaces 14 of its 18 core orbitals
+  REQUIRE(frozen_core_orbitals(38, 28) == 4);
+  // an ECP larger than the chemical core leaves nothing to freeze
+  REQUIRE(frozen_core_orbitals(55, 46) == 11);
+  REQUIRE(frozen_core_orbitals(19, 28) == 0);
 }

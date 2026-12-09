@@ -9,7 +9,15 @@
 
 namespace occ::main {
 
+namespace {
+bool header_enabled{true};
+}
+
+void set_header_enabled(bool enabled) { header_enabled = enabled; }
+
 void print_header() {
+  if (!header_enabled)
+    return;
   const std::string xc_version_string{XC_VERSION};
   const auto eigen_version_string =
       fmt::format("{}.{}.{}", EIGEN_WORLD_VERSION, EIGEN_MAJOR_VERSION,
@@ -34,7 +42,7 @@ void print_header() {
 
 a library and program for quantum chemistry
 
-copyright (C) 2020-2024 Peter Spackman 
+copyright (C) 2020-2026 Peter Spackman 
 
 this version of occ makes use of the following third party libraries:
 

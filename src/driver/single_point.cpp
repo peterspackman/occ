@@ -3,6 +3,7 @@
 #include <occ/core/data_directory.h>
 #include <occ/dft/dft.h>
 #include <occ/disp/d4.h>
+#include <occ/driver/dispersion_setup.h>
 #include <occ/driver/acceleration.h>
 #include <occ/driver/correlation.h>
 #include <occ/driver/method_parser.h>
@@ -152,18 +153,18 @@ Wavefunction run_method(Molecule &m, const occ::gto::AOBasis &basis,
   // Add dispersion correction if specified via method string or --xdm flag
   bool use_xdm = (method_spec.dispersion == "xdm") || config.dispersion.evaluate_correction;
   bool use_d4 = (method_spec.dispersion == "d4");
+  bool use_d3 = (method_spec.dispersion == "d3");
 
-  if (use_d4 || use_xdm) {
-    if (use_d4) {
+  if (use_d4 || use_d3 || use_xdm) {
+    if (use_d3) {
+      const double e_disp =
+          d3_energy_and_gradient(m.atoms(), method_spec.base_method).first;
+      log::info("D3(BJ) dispersion correction:    {: 20.12f}", e_disp);
+      e += e_disp;
+      log::info("Dispersion-corrected energy:     {: 20.12f}", e);
+    } else if (use_d4) {
       occ::disp::D4Dispersion disp(m.atoms(), occ::disp::RefqMode::DFT);
-      try {
-        disp.set_functional(method_spec.base_method);
-      } catch (const std::exception &ex) {
-        log::warn("D4 parameters not found for functional '{}' ({}), "
-                  "using default PBE parameters",
-                  method_spec.base_method, ex.what());
-        disp.set_functional("pbe");
-      }
+      set_d4_functional(disp, method_spec.base_method);
       disp.set_charges_eeq(static_cast<double>(config.electronic.charge));
       double e_disp = disp.energy();
       log::info("D4 dispersion correction:        {: 20.12f}", e_disp);
@@ -296,6 +297,7 @@ Wavefunction run_mp2_method(const Wavefunction &scf_wfn,
   opts.thc_c_isdf = config.method.mp2_thc_c_isdf;
   opts.thc_isdf_method = config.method.mp2_thc_method;
   opts.laplace_points = config.method.mp2_laplace_points;
+  opts.n_frozen = config.method.ccsd_frozen_core;
   if (config.method.correlated_density ||
       config.method.correlated_density_local)
     return correlated_density_wavefunction(scf_wfn, opts, config);
@@ -351,6 +353,16 @@ single_point_driver(const OccInput &config,
   }
 
   auto method_kind = method_kind_from_string(config.method.name);
+  if (const auto spec = parse_method_string(config.method.name);
+      method_kind == MethodKind::DFT || method_kind == MethodKind::HF)
+    check_dispersion_parameters(m.atoms(), spec.dispersion, spec.base_method);
+  if ((method_kind == MethodKind::MP2 || method_kind == MethodKind::CCSD ||
+       method_kind == MethodKind::CCSD_T) &&
+      !parse_method_string(config.method.name).dispersion.empty())
+    throw std::runtime_error(
+        "No dispersion correction for correlated methods: there are no D4 or "
+        "XDM parameters for them, and the correlation energy already "
+        "includes dispersion");
 
   // Methods with their own internal basis (GFN2-xTB) skip the AO basis load.
   if (method_kind == MethodKind::GFN2) {

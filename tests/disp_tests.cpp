@@ -302,3 +302,13 @@ TEST_CASE("native d3-bj dispersion", "[disp][native][d3]") {
     REQUIRE((grad - fd).cwiseAbs().maxCoeff() < 1e-9);
   }
 }
+
+TEST_CASE("native d4: published parameters only", "[disp][native]") {
+  std::vector<occ::core::Atom> atoms{{8, 0.0, 0.0, 0.0}, {1, 0.0, 1.43, 1.1}};
+  occ::disp::D4Dispersion d4(atoms, occ::disp::RefqMode::DFT);
+  // r2SCAN-D4 (Ehlert et al. 2021), added from the dftd4 parameter set
+  REQUIRE_NOTHROW(d4.set_functional("r2scan"));
+  // no published D4 parameters: an error, not another functional's
+  REQUIRE_THROWS(d4.set_functional("m062x"));
+  REQUIRE_THROWS(d4.set_functional("lda"));
+}

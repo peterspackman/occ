@@ -161,7 +161,9 @@ void ContinuumSolvationModel::write_surface_file(const std::string &filename) {
   auto output = fmt::output_file(filename, fmt::file::WRONLY | O_TRUNC |
                                                fmt::file::CREATE);
   const auto &surf = m_engine.es_cavity();
-  output.print("{}\natom_idx x y z area q asc\n", surf.areas.rows());
+  // phi: the solute's electrostatic potential at the point; asc: the
+  // apparent surface charge there
+  output.print("{}\natom_idx x y z area phi asc\n", surf.areas.rows());
   for (int i = 0; i < surf.areas.rows(); i++) {
     output.print(
         "{:4d} {:12.6f} {:12.6f} {:12.6f} {:12.6f} {:12.8f} {:12.8f}\n",

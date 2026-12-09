@@ -11,6 +11,7 @@
 #include <occ/crystal/subgroup.h>
 #include <occ/crystal/surface.h>
 #include <occ/io/cifparser.h>
+#include <occ/io/load_geometry.h>
 
 namespace occ::lua_bindings {
 
@@ -469,6 +470,26 @@ void register_crystal(lua_State *L) {
           +[](const std::string &filename) {
             occ::io::CifParser parser;
             return parser.parse_crystal_from_file(filename).value();
+          })
+      // every structure in a file: one entry per CIF data block, each
+      // {name=, index=, crystal=} or {name=, index=, error=}
+      .addFunction(
+          "crystals_from_file",
+          +[](const std::string &filename, lua_State *S) {
+            lb::LuaRef table = lb::newTable(S);
+            int i = 1;
+            occ::io::for_each_crystal_block(
+                filename, [&](occ::io::CrystalBlock &&block) {
+                  lb::LuaRef entry = lb::newTable(S);
+                  entry["name"] = block.name;
+                  entry["index"] = block.index;
+                  if (block.crystal)
+                    entry["crystal"] = std::move(*block.crystal);
+                  else
+                    entry["error"] = block.error;
+                  table[i++] = entry;
+                });
+            return table;
           })
       .addFunction(
           "crystal_from_cif_string",

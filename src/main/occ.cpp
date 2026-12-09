@@ -6,6 +6,7 @@
 #include <occ/core/parallel.h>
 #include <occ/core/timings.h>
 #include <occ/core/version.h>
+#include <occ/main/version.h>
 #include <occ/main/occ_cg.h>
 #include <occ/main/occ_compack.h>
 #include <occ/main/occ_cube.h>
@@ -42,8 +43,8 @@ int main(int argc, char *argv[]) {
   app.set_version_flag("--version",
                        fmt::format("occ {}", occ::version_string()));
 
-  auto *threads_option = app.add_flag_function(
-      "--threads{1}",
+  auto *threads_option = app.add_option_function<int>(
+      "--threads",
       [](int num_threads) {
         occ::parallel::set_num_threads(std::max(1, num_threads));
       },
@@ -119,7 +120,11 @@ int main(int argc, char *argv[]) {
   app.require_subcommand();
 
   // subcommands whose output is the point, with nothing around it
+#ifdef OCC_HAVE_LUA
+  const std::vector<CLI::App *> without_banner{view, lua};
+#else
   const std::vector<CLI::App *> without_banner{view};
+#endif
   auto show_banner = [&] {
     if (banner_option->count() > 0)
       return banner;
@@ -129,6 +134,7 @@ int main(int argc, char *argv[]) {
 
   // identify the build in every log, so any output can be traced to a commit
   app.parse_complete_callback([&] {
+    occ::main::set_header_enabled(show_banner());
     if (show_banner())
       occ::log::info("occ {}", occ::version_string());
   });

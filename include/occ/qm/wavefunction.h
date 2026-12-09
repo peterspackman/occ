@@ -90,13 +90,11 @@ struct Wavefunction {
   Vec nuclear_charges() const { return  nuclear_charges(atomic_numbers());}
   Vec nuclear_charges(const IVec& nums) const {
     Vec atomic_prop = nums.cast<double>();
-    if (basis.have_ecps()) {
-      // set nuclear charges to include ecp
-      const auto &ecp_electrons = basis.ecp_electrons();
-      for (int i = 0; i < atoms.size(); i++) {
-        atomic_prop(i) -= ecp_electrons[i];
-      }
-    }
+    // less any core electrons the basis leaves out: an ECP's, or those of a
+    // valence-only method (GFN2-xTB)
+    const auto &ecp_electrons = basis.ecp_electrons();
+    for (int i = 0; i < atoms.size() && i < ecp_electrons.size(); i++)
+      atomic_prop(i) -= ecp_electrons[i];
     return atomic_prop;
   }
   inline int n_alpha() const { return mo.n_alpha; }

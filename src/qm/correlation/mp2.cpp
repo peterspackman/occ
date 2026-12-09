@@ -3,6 +3,7 @@
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
 #include <occ/core/timings.h>
+#include <occ/qm/frozen_core.h>
 #include <occ/qm/correlation/df_integrals.h>
 #include <occ/qm/correlation/mp2.h>
 #include <occ/qm/integral_engine.h>
@@ -108,29 +109,9 @@ MP2::MP2(const AOBasis &basis, const AOBasis &aux_basis,
 }
 
 void MP2::set_frozen_core_auto() {
-  constexpr int scandium_z = 21;
-  constexpr int sodium_z = 11;
-  constexpr int lithium_z = 3;
-  constexpr int core_orbitals_sc_and_above = 9;
-  constexpr int core_orbitals_na_ar = 5;
-  constexpr int core_orbitals_li_ne = 1;
-
-  const auto &atoms = m_mo_engine->ao_engine().aobasis().atoms();
-  size_t frozen_count = 0;
-
-  for (const auto &atom : atoms) {
-    int z = atom.atomic_number;
-    if (z >= scandium_z) {
-      frozen_count += core_orbitals_sc_and_above;
-    } else if (z >= sodium_z) {
-      frozen_count += core_orbitals_na_ar;
-    } else if (z >= lithium_z) {
-      frozen_count += core_orbitals_li_ne;
-    }
-  }
-
+  const size_t frozen_count = static_cast<size_t>(
+      occ::qm::frozen_core_orbitals(m_mo_engine->ao_engine().aobasis()));
   m_n_frozen_core = std::min(frozen_count, n_occupied() - 1);
-
   occ::log::debug("Automatic frozen core: {} orbitals", m_n_frozen_core);
 }
 

@@ -22,7 +22,6 @@ using occ::main::LinearSolverType;
 using occ::main::LJ_AWrapper;
 
 using occ::main::LJWrapper;
-using occ::main::MorseWrapper;
 using occ::main::PES;
 using occ::main::PotentialType;
 
@@ -156,7 +155,6 @@ convert_to_fitting_settings(const occ::main::EFSettings &ef_settings) {
   settings.potential_type = ef_settings.potential_type;
   settings.include_positive = ef_settings.include_positive;
   settings.max_to_zero = ef_settings.max_to_zero;
-  settings.scale_factor = ef_settings.scale_factor;
   settings.temperature = ef_settings.temperature;
   settings.gulp_scale = ef_settings.gulp_scale;
   settings.solver_type = ef_settings.solver_type;
@@ -168,20 +166,6 @@ convert_to_fitting_settings(const occ::main::EFSettings &ef_settings) {
   return settings;
 }
 
-inline PotentialType
-determine_potential_type(const std::string &user_preference) {
-  if (!user_preference.empty()) {
-    if (user_preference == "morse")
-      return PotentialType::MORSE;
-    if (user_preference == "lj")
-      return PotentialType::LJ;
-  }
-  occ::log::debug("Unrecognised user preference '{}' for potential type",
-                  user_preference);
-  occ::log::debug("Options are 'morse' or 'lj'"); // TODO: make generic
-  occ::log::info("Using default potential type (Lennard-Jones)");
-  return PotentialType::LJ;
-}
 
 inline LinearSolverType
 determine_solver_type(const std::string &user_preference) {
@@ -232,8 +216,6 @@ inline occ::Vec3 determine_mp_shifts(const std::vector<double> &shifts_raw) {
 inline void analyse_elat_results(const occ::main::EFSettings &settings) {
   // Set up fitting configuration first
   occ::main::EFSettings updated_settings = settings;
-  updated_settings.potential_type =
-      determine_potential_type(settings.potential_type_str);
   updated_settings.solver_type =
       determine_solver_type(settings.solver_type_str);
   updated_settings.shrinking_factors =
@@ -243,11 +225,7 @@ inline void analyse_elat_results(const occ::main::EFSettings &settings) {
   occ::elastic_fit::FittingSettings fitting_settings =
       convert_to_fitting_settings(updated_settings);
 
-  std::string type_name =
-      (fitting_settings.potential_type == PotentialType::MORSE)
-          ? "Morse"
-          : "Lennard-Jones";
-  occ::log::info("Using {} potential", type_name);
+  occ::log::info("Using Lennard-Jones potential");
 
   occ::elastic_fit::ElasticFitter fitter(fitting_settings);
   occ::elastic_fit::FittingResults results;
@@ -332,12 +310,6 @@ CLI::App *add_elastic_fit_subcommand(CLI::App &app) {
 
   elastic_fit->add_option("-o,--out", config->output_file,
                           "Output filename for elastic tensor");
-
-  elastic_fit->add_option("-s,--scale", config->scale_factor,
-                          "Factor to scale alpha by.");
-
-  elastic_fit->add_option("-p,--potential", config->potential_type_str,
-                          "Potential type to fit to. Either 'morse' or 'lj'.");
 
   elastic_fit->add_option("-g,--gulp-file", config->gulp_file,
                           "Write coarse grained crystal as a GULP input file.");

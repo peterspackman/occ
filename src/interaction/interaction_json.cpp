@@ -97,6 +97,11 @@ void write_elat_json(const std::string& filename, const ElatResults& results) {
 
   const auto& crystal = results.crystal;
   const auto& dimers = results.lattice_energy_result.dimers;
+  // the radius the dimers were generated with: reading the file back
+  // regenerates them, and their unique indices, from it
+  j["radius"] = dimers.radius;
+  j["lattice_energy"] = results.lattice_energy_result.lattice_energy;
+  j["units"] = "kJ/mol";
   const auto& uc_atoms = crystal.unit_cell_atoms();
 
   auto dimer_labeller = SymmetryDimerLabeller(crystal);

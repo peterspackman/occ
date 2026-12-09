@@ -1,7 +1,11 @@
 #include "test_utils.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
+#include <occ/isosurface/isosurface.h>
+#include <occ/isosurface/void.h>
+#include <occ/isosurface/point_functors.h>
 #include <occ/isosurface/volume_calculator.h>
+#include <occ/slater/slaterbasis.h>
 #include <occ/qm/io/moldenreader.h>
 #include <occ/qm/wavefunction.h>
 #include <occ/core/molecule.h>
@@ -383,4 +387,55 @@ TEST_CASE("VolumeCalculator MO amplitude and density", "[volume_calculator][mo]"
   auto density = calc.compute_volume(params);
   Eigen::Tensor<double, 0> diff = (density.data - mo.data.square()).abs().maximum();
   REQUIRE(diff() < 1e-12);
+}
+
+TEST_CASE("Promolecule density holds its value at the nucleus",
+          "[volume][promolecule]") {
+  // an O atom at the origin and one 1 bohr away: the density at each nucleus
+  // is close to the free atom's there, not its value 0.2 bohr out
+  std::vector<occ::core::Atom> atoms{{8, 0.0, 0.0, 0.0}, {8, 1.0, 0.0, 0.0}};
+  occ::isosurface::pointwise::PromolDensityFunctor func(atoms);
+  occ::Mat3N points(3, 1);
+  points << 0.0, 0.0, 0.0;
+  occ::Vec values = occ::Vec::Zero(1);
+  func(points, values);
+  const auto basis = occ::slater::load_slaterbasis("thakkar");
+  const auto &o = basis.at("O");
+  const double expected = o.rho(0.0) + o.rho(1.0);
+  REQUIRE(values(0) == Catch::Approx(expected).epsilon(1e-3));
+}
+
+TEST_CASE("Crystal void volume matches the fraction of the cell below the "
+          "isovalue",
+          "[volume][void]") {
+  // urea's low-isovalue void runs through the cell edges: caps wound against
+  // the marching-cubes surface gave 40.8 A^3 for a 23.3 A^3 void
+  auto crystal =
+      occ::io::load_crystal(std::string(OCC_TEST_DATA_DIR) + "/urea.cif");
+  constexpr float iso = 0.002f;
+  occ::isosurface::IsosurfaceGenerationParameters params;
+  params.surface_kind = occ::isosurface::SurfaceKind::CrystalVoid;
+  params.isovalue = iso;
+  params.separation = 0.4;
+  occ::isosurface::IsosurfaceCalculator calc;
+  calc.set_crystal(crystal);
+  calc.set_parameters(params);
+  calc.compute();
+  const double mesh_volume = calc.isosurface().volume();
+
+  // the same field, sampled at cell-centred grid points
+  occ::isosurface::VoidSurfaceFunctor field(crystal, 0.4f);
+  constexpr int n = 40;
+  occ::FMat3N frac(3, n * n * n);
+  int k = 0;
+  for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++)
+      for (int l = 0; l < n; l++)
+        frac.col(k++) = occ::FVec3(i + 0.5f, j + 0.5f, l + 0.5f) / n;
+  occ::FVec values(frac.cols());
+  field.batch(frac, values);
+  const double fraction = (values.array() < iso).cast<double>().mean();
+  const double grid_volume = fraction * crystal.unit_cell().volume();
+  INFO("mesh " << mesh_volume << " grid " << grid_volume);
+  REQUIRE(mesh_volume == Catch::Approx(grid_volume).epsilon(0.05));
 }
