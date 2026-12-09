@@ -531,16 +531,12 @@ H  0.6276 -0.6276 -0.6276`);
         .rejects.toThrow();
     });
 
-    it('should handle malformed XYZ gracefully', async () => {
-      // Test with malformed XYZ - parser is forgiving and returns valid molecule
-      const malformedMol = await moleculeFromXYZ(`invalid
+    it('should reject malformed XYZ with a readable error', async () => {
+      // the first line must be the atom count
+      await expect(moleculeFromXYZ(`invalid
 H2 molecule
 H 0.0 0.0 0.0
-H 0.0 0.0 0.74`);
-
-      // The parser should return a valid molecule object, even if with unexpected content
-      expect(malformedMol).toBeDefined();
-      expect(malformedMol.size()).toBeGreaterThanOrEqual(0);
+H 0.0 0.0 0.74`)).rejects.toThrow(/atom count/);
     });
   });
 });

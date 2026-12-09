@@ -116,3 +116,24 @@ export function getModule() {
   }
   return moduleInstance;
 }
+
+/**
+ * Turn a C++ exception thrown through the module into a JS Error carrying the
+ * C++ message. Native Wasm exceptions arrive as WebAssembly.Exception objects
+ * (JS-based ones, from older builds, as raw pointers); anything else is
+ * returned unchanged.
+ * @param {Object} Module - the loaded OCC module
+ * @param {*} e - what was thrown
+ * @returns {*} an Error, or `e` itself
+ */
+export function cppExceptionToError(Module, e) {
+  const isCppException =
+    typeof e === 'number' ||
+    (typeof WebAssembly.Exception === 'function' &&
+      e instanceof WebAssembly.Exception);
+  if (!isCppException || !Module || !Module.getExceptionMessage) {
+    return e;
+  }
+  const [type, message] = Module.getExceptionMessage(e);
+  return new Error(message ? `${type}: ${message}` : type);
+}
