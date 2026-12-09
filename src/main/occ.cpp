@@ -120,7 +120,11 @@ int main(int argc, char *argv[]) {
   app.require_subcommand();
 
   // subcommands whose output is the point, with nothing around it
+#ifdef OCC_HAVE_LUA
   const std::vector<CLI::App *> without_banner{view, lua};
+#else
+  const std::vector<CLI::App *> without_banner{view};
+#endif
   auto show_banner = [&] {
     if (banner_option->count() > 0)
       return banner;
