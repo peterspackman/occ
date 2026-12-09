@@ -453,7 +453,19 @@ void draw_line(Pixels &px, const ZBuffer &zbuffer, const Vec3 &a, const Vec3 &b,
 
 Terminal Terminal::detect(bool allow_graphics) {
 #if defined(__EMSCRIPTEN__)
-  return {ColorDepth::None, false};
+  // In the browser there is no tty to ask: colour comes from the TERM and
+  // COLORTERM the page sets for its terminal (xterm.js and the like), and
+  // there are no inline graphics.
+  (void)allow_graphics;
+  if (std::getenv("NO_COLOR"))
+    return {ColorDepth::None, false};
+  const std::string term = env("TERM");
+  const std::string colorterm = env("COLORTERM");
+  if (colorterm == "truecolor" || colorterm == "24bit")
+    return {ColorDepth::TrueColor, false};
+  if (term.empty() || term == "dumb")
+    return {ColorDepth::None, false};
+  return {ColorDepth::Ansi256, false};
 #else
 #if defined(_WIN32) || defined(_WIN64)
   const bool interactive = false;
