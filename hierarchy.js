@@ -463,7 +463,6 @@ var hierarchy =
     [ "occ::driver::MorphologyOptions", "structocc_1_1driver_1_1MorphologyOptions.html", null ],
     [ "occ::cg::MorphologyResult", "structocc_1_1cg_1_1MorphologyResult.html", null ],
     [ "occ::driver::MorphologyResult", "structocc_1_1driver_1_1MorphologyResult.html", null ],
-    [ "occ::elastic_fit::Morse", "structocc_1_1elastic__fit_1_1Morse.html", null ],
     [ "occ::qm::cc::MPnAmplitudes", "structocc_1_1qm_1_1cc_1_1MPnAmplitudes.html", null ],
     [ "occ::qm::cc::MPnEnergies", "structocc_1_1qm_1_1cc_1_1MPnEnergies.html", null ],
     [ "occ::mults::MSTMIN", "classocc_1_1mults_1_1MSTMIN.html", null ],
@@ -570,13 +569,11 @@ var hierarchy =
     ] ],
     [ "occ::elastic_fit::PotentialBase", "classocc_1_1elastic__fit_1_1PotentialBase.html", [
       [ "occ::elastic_fit::LJWrapper", "classocc_1_1elastic__fit_1_1LJWrapper.html", null ],
-      [ "occ::elastic_fit::LJ_AWrapper", "classocc_1_1elastic__fit_1_1LJ__AWrapper.html", null ],
-      [ "occ::elastic_fit::MorseWrapper", "classocc_1_1elastic__fit_1_1MorseWrapper.html", null ]
+      [ "occ::elastic_fit::LJ_AWrapper", "classocc_1_1elastic__fit_1_1LJ__AWrapper.html", null ]
     ] ],
     [ "occ::main::PotentialBase", "classocc_1_1main_1_1PotentialBase.html", [
       [ "occ::elastic_fit::LJWrapper", "classocc_1_1elastic__fit_1_1LJWrapper.html", null ],
-      [ "occ::elastic_fit::LJ_AWrapper", "classocc_1_1elastic__fit_1_1LJ__AWrapper.html", null ],
-      [ "occ::elastic_fit::MorseWrapper", "classocc_1_1elastic__fit_1_1MorseWrapper.html", null ]
+      [ "occ::elastic_fit::LJ_AWrapper", "classocc_1_1elastic__fit_1_1LJ__AWrapper.html", null ]
     ] ],
     [ "occ::io::Potentials", "structocc_1_1io_1_1Potentials.html", null ],
     [ "occ::crystal::PowderPattern", "classocc_1_1crystal_1_1PowderPattern.html", null ],
@@ -636,6 +633,7 @@ var hierarchy =
     [ "occ::xtb::SccOptions", "structocc_1_1xtb_1_1SccOptions.html", null ],
     [ "occ::tui::Scene", "structocc_1_1tui_1_1Scene.html", null ],
     [ "occ::qm::SCF&lt; Procedure &gt;", "structocc_1_1qm_1_1SCF.html", null ],
+    [ "occ::main::ScfCommandLine", "structocc_1_1main_1_1ScfCommandLine.html", null ],
     [ "occ::qm::SCFContext", "structocc_1_1qm_1_1SCFContext.html", null ],
     [ "occ::qm::SCFConvergenceSettings", "structocc_1_1qm_1_1SCFConvergenceSettings.html", null ],
     [ "occ::qm::SCFMethodBase", "classocc_1_1qm_1_1SCFMethodBase.html", [

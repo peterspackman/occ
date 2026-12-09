@@ -7,6 +7,7 @@ var structocc_1_1main_1_1CubeConfig =
     [ "db", "structocc_1_1main_1_1CubeConfig.html#a1a5c7fdddf286c68784852d76b989b4d", null ],
     [ "dc", "structocc_1_1main_1_1CubeConfig.html#a3ee36c0b100e9c95426e76560599718e", null ],
     [ "format", "structocc_1_1main_1_1CubeConfig.html#a00138d9c47e231fa49e2cfb51c47cc9d", null ],
+    [ "format_given", "structocc_1_1main_1_1CubeConfig.html#a7d9d45f1ff644142e13ed67a528cd2ac", null ],
     [ "functional", "structocc_1_1main_1_1CubeConfig.html#a20173049c429bc6ae6fdb8d47c489523", null ],
     [ "input_filename", "structocc_1_1main_1_1CubeConfig.html#a0e21731c8cf946f1e82e38332a40cdb8", null ],
     [ "list_properties", "structocc_1_1main_1_1CubeConfig.html#ace9b46f3e86f5d2cc748b20a2a3d9702", null ],

@@ -15,6 +15,7 @@ var structocc_1_1main_1_1IsosurfaceConfig =
     [ "environment_filename", "structocc_1_1main_1_1IsosurfaceConfig.html#a7db95c47a0bce9bc7ebbe4caf5ec05d5", null ],
     [ "geometry_filename", "structocc_1_1main_1_1IsosurfaceConfig.html#a7ee45184433d00970661846c5ad9d8f1", null ],
     [ "improve_quality", "structocc_1_1main_1_1IsosurfaceConfig.html#a2152998a640cfbfa17f0f7010b73d23c", null ],
+    [ "isovalue_given", "structocc_1_1main_1_1IsosurfaceConfig.html#a2420e456b65ba33e299852c1600772ee", null ],
     [ "isovalues", "structocc_1_1main_1_1IsosurfaceConfig.html#a1a02d77df88d023e312552e19fdc77b9", null ],
     [ "kind", "structocc_1_1main_1_1IsosurfaceConfig.html#a2546771f14c7f2fa652c4739a52dbd3d", null ],
     [ "max_depth", "structocc_1_1main_1_1IsosurfaceConfig.html#abf39098935613cd5bcbc202b79922041", null ],

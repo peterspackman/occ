@@ -9,6 +9,7 @@ var classocc_1_1isosurface_1_1IsosurfaceCalculator =
     [ "have_grid", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#afe996923b3e30e464ce3548cde43b155", null ],
     [ "have_wavefunction", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#a6deb7d93e21a673e17f65a67e7e4b02d", null ],
     [ "isosurface", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#a87d243f1dcfd7212adcb28f00fe1125f", null ],
+    [ "orbital_density", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#abecb8e93c56cf4089618881ac8b9adb8", null ],
     [ "requires_crystal", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#a96ff00efde4efbd4a29656a3d830de4b", null ],
     [ "requires_environment", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#ae5f91e152603094100f291e4529530c5", null ],
     [ "requires_grid", "classocc_1_1isosurface_1_1IsosurfaceCalculator.html#af667a092025b2b2b59d57ac8cfe7578a", null ],

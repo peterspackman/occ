@@ -23,6 +23,7 @@ var namespaceocc_1_1dft =
     [ "Vec", "namespaceocc_1_1dft.html#afb4f065d0c87d84c47ba4a25f8a74e59", null ],
     [ "Vec", "namespaceocc_1_1dft.html#afb4f065d0c87d84c47ba4a25f8a74e59", null ],
     [ "GridQuality", "namespaceocc_1_1dft.html#a8ef6c8c9aa080a9b6ed2a5435ea506a7", null ],
+    [ "builtin_dispersion", "namespaceocc_1_1dft.html#aa6ba54c2dbbb449266e4b7a25df0902f", null ],
     [ "calculate_hirshfeld_charges", "namespaceocc_1_1dft.html#a73599737489f46d634245c5985292f30", null ],
     [ "calculate_hirshfeld_multipoles", "namespaceocc_1_1dft.html#a179b373127772122365cdae68cf147ad", null ],
     [ "calculate_voronoi_charges", "namespaceocc_1_1dft.html#ab46dd6d047711d38cfd44e353343b64e", null ],

@@ -10,6 +10,7 @@ var structocc_1_1cg_1_1FreeEnergySummary =
     [ "rotational_free_energy", "structocc_1_1cg_1_1FreeEnergySummary.html#a09780d813b2afde33bbdf2c8c0f09858", null ],
     [ "solubility_g_per_L", "structocc_1_1cg_1_1FreeEnergySummary.html#a5d66fe44a70688e503ba4b9c516727c6", null ],
     [ "solvation_free_energy", "structocc_1_1cg_1_1FreeEnergySummary.html#af0c7e87611a5877b3395ce60e968cfbc", null ],
+    [ "temperature", "structocc_1_1cg_1_1FreeEnergySummary.html#a39e8b181868aba113d1ded21bfdd64db", null ],
     [ "total_interaction_energy", "structocc_1_1cg_1_1FreeEnergySummary.html#ab180cf516cffe14da988559d9e9d8201", null ],
     [ "translational_free_energy", "structocc_1_1cg_1_1FreeEnergySummary.html#a41edabbceff38e2d0f26ff4ab7ed119e", null ]
 ];

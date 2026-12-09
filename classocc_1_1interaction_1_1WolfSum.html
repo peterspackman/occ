@@ -106,7 +106,8 @@ $(function(){initNavTree('classocc_1_1interaction_1_1WolfSum.html','','classocc_
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a93793f4ce84e84e4507201d3f405eb4c" id="r_a93793f4ce84e84e4507201d3f405eb4c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93793f4ce84e84e4507201d3f405eb4c">WolfSum</a> (<a class="el" href="structocc_1_1interaction_1_1WolfParameters.html">WolfParameters</a> params={})</td></tr>
 <tr class="memitem:a99610b5ab41a21c3cca0f15b94ebfe20" id="r_a99610b5ab41a21c3cca0f15b94ebfe20"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99610b5ab41a21c3cca0f15b94ebfe20">initialize</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">crystal::Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>, const <a class="el" href="classocc_1_1interaction_1_1EnergyModelBase.html">EnergyModelBase</a> &amp;energy_model)</td></tr>
-<tr class="memitem:aef6de5cca9f1c5a5b461f09485925e51" id="r_aef6de5cca9f1c5a5b461f09485925e51"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef6de5cca9f1c5a5b461f09485925e51">compute_correction</a> (const std::vector&lt; double &gt; &amp;charge_energies, const std::vector&lt; <a class="el" href="structocc_1_1interaction_1_1CEEnergyComponents.html">CEEnergyComponents</a> &gt; &amp;model_energies) const</td></tr>
+<tr class="memitem:a3868a7b8cc94ba514c2b8366a6be4049" id="r_a3868a7b8cc94ba514c2b8366a6be4049"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3868a7b8cc94ba514c2b8366a6be4049">compute_correction</a> (const std::vector&lt; double &gt; &amp;charge_energies, const std::vector&lt; <a class="el" href="structocc_1_1interaction_1_1CEEnergyComponents.html">CEEnergyComponents</a> &gt; &amp;model_energies, const <a class="el" href="structocc_1_1crystal_1_1CrystalDimers.html">crystal::CrystalDimers</a> &amp;dimers) const</td></tr>
+<tr class="memdesc:a3868a7b8cc94ba514c2b8366a6be4049"><td class="mdescLeft">&#160;</td><td class="mdescRight">The long-range Coulomb beyond the computed pairs, per asymmetric unit (kJ/mol, before the model's Coulomb scale factor): the Wolf energy of the point charges, less their intramolecular part and their energy with the neighbours already computed (weighted as in the lattice sum).  <br /></td></tr>
 <tr class="memitem:aab537d60d82096a494717fac2d0eed05" id="r_aab537d60d82096a494717fac2d0eed05"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab537d60d82096a494717fac2d0eed05">electric_field_for_molecule</a> (size_t idx)</td></tr>
 <tr class="memitem:a705a8bdfced6eaf0393c52f266a3b02e" id="r_a705a8bdfced6eaf0393c52f266a3b02e"><td class="memItemLeft" align="right" valign="top">const auto &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a705a8bdfced6eaf0393c52f266a3b02e">asymmetric_charges</a> () const</td></tr>
 </table>
@@ -154,8 +155,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aef6de5cca9f1c5a5b461f09485925e51" name="aef6de5cca9f1c5a5b461f09485925e51"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef6de5cca9f1c5a5b461f09485925e51">&#9670;&#160;</a></span>compute_correction()</h2>
+<a id="a3868a7b8cc94ba514c2b8366a6be4049" name="a3868a7b8cc94ba514c2b8366a6be4049"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3868a7b8cc94ba514c2b8366a6be4049">&#9670;&#160;</a></span>compute_correction()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -168,10 +169,17 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::vector&lt; <a class="el" href="structocc_1_1interaction_1_1CEEnergyComponents.html">CEEnergyComponents</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>model_energies</em></span>&#160;) const</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structocc_1_1interaction_1_1CEEnergyComponents.html">CEEnergyComponents</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>model_energies</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structocc_1_1crystal_1_1CrystalDimers.html">crystal::CrystalDimers</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>dimers</em></span>&#160;) const</td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>The long-range Coulomb beyond the computed pairs, per asymmetric unit (kJ/mol, before the model's Coulomb scale factor): the Wolf energy of the point charges, less their intramolecular part and their energy with the neighbours already computed (weighted as in the lattice sum). </p>
 
 </div>
 </div>

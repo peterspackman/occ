@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fba87e0003d3a4c850d8d65eec6ebe0e3e7":[5,0,2,11,7,4,19],
 "classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fba87e0003d3a4c850d8d65eec6ebe0e3e7":[7,0,2,6,6,4,19],
 "classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fba881bdf06a5fee869bc7d048180f00add":[5,0,2,11,7,4,265],
 "classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fba881bdf06a5fee869bc7d048180f00add":[7,0,2,6,6,4,265],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbae35eea961428eeb8f679c6c884b19c56":[5,0,2,11,7,4,36],
 "classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbae35eea961428eeb8f679c6c884b19c56":[7,0,2,6,6,4,36],
 "classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbae52b49e96fceaa9ee0c622b447e1841e":[5,0,2,11,7,4,317],
-"classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbae52b49e96fceaa9ee0c622b447e1841e":[7,0,2,6,6,4,317],
-"classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbae5d8295bd72290a5deb8e7f84e3f6d6d":[5,0,2,11,7,4,143]
+"classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbae52b49e96fceaa9ee0c622b447e1841e":[7,0,2,6,6,4,317]
 };

@@ -212,6 +212,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a80761992c3993e1c45bb7dd35b0a7dae" id="r_a80761992c3993e1c45bb7dd35b0a7dae"><td class="memTemplParams" colspan="2">template&lt;typename Proc&gt; </td></tr>
 <tr class="memitem:a80761992c3993e1c45bb7dd35b0a7dae template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80761992c3993e1c45bb7dd35b0a7dae">apply_acceleration</a> (Proc &amp;proc, std::size_t nbf, const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, <a class="el" href="#aaccd909ab5d3a55c24b656951ce43ed7">AccelerationUse</a> use=<a class="el" href="#aaccd909ab5d3a55c24b656951ce43ed7a5cc28f31113ec7cd7e546b836ccae2b9">AccelerationUse::Energy</a>)</td></tr>
 <tr class="memdesc:a80761992c3993e1c45bb7dd35b0a7dae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply the active acceleration policy (DF / COSX) to an SCF procedure.  <br /></td></tr>
+<tr class="memitem:a3eaea5431f30c36a6dbf7f303647c4c0" id="r_a3eaea5431f30c36a6dbf7f303647c4c0"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3eaea5431f30c36a6dbf7f303647c4c0">cache_key</a> (const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">crystal::Crystal</a> &amp;<a class="el" href="namespaceocc_1_1crystal.html">crystal</a>, const std::vector&lt; std::string &gt; &amp;settings)</td></tr>
+<tr class="memdesc:a3eaea5431f30c36a6dbf7f303647c4c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">A short fingerprint of a crystal and the settings its energies depend on, for naming cached wavefunctions and pair energies: change the structure (an edited CIF, normalised hydrogens) or a setting and the old cache no longer matches, so it is recomputed rather than silently reused.  <br /></td></tr>
 <tr class="memitem:afe7e1e5bd9b65d51b7a24363764ca306" id="r_afe7e1e5bd9b65d51b7a24363764ca306"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1driver_1_1CGPreparation.html">CGPreparation</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe7e1e5bd9b65d51b7a24363764ca306">prepare_cg</a> (<a class="el" href="structocc_1_1driver_1_1CGConfig.html">CGConfig</a> const &amp;config)</td></tr>
 <tr class="memdesc:afe7e1e5bd9b65d51b7a24363764ca306"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load the crystal and build calculator options + charges from <code class="param">config</code>.  <br /></td></tr>
 <tr class="memitem:aea42beb3f7e608dd644645693b47cd2b" id="r_aea42beb3f7e608dd644645693b47cd2b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1cg_1_1CrystalGrowthResult.html">occ::cg::CrystalGrowthResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea42beb3f7e608dd644645693b47cd2b">run_cg_pipeline</a> (<a class="el" href="classocc_1_1driver_1_1CrystalGrowthCalculator.html">CrystalGrowthCalculator</a> &amp;calc, const <a class="el" href="structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html">CrystalGrowthCalculatorOptions</a> &amp;opts, <a class="el" href="structocc_1_1driver_1_1CGConfig.html">CGConfig</a> const &amp;config)</td></tr>
@@ -249,16 +251,26 @@ Functions</h2></td></tr>
 <tr class="memdesc:abd9cb5b9a75ab755b120d6fdb6ceed71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Surface energies for the morphologically important faces.  <br /></td></tr>
 <tr class="memitem:aa66a9498a7bcb89d3cfc11d1041e1a05" id="r_aa66a9498a7bcb89d3cfc11d1041e1a05"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa66a9498a7bcb89d3cfc11d1041e1a05">to_json</a> (nlohmann::json &amp;j, const <a class="el" href="structocc_1_1driver_1_1FacetEnergies.html">FacetEnergies</a> &amp;)</td></tr>
 <tr class="memitem:ae5f9c09524bc517b2a7d3038ca6c3dc0" id="r_ae5f9c09524bc517b2a7d3038ca6c3dc0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5f9c09524bc517b2a7d3038ca6c3dc0">to_json</a> (nlohmann::json &amp;j, const <a class="el" href="structocc_1_1driver_1_1CrystalSurfaceEnergies.html">CrystalSurfaceEnergies</a> &amp;)</td></tr>
+<tr class="memitem:a202ca55b594d5b4ddb352313c6777158" id="r_a202ca55b594d5b4ddb352313c6777158"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a202ca55b594d5b4ddb352313c6777158">set_d4_functional</a> (<a class="el" href="classocc_1_1disp_1_1D4Dispersion.html">occ::disp::D4Dispersion</a> &amp;d4, const std::string &amp;functional)</td></tr>
+<tr class="memdesc:a202ca55b594d5b4ddb352313c6777158"><td class="mdescLeft">&#160;</td><td class="mdescRight">Give <span class="tt">d4</span> the published damping parameters for <span class="tt">functional</span> (the method without its -d4 suffix).  <br /></td></tr>
+<tr class="memitem:a7ca00a90d8dacc66bd848b88f3b0597e" id="r_a7ca00a90d8dacc66bd848b88f3b0597e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ca00a90d8dacc66bd848b88f3b0597e">check_d4_parameters</a> (const std::vector&lt; <a class="el" href="structocc_1_1core_1_1Atom.html">core::Atom</a> &gt; &amp;atoms, const std::string &amp;functional)</td></tr>
+<tr class="memdesc:a7ca00a90d8dacc66bd848b88f3b0597e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check a method's -d4 suffix can be honoured before any SCF is run.  <br /></td></tr>
+<tr class="memitem:a63d8f9c16d3427d6b5346f339f39c192" id="r_a63d8f9c16d3427d6b5346f339f39c192"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63d8f9c16d3427d6b5346f339f39c192">set_d3_functional</a> (<a class="el" href="classocc_1_1disp_1_1D3Dispersion.html">occ::disp::D3Dispersion</a> &amp;d3, const std::string &amp;functional)</td></tr>
+<tr class="memdesc:a63d8f9c16d3427d6b5346f339f39c192"><td class="mdescLeft">&#160;</td><td class="mdescRight">As set_d4_functional, for D3(BJ) (s-dftd3's parameters, three-body term included).  <br /></td></tr>
+<tr class="memitem:adbc1871f79d758cc5566e948451d8782" id="r_adbc1871f79d758cc5566e948451d8782"><td class="memItemLeft" align="right" valign="top">std::pair&lt; double, <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbc1871f79d758cc5566e948451d8782">d3_energy_and_gradient</a> (const std::vector&lt; <a class="el" href="structocc_1_1core_1_1Atom.html">core::Atom</a> &gt; &amp;atoms, const std::string &amp;functional)</td></tr>
+<tr class="memdesc:adbc1871f79d758cc5566e948451d8782"><td class="mdescLeft">&#160;</td><td class="mdescRight">D3(BJ) energy (Hartree) and gradient (Hartree/Bohr) for <span class="tt">functional</span>.  <br /></td></tr>
+<tr class="memitem:a47e9286ccc46e3af41664c37613fdb75" id="r_a47e9286ccc46e3af41664c37613fdb75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47e9286ccc46e3af41664c37613fdb75">check_dispersion_parameters</a> (const std::vector&lt; <a class="el" href="structocc_1_1core_1_1Atom.html">core::Atom</a> &gt; &amp;atoms, const std::string &amp;dispersion, const std::string &amp;functional)</td></tr>
+<tr class="memdesc:a47e9286ccc46e3af41664c37613fdb75"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check a method's dispersion suffix can be honoured before any SCF is run.  <br /></td></tr>
 <tr class="memitem:a323de4932dd05c17bb1457185453e7f4" id="r_a323de4932dd05c17bb1457185453e7f4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a323de4932dd05c17bb1457185453e7f4">configure_xtb_calculator</a> (<a class="el" href="classocc_1_1xtb_1_1XtbCalculator.html">xtb::XtbCalculator</a> &amp;calc, const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config)</td></tr>
 <tr class="memdesc:a323de4932dd05c17bb1457185453e7f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Charge, spin, electronic temperature and solvent from the input.  <br /></td></tr>
-<tr class="memitem:a4371f23af28ea65b512646cdb4a975c5" id="r_a4371f23af28ea65b512646cdb4a975c5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4371f23af28ea65b512646cdb4a975c5">geometry_optimization</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;initial_mode={})</td></tr>
-<tr class="memdesc:a4371f23af28ea65b512646cdb4a975c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform geometry optimization.  <br /></td></tr>
+<tr class="memitem:a5952dc20dcd8f04dfa97cda814125fd1" id="r_a5952dc20dcd8f04dfa97cda814125fd1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5952dc20dcd8f04dfa97cda814125fd1">geometry_optimization</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;initial_mode={}, bool *converged=nullptr)</td></tr>
+<tr class="memdesc:a5952dc20dcd8f04dfa97cda814125fd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform geometry optimization.  <br /></td></tr>
 <tr class="memitem:affa82f4120279de0a5fced80d08357cb" id="r_affa82f4120279de0a5fced80d08357cb"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a>, <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affa82f4120279de0a5fced80d08357cb">energy_and_gradient</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config)</td></tr>
 <tr class="memdesc:affa82f4120279de0a5fced80d08357cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Energy and analytic gradient at the input geometry, evaluated as a converged optimisation step would be (COSX on its gradient grids).  <br /></td></tr>
 <tr class="memitem:a210c1c3260d03f2464ed42ca5ea5613c" id="r_a210c1c3260d03f2464ed42ca5ea5613c"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a>, <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a210c1c3260d03f2464ed42ca5ea5613c">energy_and_gradient_at</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, const <a class="el" href="classocc_1_1core_1_1Molecule.html">core::Molecule</a> &amp;m, const <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a> *previous=nullptr, std::optional&lt; <a class="el" href="classocc_1_1xtb_1_1XtbCalculator.html">xtb::XtbCalculator</a> &gt; *gfn2=nullptr)</td></tr>
 <tr class="memdesc:a210c1c3260d03f2464ed42ca5ea5613c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Energy and analytic gradient (Hartree/Bohr) at a geometry, as in an optimisation step: the SCF warm-started from <span class="tt">previous</span> when given, a GFN2-xTB calculator kept in <span class="tt">gfn2</span> between calls when given.  <br /></td></tr>
-<tr class="memitem:a9b2f95da48cf3ab0032f0a7d147ec94e" id="r_a9b2f95da48cf3ab0032f0a7d147ec94e"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a>, <a class="el" href="structocc_1_1core_1_1VibrationalModes.html">core::VibrationalModes</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b2f95da48cf3ab0032f0a7d147ec94e">geometry_optimization_with_frequencies</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, bool run_frequencies=true, const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;initial_mode={})</td></tr>
-<tr class="memdesc:a9b2f95da48cf3ab0032f0a7d147ec94e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform geometry optimization with optional vibrational analysis.  <br /></td></tr>
+<tr class="memitem:a349121dc1cf0332c8dfa7b10c882c575" id="r_a349121dc1cf0332c8dfa7b10c882c575"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a>, <a class="el" href="structocc_1_1core_1_1VibrationalModes.html">core::VibrationalModes</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a349121dc1cf0332c8dfa7b10c882c575">geometry_optimization_with_frequencies</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, bool run_frequencies=true, const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;initial_mode={}, bool *converged=nullptr)</td></tr>
+<tr class="memdesc:a349121dc1cf0332c8dfa7b10c882c575"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform geometry optimization with optional vibrational analysis.  <br /></td></tr>
 <tr class="memitem:a06b5eb876a13190e85ce890f06198dea" id="r_a06b5eb876a13190e85ce890f06198dea"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1driver_1_1MethodSpec.html">MethodSpec</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06b5eb876a13190e85ce890f06198dea">parse_method_string</a> (const std::string &amp;method_string)</td></tr>
 <tr class="memdesc:a06b5eb876a13190e85ce890f06198dea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parse a method string into base method, dispersion, kind and backend.  <br /></td></tr>
 <tr class="memitem:a504c89def5003baf6ace3599fc4bdc8e" id="r_a504c89def5003baf6ace3599fc4bdc8e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a4f703dc6567193263b605f59f16c1ef5">MethodKind</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a504c89def5003baf6ace3599fc4bdc8e">method_kind_from_string</a> (const std::string &amp;name)</td></tr>
@@ -280,6 +292,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a9547f5caf048ed5268826931c5e84711" id="r_a9547f5caf048ed5268826931c5e84711"><td class="memTemplParams" colspan="2">template&lt;typename Run, typename... SolvationArgs&gt; </td></tr>
 <tr class="memitem:a9547f5caf048ed5268826931c5e84711 template"><td class="memItemLeft" align="right" valign="top">decltype(auto)&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9547f5caf048ed5268826931c5e84711">with_solvated_procedure</a> (const std::string &amp;method, const <a class="el" href="classocc_1_1gto_1_1AOBasis.html">occ::gto::AOBasis</a> &amp;basis, Run &amp;&amp;run, SolvationArgs &amp;&amp;...solvation_args)</td></tr>
 <tr class="memdesc:a9547f5caf048ed5268826931c5e84711"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build the SCF procedure that <span class="tt">method</span> names &ndash; Hartree-Fock or a DFT functional &ndash; on <span class="tt">basis</span>, wrap it in a solvation correction constructed from <span class="tt">solvation_args</span>, and hand the wrapped procedure to <span class="tt">run</span>.  <br /></td></tr>
+<tr class="memitem:ab15d7efc232bbe082ca1ae9555307054" id="r_ab15d7efc232bbe082ca1ae9555307054"><td class="memTemplParams" colspan="2">template&lt;typename Run&gt; </td></tr>
+<tr class="memitem:ab15d7efc232bbe082ca1ae9555307054 template"><td class="memItemLeft" align="right" valign="top">decltype(auto)&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab15d7efc232bbe082ca1ae9555307054">with_procedure</a> (const std::string &amp;method, const <a class="el" href="classocc_1_1gto_1_1AOBasis.html">occ::gto::AOBasis</a> &amp;basis, Run &amp;&amp;run)</td></tr>
+<tr class="memdesc:ab15d7efc232bbe082ca1ae9555307054"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same choice of procedure without the solvation: Hartree-Fock or the DFT functional <span class="tt">method</span> names, handed to <span class="tt">run</span>.  <br /></td></tr>
 <tr class="memitem:a25908b2919227fae53cd07cf5695a03e" id="r_a25908b2919227fae53cd07cf5695a03e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1core_1_1VibrationalModes.html">core::VibrationalModes</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25908b2919227fae53cd07cf5695a03e">vibrational_analysis</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, const <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a> &amp;wfn, const <a class="el" href="structocc_1_1driver_1_1VibrationalAnalysisConfig.html">VibrationalAnalysisConfig</a> &amp;vib_config={})</td></tr>
 <tr class="memdesc:a25908b2919227fae53cd07cf5695a03e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform vibrational frequency analysis on an optimized geometry.  <br /></td></tr>
 <tr class="memitem:a7628482b5f5adca3a9dc5dc004310690" id="r_a7628482b5f5adca3a9dc5dc004310690"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceocc.html#a13aba22f8c5f50f4866113eeab576b31">Mat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7628482b5f5adca3a9dc5dc004310690">compute_hessian</a> (const <a class="el" href="structocc_1_1io_1_1OccInput.html">io::OccInput</a> &amp;config, const <a class="el" href="structocc_1_1qm_1_1Wavefunction.html">qm::Wavefunction</a> &amp;wfn, const <a class="el" href="structocc_1_1driver_1_1VibrationalAnalysisConfig.html">VibrationalAnalysisConfig</a> &amp;vib_config={})</td></tr>
@@ -524,6 +539,37 @@ template&lt;typename Proc&gt; </div>
 
 </div>
 </div>
+<a id="a3eaea5431f30c36a6dbf7f303647c4c0" name="a3eaea5431f30c36a6dbf7f303647c4c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3eaea5431f30c36a6dbf7f303647c4c0">&#9670;&#160;</a></span>cache_key()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string occ::driver::cache_key </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1crystal_1_1Crystal.html">crystal::Crystal</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>crystal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>settings</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A short fingerprint of a crystal and the settings its energies depend on, for naming cached wavefunctions and pair energies: change the structure (an edited CIF, normalised hydrogens) or a setting and the old cache no longer matches, so it is recomputed rather than silently reused. </p>
+
+</div>
+</div>
 <a id="abd9cb5b9a75ab755b120d6fdb6ceed71" name="abd9cb5b9a75ab755b120d6fdb6ceed71"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abd9cb5b9a75ab755b120d6fdb6ceed71">&#9670;&#160;</a></span>calculate_crystal_surface_energies()</h2>
 
@@ -722,6 +768,73 @@ template&lt;typename Proc&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7ca00a90d8dacc66bd848b88f3b0597e" name="a7ca00a90d8dacc66bd848b88f3b0597e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ca00a90d8dacc66bd848b88f3b0597e">&#9670;&#160;</a></span>check_d4_parameters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::driver::check_d4_parameters </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structocc_1_1core_1_1Atom.html">core::Atom</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>atoms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>functional</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check a method's -d4 suffix can be honoured before any SCF is run. </p>
+
+</div>
+</div>
+<a id="a47e9286ccc46e3af41664c37613fdb75" name="a47e9286ccc46e3af41664c37613fdb75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47e9286ccc46e3af41664c37613fdb75">&#9670;&#160;</a></span>check_dispersion_parameters()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::driver::check_dispersion_parameters </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structocc_1_1core_1_1Atom.html">core::Atom</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>atoms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>dispersion</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>functional</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check a method's dispersion suffix can be honoured before any SCF is run. </p>
 
 </div>
 </div>
@@ -1052,6 +1165,37 @@ template&lt;typename Proc&gt; </div>
 
 </div>
 </div>
+<a id="adbc1871f79d758cc5566e948451d8782" name="adbc1871f79d758cc5566e948451d8782"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbc1871f79d758cc5566e948451d8782">&#9670;&#160;</a></span>d3_energy_and_gradient()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::pair&lt; double, <a class="el" href="namespaceocc.html#ab6d17e19d8356947a061a4923326ab1a">Mat3N</a> &gt; occ::driver::d3_energy_and_gradient </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structocc_1_1core_1_1Atom.html">core::Atom</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>atoms</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>functional</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>D3(BJ) energy (Hartree) and gradient (Hartree/Bohr) for <span class="tt">functional</span>. </p>
+
+</div>
+</div>
 <a id="af7e85c393d3f038f7e8b65afa85e6013" name="af7e85c393d3f038f7e8b65afa85e6013"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af7e85c393d3f038f7e8b65afa85e6013">&#9670;&#160;</a></span>determine_spinorbital_kind()</h2>
 
@@ -1245,8 +1389,8 @@ template&lt;typename Proc&gt; </div>
 
 </div>
 </div>
-<a id="a4371f23af28ea65b512646cdb4a975c5" name="a4371f23af28ea65b512646cdb4a975c5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4371f23af28ea65b512646cdb4a975c5">&#9670;&#160;</a></span>geometry_optimization()</h2>
+<a id="a5952dc20dcd8f04dfa97cda814125fd1" name="a5952dc20dcd8f04dfa97cda814125fd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5952dc20dcd8f04dfa97cda814125fd1">&#9670;&#160;</a></span>geometry_optimization()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1259,7 +1403,12 @@ template&lt;typename Proc&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial_mode</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial_mode</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool *</td>          <td class="paramname"><span class="paramname"><em>converged</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1271,12 +1420,12 @@ template&lt;typename Proc&gt; </div>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Optimized wavefunction For a saddle-point search, <span class="tt">initial_mode</span> (Cartesian, 3N) chooses the mode followed at the start in place of the input's ts_mode. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Optimized wavefunction For a saddle-point search, <span class="tt">initial_mode</span> (Cartesian, 3N) chooses the mode followed at the start in place of the input's ts_mode. <span class="tt">converged</span>, when given, says whether the optimisation converged (the last geometry is returned either way). </dd></dl>
 
 </div>
 </div>
-<a id="a9b2f95da48cf3ab0032f0a7d147ec94e" name="a9b2f95da48cf3ab0032f0a7d147ec94e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9b2f95da48cf3ab0032f0a7d147ec94e">&#9670;&#160;</a></span>geometry_optimization_with_frequencies()</h2>
+<a id="a349121dc1cf0332c8dfa7b10c882c575" name="a349121dc1cf0332c8dfa7b10c882c575"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a349121dc1cf0332c8dfa7b10c882c575">&#9670;&#160;</a></span>geometry_optimization_with_frequencies()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1294,7 +1443,12 @@ template&lt;typename Proc&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial_mode</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="namespaceocc.html#afb4f065d0c87d84c47ba4a25f8a74e59">Vec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>initial_mode</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool *</td>          <td class="paramname"><span class="paramname"><em>converged</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1751,6 +1905,74 @@ template&lt;typename Proc&gt; </div>
 
 </div>
 </div>
+<a id="a63d8f9c16d3427d6b5346f339f39c192" name="a63d8f9c16d3427d6b5346f339f39c192"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63d8f9c16d3427d6b5346f339f39c192">&#9670;&#160;</a></span>set_d3_functional()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::driver::set_d3_functional </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classocc_1_1disp_1_1D3Dispersion.html">occ::disp::D3Dispersion</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>d3</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>functional</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>As set_d4_functional, for D3(BJ) (s-dftd3's parameters, three-body term included). </p>
+
+</div>
+</div>
+<a id="a202ca55b594d5b4ddb352313c6777158" name="a202ca55b594d5b4ddb352313c6777158"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a202ca55b594d5b4ddb352313c6777158">&#9670;&#160;</a></span>set_d4_functional()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void occ::driver::set_d4_functional </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classocc_1_1disp_1_1D4Dispersion.html">occ::disp::D4Dispersion</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>d4</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>functional</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Give <span class="tt">d4</span> the published damping parameters for <span class="tt">functional</span> (the method without its -d4 suffix). </p>
+<p>There is no fallback: another functional's parameters would give a number that looks right and is not. </p><dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>when the functional has its own dispersion (VV10) or no published D4 parameters. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="accef768763f0a6d014a16c15da275e19" name="accef768763f0a6d014a16c15da275e19"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#accef768763f0a6d014a16c15da275e19">&#9670;&#160;</a></span>single_point() <span class="overload">[1/2]</span></h2>
 
@@ -1946,6 +2168,36 @@ template&lt;typename Proc&gt; </div>
 </div><div class="memdoc">
 
 <p>Frequency settings from the input's optimisation options (Hessian method, projection of rigid motions, output filenames). </p>
+
+</div>
+</div>
+<a id="ab15d7efc232bbe082ca1ae9555307054" name="ab15d7efc232bbe082ca1ae9555307054"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab15d7efc232bbe082ca1ae9555307054">&#9670;&#160;</a></span>with_procedure()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Run&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">decltype(auto) occ::driver::with_procedure </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>method</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1gto_1_1AOBasis.html">occ::gto::AOBasis</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>basis</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Run &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>run</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The same choice of procedure without the solvation: Hartree-Fock or the DFT functional <span class="tt">method</span> names, handed to <span class="tt">run</span>. </p>
 
 </div>
 </div>

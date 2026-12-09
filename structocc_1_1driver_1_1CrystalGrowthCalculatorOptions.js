@@ -2,8 +2,10 @@ var structocc_1_1driver_1_1CrystalGrowthCalculatorOptions =
 [
     [ "basename", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#a3801c5baa2ce1127c2618bb0c651578a", null ],
     [ "cache", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#afc2563e7add931cdaec72ad2b4f97282", null ],
+    [ "cache_basename", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#a0b866e7257fc0b46ae7e8cb043ae6377", null ],
     [ "cache_pair_energies", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#a0c1ed23e06ed2213e1b1481661d2de3f", null ],
     [ "energy_model", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#aa35cfe8f9078c1683b08f704d2eaa58d", null ],
+    [ "energy_tolerance", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#a3979c4e31a677b1299b9cef4fb1716a9", null ],
     [ "inner_radius", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#a6aeaf639a10ae8fb314d74269e65ea3e", null ],
     [ "outer_radius", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#ad60a2862cbbfb2a1b976805797257f06", null ],
     [ "print_solvation_descriptors", "structocc_1_1driver_1_1CrystalGrowthCalculatorOptions.html#a43ff4f3ee79fc7fa0758b8fbcd05c0fc", null ],

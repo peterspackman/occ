@@ -1,9 +1,11 @@
 <map id="/home/runner/work/occ/occ/include/occ/dft/dft_method.h" name="/home/runner/work/occ/occ/include/occ/dft/dft_method.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="311,5,481,67"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="372,5,542,67"/>
 <area shape="rect" id="Node000002" href="$dft_8h.html" title=" " alt="" coords="296,334,474,379"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="373,78,362,116,356,177,360,238,370,292,381,334,376,333,365,294,355,239,351,177,357,114,371,83"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="389,79,375,96,362,116,352,144,347,174,350,235,363,291,378,334,373,333,358,292,345,236,342,174,347,143,357,114,371,93,393,75"/>
 <area shape="rect" id="Node000009" href="$dft__kernels_8h.html" title=" " alt="" coords="372,115,542,177"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="421,78,443,115,437,114,420,83"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="458,80,460,115,455,114,456,85"/>
+<area shape="rect" id="Node000011" href="$dispersion__setup_8h.html" title=" " alt="" coords="567,115,737,177"/>
+<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="524,72,600,114,595,115,525,77"/>
 <area shape="rect" id="Node000003" href="$smd__solvation_8h.html" title=" " alt="" coords="100,427,276,489"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="326,388,250,429,247,424,330,385"/>
 <area shape="rect" id="Node000007" href="$solvated__procedure_8h.html" title=" " alt="" coords="300,427,470,489"/>

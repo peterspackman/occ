@@ -166,10 +166,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3510878dc026972c608ad67660248493" id="r_a3510878dc026972c608ad67660248493"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceocc.html#a13aba22f8c5f50f4866113eeab576b31">Mat</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3510878dc026972c608ad67660248493">build_b_direct</a> (Eigen::Ref&lt; const <a class="el" href="namespaceocc.html#a13aba22f8c5f50f4866113eeab576b31">Mat</a> &gt; C_left, Eigen::Ref&lt; const <a class="el" href="namespaceocc.html#a13aba22f8c5f50f4866113eeab576b31">Mat</a> &gt; C_right) const</td></tr>
 <tr class="memdesc:a3510878dc026972c608ad67660248493"><td class="mdescLeft">&#160;</td><td class="mdescRight">Integral-direct density-fitting B tensor for the given MO coefficient blocks: B(i*nR + a, P) = Σ_μν C_left(μ,i) C_right(ν,a) (μν|P), streamed without storing (μν|P).  <br /></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
-Static Public Attributes</h2></td></tr>
-<tr class="memitem:abc8159914420db1a3b0346bdbf964173" id="r_abc8159914420db1a3b0346bdbf964173"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc8159914420db1a3b0346bdbf964173">default_integral_store_memory_limit</a></td></tr>
-<tr class="memdesc:abc8159914420db1a3b0346bdbf964173"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ceiling on the stored 3-centre integrals, only consulted by <span class="tt"><a class="el" href="#a3b2bf91c59b450bbe05ab570c317710da859739bc29a57b41f9efe42b5b0bee15">Policy::Choose</a></span>.  <br /></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:aebecab02324e0621c22144cf94924942" id="r_aebecab02324e0621c22144cf94924942"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebecab02324e0621c22144cf94924942">default_integral_store_memory_limit</a> ()</td></tr>
+<tr class="memdesc:aebecab02324e0621c22144cf94924942"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ceiling on the stored 3-centre integrals, only consulted by <span class="tt"><a class="el" href="#a3b2bf91c59b450bbe05ab570c317710da859739bc29a57b41f9efe42b5b0bee15">Policy::Choose</a></span>.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a450f7448ad7c6df8af970231a96cbd96" name="a450f7448ad7c6df8af970231a96cbd96"></a>
@@ -550,6 +550,34 @@ Static Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aebecab02324e0621c22144cf94924942" name="aebecab02324e0621c22144cf94924942"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebecab02324e0621c22144cf94924942">&#9670;&#160;</a></span>default_integral_store_memory_limit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t occ::qm::IntegralEngineDF::default_integral_store_memory_limit </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Ceiling on the stored 3-centre integrals, only consulted by <span class="tt"><a class="el" href="#a3b2bf91c59b450bbe05ab570c317710da859739bc29a57b41f9efe42b5b0bee15">Policy::Choose</a></span>. </p>
+<p>The browser gets 128 MiB: its whole heap is capped at 4 GB (MAXIMUM_MEMORY), often less in practice, and the wavefunction, grids and Fock matrices have to live there too. Natively, an eighth of physical memory between 0.5 and 8 GiB (0.5 GiB when that cannot be read): a fixed 0.5 GiB pushed ordinary triple-zeta molecules onto slower paths on machines with memory to spare. </p>
 
 </div>
 </div>
@@ -983,34 +1011,6 @@ Static Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-</div>
-</div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="abc8159914420db1a3b0346bdbf964173" name="abc8159914420db1a3b0346bdbf964173"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abc8159914420db1a3b0346bdbf964173">&#9670;&#160;</a></span>default_integral_store_memory_limit</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t occ::qm::IntegralEngineDF::default_integral_store_memory_limit</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">{512 * 1024 *</div>
-<div class="line">                                                              1024}</div>
-</div><!-- fragment -->
-<p>Ceiling on the stored 3-centre integrals, only consulted by <span class="tt"><a class="el" href="#a3b2bf91c59b450bbe05ab570c317710da859739bc29a57b41f9efe42b5b0bee15">Policy::Choose</a></span>. </p>
-<p>The browser gets a much smaller share: its whole heap is capped at 1 GB and the wavefunction, grids and Fock matrices have to live there too, so half a gigabyte of integrals is not affordable even when the allocation nominally succeeds. </p>
 
 </div>
 </div>

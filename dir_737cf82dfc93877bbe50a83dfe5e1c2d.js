@@ -16,6 +16,7 @@ var dir_737cf82dfc93877bbe50a83dfe5e1c2d =
     [ "expectation.h", "expectation_8h.html", "expectation_8h" ],
     [ "external_potential.h", "external__potential_8h.html", "external__potential_8h" ],
     [ "fitting_basis.h", "fitting__basis_8h.html", "fitting__basis_8h" ],
+    [ "frozen_core.h", "frozen__core_8h.html", "frozen__core_8h" ],
     [ "gradients.h", "gradients_8h.html", "gradients_8h" ],
     [ "guess_density.h", "guess__density_8h.html", "guess__density_8h" ],
     [ "guess_kind.h", "guess__kind_8h.html", "guess__kind_8h" ],

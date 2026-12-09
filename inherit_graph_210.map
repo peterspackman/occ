@@ -1,3 +1,10 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$classocc_1_1elastic__fit_1_1PES.html" title=" " alt="" coords="5,5,152,33"/>
+<area shape="rect" id="Node000000" href="$classocc_1_1elastic__fit_1_1PotentialBase.html" title=" " alt="" coords="5,8,218,36"/>
+<area shape="rect" id="Node000001" href="$classocc_1_1elastic__fit_1_1LJWrapper.html" title=" " alt="" coords="266,5,454,33"/>
+<area shape="poly" id="edge12_Node000000_Node000001" title=" " alt="" coords="233,18,268,20,262,21,234,23"/>
+<area shape="rect" id="Node000003" href="$classocc_1_1elastic__fit_1_1LJ__AWrapper.html" title=" " alt="" coords="293,57,426,102"/>
+<area shape="poly" id="edge13_Node000000_Node000003" title=" " alt="" coords="190,37,295,63,290,65,189,42"/>
+<area shape="rect" id="Node000002" href="$classocc_1_1main_1_1PotentialBase.html" title=" " alt="" coords="20,61,203,89"/>
+<area shape="poly" id="edge14_Node000002_Node000001" title=" " alt="" coords="190,55,298,33,292,34,191,60"/>
+<area shape="poly" id="edge15_Node000002_Node000003" title=" " alt="" coords="218,74,296,78,290,78,218,80"/>
 </map>

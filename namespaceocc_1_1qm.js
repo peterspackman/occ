@@ -136,6 +136,8 @@ var namespaceocc_1_1qm =
     [ "expectation", "namespaceocc_1_1qm.html#a2a982da10e9beee254cd5401c9e3028a", null ],
     [ "from_json", "namespaceocc_1_1qm.html#aea99ff092d8022a134859b02bc81a705", null ],
     [ "from_json", "namespaceocc_1_1qm.html#a02da566540a2e35f95f9bfc8e376995c", null ],
+    [ "frozen_core_orbitals", "namespaceocc_1_1qm.html#a7006968d353ff50b7037e5a14d8c4bec", null ],
+    [ "frozen_core_orbitals", "namespaceocc_1_1qm.html#ac1ed2518fa77a3cee999230fb7a99db4", null ],
     [ "generate_auto_aux", "namespaceocc_1_1qm.html#a25a9715eed17d1bec6120971166e7f53", null ],
     [ "get_spinorbital_kind_from_string", "namespaceocc_1_1qm.html#adcd95445a6daa5e169a0560d80443fca", null ],
     [ "guess_kind_from_string", "namespaceocc_1_1qm.html#a97fdc01cb0e120542d05bc9458b8f335", null ],

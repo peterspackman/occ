@@ -7,7 +7,6 @@ var structocc_1_1elastic__fit_1_1FittingSettings =
     [ "max_to_zero", "structocc_1_1elastic__fit_1_1FittingSettings.html#a2c3055c200b4c182be7f75cc8923dcea", null ],
     [ "potential_type", "structocc_1_1elastic__fit_1_1FittingSettings.html#ab1588a6acea8c8fbb533093e78478891", null ],
     [ "save_debug_matrices", "structocc_1_1elastic__fit_1_1FittingSettings.html#a501c745a7a4dba628a7cda82412ba5af", null ],
-    [ "scale_factor", "structocc_1_1elastic__fit_1_1FittingSettings.html#aff145cce23dcd8348a31058ab53d525d", null ],
     [ "shift", "structocc_1_1elastic__fit_1_1FittingSettings.html#aba6e10cdf6515527238956c52dc1894e", null ],
     [ "shrinking_factors", "structocc_1_1elastic__fit_1_1FittingSettings.html#afa38717e30057f8d9ff209d022f51e27", null ],
     [ "solver_type", "structocc_1_1elastic__fit_1_1FittingSettings.html#acd233b04f82006902fdddfcb3692bd42", null ],

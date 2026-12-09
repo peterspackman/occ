@@ -251,6 +251,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a2a982da10e9beee254cd5401c9e3028a template"><td class="memItemLeft" align="right" valign="top">TA::Scalar&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a982da10e9beee254cd5401c9e3028a">expectation</a> (<a class="el" href="namespaceocc_1_1core.html#a3af0c5c2ee6a3580eba6e1338efa0406">SpinorbitalKind</a> sk, const TA &amp;left, const TA &amp;right)</td></tr>
 <tr class="memitem:a879a0c61d5547c7ddd07c0c8c42f9f6e" id="r_a879a0c61d5547c7ddd07c0c8c42f9f6e"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a879a0c61d5547c7ddd07c0c8c42f9f6e">resolve_fitting_basis</a> (const std::string &amp;orbital_basis_name, <a class="el" href="#a0cbb6b7b200e84020e9a90de49d3cdd9">FittingKind</a> kind)</td></tr>
 <tr class="memitem:acc64228bb1558331b90be2793c89b2a7" id="r_acc64228bb1558331b90be2793c89b2a7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc64228bb1558331b90be2793c89b2a7">cosx_nbf_crossover</a> ()</td></tr>
+<tr class="memitem:ac1ed2518fa77a3cee999230fb7a99db4" id="r_ac1ed2518fa77a3cee999230fb7a99db4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1ed2518fa77a3cee999230fb7a99db4">frozen_core_orbitals</a> (int atomic_number, int ecp_electrons=0)</td></tr>
+<tr class="memdesc:ac1ed2518fa77a3cee999230fb7a99db4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Core orbitals to freeze for one atom: the chemical core (PySCF's convention: 1 for Li-Ne, 5 for Na-Ar, 9 for K-Kr, 18 for Rb-Xe, 34 for Cs-Rn, 50 beyond), less the orbitals an ECP already replaces.  <br /></td></tr>
+<tr class="memitem:a7006968d353ff50b7037e5a14d8c4bec" id="r_a7006968d353ff50b7037e5a14d8c4bec"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7006968d353ff50b7037e5a14d8c4bec">frozen_core_orbitals</a> (const <a class="el" href="classocc_1_1gto_1_1AOBasis.html">gto::AOBasis</a> &amp;basis)</td></tr>
+<tr class="memdesc:a7006968d353ff50b7037e5a14d8c4bec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Core orbitals to freeze for every atom of the basis.  <br /></td></tr>
 <tr class="memitem:acc796c0ffb276df1ce0dcce05bc0c9ad" id="r_acc796c0ffb276df1ce0dcce05bc0c9ad"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc796c0ffb276df1ce0dcce05bc0c9ad">guess_kind_name</a> (<a class="el" href="#aff54e60746f41e12e35dff6049d04775">GuessKind</a> kind)</td></tr>
 <tr class="memitem:ab247e5383e70cdaee353aa844467c85e" id="r_ab247e5383e70cdaee353aa844467c85e"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; std::pair&lt; std::string, <a class="el" href="#aff54e60746f41e12e35dff6049d04775">GuessKind</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab247e5383e70cdaee353aa844467c85e">guess_kind_names</a> ()</td></tr>
 <tr class="memdesc:ab247e5383e70cdaee353aa844467c85e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The names a user may write, and what each selects.  <br /></td></tr>
@@ -798,6 +802,64 @@ template&lt;typename TA&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7006968d353ff50b7037e5a14d8c4bec" name="a7006968d353ff50b7037e5a14d8c4bec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7006968d353ff50b7037e5a14d8c4bec">&#9670;&#160;</a></span>frozen_core_orbitals() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int occ::qm::frozen_core_orbitals </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classocc_1_1gto_1_1AOBasis.html">gto::AOBasis</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>basis</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Core orbitals to freeze for every atom of the basis. </p>
+
+</div>
+</div>
+<a id="ac1ed2518fa77a3cee999230fb7a99db4" name="ac1ed2518fa77a3cee999230fb7a99db4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1ed2518fa77a3cee999230fb7a99db4">&#9670;&#160;</a></span>frozen_core_orbitals() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int occ::qm::frozen_core_orbitals </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>atomic_number</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ecp_electrons</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Core orbitals to freeze for one atom: the chemical core (PySCF's convention: 1 for Li-Ne, 5 for Na-Ar, 9 for K-Kr, 18 for Rb-Xe, 34 for Cs-Rn, 50 beyond), less the orbitals an ECP already replaces. </p>
 
 </div>
 </div>

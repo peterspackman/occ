@@ -16,7 +16,6 @@ var classocc_1_1main_1_1PES =
     [ "num_unique_molecules", "classocc_1_1main_1_1PES.html#ab764f044beaf540caab36952282906d9", null ],
     [ "number_of_potentials", "classocc_1_1main_1_1PES.html#a9f8363f32088c8bc6473f97612a20957", null ],
     [ "phonons", "classocc_1_1main_1_1PES.html#ae88acafac46ec2e13dcd5853bd7d1bce", null ],
-    [ "set_scale", "classocc_1_1main_1_1PES.html#af7eef3a68869a1299317f43bc36f6f9b", null ],
     [ "set_shift", "classocc_1_1main_1_1PES.html#a81c9d0d49cee24efb8dbb8bb25549231", null ],
     [ "set_temperature", "classocc_1_1main_1_1PES.html#a7d55f973e978f98da72282645e4c91ae", null ],
     [ "shift", "classocc_1_1main_1_1PES.html#a2d61619c126ddb950c4aacb806129048", null ],

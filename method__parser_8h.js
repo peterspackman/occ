@@ -16,6 +16,6 @@ var method__parser_8h =
     [ "occ::driver::parse_method_string", "namespaceocc_1_1driver.html#a06b5eb876a13190e85ce890f06198dea", null ],
     [ "occ::driver::impl::split_and_classify", "namespaceocc_1_1driver_1_1impl.html#a24f9cb2b46c52b30bb395807c4a899b1", null ],
     [ "occ::driver::impl::backend_prefixes", "namespaceocc_1_1driver_1_1impl.html#a11050dc4dced732a3a79e2de784cabb4", null ],
-    [ "occ::driver::impl::dispersion_suffixes", "namespaceocc_1_1driver_1_1impl.html#a2bed9a3a2d7b4186ccb4b86c27013cff", null ],
+    [ "occ::driver::impl::dispersion_suffixes", "namespaceocc_1_1driver_1_1impl.html#a4c4a85597ef1b835cb9e15212bce3668", null ],
     [ "occ::driver::impl::method_aliases", "namespaceocc_1_1driver_1_1impl.html#a44f93cd22c2f905d3817ff8f32759c53", null ]
 ];

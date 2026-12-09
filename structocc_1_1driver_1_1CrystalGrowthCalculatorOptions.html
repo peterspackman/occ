@@ -113,6 +113,8 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a28257fb76b18f43f7e74c82022a85749" id="r_a28257fb76b18f43f7e74c82022a85749"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a28257fb76b18f43f7e74c82022a85749">solvent_probe_radius</a> {0.0}</td></tr>
 <tr class="memdesc:a28257fb76b18f43f7e74c82022a85749"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solvent probe radius for the conductor cavity, Angstrom.  <br /></td></tr>
 <tr class="memitem:a3801c5baa2ce1127c2618bb0c651578a" id="r_a3801c5baa2ce1127c2618bb0c651578a"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3801c5baa2ce1127c2618bb0c651578a">basename</a> {&quot;calculation&quot;}</td></tr>
+<tr class="memitem:a0b866e7257fc0b46ae7e8cb043ae6377" id="r_a0b866e7257fc0b46ae7e8cb043ae6377"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b866e7257fc0b46ae7e8cb043ae6377">cache_basename</a> {}</td></tr>
+<tr class="memdesc:a0b866e7257fc0b46ae7e8cb043ae6377"><td class="mdescLeft">&#160;</td><td class="mdescRight">The prefix of cached files (wavefunctions, monomer and pair energies, solvation): <span class="tt"><a class="el" href="#a3801c5baa2ce1127c2618bb0c651578a">basename</a></span> plus a key for the structure and settings, so a changed input never picks up another run's cache.  <br /></td></tr>
 <tr class="memitem:aa35cfe8f9078c1683b08f704d2eaa58d" id="r_aa35cfe8f9078c1683b08f704d2eaa58d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa35cfe8f9078c1683b08f704d2eaa58d">energy_model</a> {&quot;ce-b3lyp&quot;}</td></tr>
 <tr class="memitem:a6d0620e67f1d034d53b640406231d8ba" id="r_a6d0620e67f1d034d53b640406231d8ba"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d0620e67f1d034d53b640406231d8ba">use_asymmetric_partition</a> {true}</td></tr>
 <tr class="memitem:a6081c8847f494a57e98ee22db394bb20" id="r_a6081c8847f494a57e98ee22db394bb20"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6081c8847f494a57e98ee22db394bb20">use_wolf_sum</a> {false}</td></tr>
@@ -120,8 +122,9 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a7760b10637da3c750090de79e94b44c8" id="r_a7760b10637da3c750090de79e94b44c8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7760b10637da3c750090de79e94b44c8">write_debug_output_files</a> {true}</td></tr>
 <tr class="memitem:a43ff4f3ee79fc7fa0758b8fbcd05c0fc" id="r_a43ff4f3ee79fc7fa0758b8fbcd05c0fc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43ff4f3ee79fc7fa0758b8fbcd05c0fc">print_solvation_descriptors</a> {false}</td></tr>
 <tr class="memdesc:a43ff4f3ee79fc7fa0758b8fbcd05c0fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print a per-contact table of the solvation descriptors (lambda, hydrogen-bonded area, ...) alongside the energy table.  <br /></td></tr>
+<tr class="memitem:a3979c4e31a677b1299b9cef4fb1716a9" id="r_a3979c4e31a677b1299b9cef4fb1716a9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3979c4e31a677b1299b9cef4fb1716a9">energy_tolerance</a> {1.0}</td></tr>
+<tr class="memdesc:a3979c4e31a677b1299b9cef4fb1716a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redistribute each molecule's solvation over its contacts using dimer-difference weights instead of the nearest-atom surface partition.  <br /></td></tr>
 <tr class="memitem:a6aeaf639a10ae8fb314d74269e65ea3e" id="r_a6aeaf639a10ae8fb314d74269e65ea3e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6aeaf639a10ae8fb314d74269e65ea3e">inner_radius</a> {3.8}</td></tr>
-<tr class="memdesc:a6aeaf639a10ae8fb314d74269e65ea3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Redistribute each molecule's solvation over its contacts using dimer-difference weights instead of the nearest-atom surface partition.  <br /></td></tr>
 <tr class="memitem:ad60a2862cbbfb2a1b976805797257f06" id="r_ad60a2862cbbfb2a1b976805797257f06"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad60a2862cbbfb2a1b976805797257f06">outer_radius</a> {3.8}</td></tr>
 <tr class="memitem:a5760679b30588b899de05651c80915ff" id="r_a5760679b30588b899de05651c80915ff"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceocc_1_1driver.html#a93e7aa58c1e87808d00d580da61457db">WavefunctionChoice</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5760679b30588b899de05651c80915ff">wavefunction_choice</a> {<a class="el" href="namespaceocc_1_1driver.html#a93e7aa58c1e87808d00d580da61457dba550806ba1cc6d56dc8f9a0c80b4c6aff">WavefunctionChoice::GasPhase</a>}</td></tr>
 <tr class="memitem:afc2563e7add931cdaec72ad2b4f97282" id="r_afc2563e7add931cdaec72ad2b4f97282"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classocc_1_1io_1_1JsonCache.html">occ::io::JsonCache</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc2563e7add931cdaec72ad2b4f97282">cache</a></td></tr>
@@ -163,6 +166,23 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a0b866e7257fc0b46ae7e8cb043ae6377" name="a0b866e7257fc0b46ae7e8cb043ae6377"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b866e7257fc0b46ae7e8cb043ae6377">&#9670;&#160;</a></span>cache_basename</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string occ::driver::CrystalGrowthCalculatorOptions::cache_basename {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The prefix of cached files (wavefunctions, monomer and pair energies, solvation): <span class="tt"><a class="el" href="#a3801c5baa2ce1127c2618bb0c651578a">basename</a></span> plus a key for the structure and settings, so a changed input never picks up another run's cache. </p>
+<p>Defaults to basename. </p>
+
+</div>
+</div>
 <a id="a0c1ed23e06ed2213e1b1481661d2de3f" name="a0c1ed23e06ed2213e1b1481661d2de3f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0c1ed23e06ed2213e1b1481661d2de3f">&#9670;&#160;</a></span>cache_pair_energies</h2>
 
@@ -193,6 +213,23 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a3979c4e31a677b1299b9cef4fb1716a9" name="a3979c4e31a677b1299b9cef4fb1716a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3979c4e31a677b1299b9cef4fb1716a9">&#9670;&#160;</a></span>energy_tolerance</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double occ::driver::CrystalGrowthCalculatorOptions::energy_tolerance {1.0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Redistribute each molecule's solvation over its contacts using dimer-difference weights instead of the nearest-atom surface partition. </p>
+<p>The total per molecule is preserved; only the distribution changes. Lattice sum convergence threshold, kJ/mol </p>
+
+</div>
+</div>
 <a id="a6aeaf639a10ae8fb314d74269e65ea3e" name="a6aeaf639a10ae8fb314d74269e65ea3e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6aeaf639a10ae8fb314d74269e65ea3e">&#9670;&#160;</a></span>inner_radius</h2>
 
@@ -204,9 +241,6 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Redistribute each molecule's solvation over its contacts using dimer-difference weights instead of the nearest-atom surface partition. </p>
-<p>The total per molecule is preserved; only the distribution changes. </p>
 
 </div>
 </div>

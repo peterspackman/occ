@@ -1,5 +1,6 @@
 var NAVTREEINDEX4 =
 {
+"classocc_1_1crystal_1_1SpaceGroup.html#a4fb7dcdb4f921f5b53eecf30eb6abbfb":[5,0,2,9,22,11],
 "classocc_1_1crystal_1_1SpaceGroup.html#a4fb7dcdb4f921f5b53eecf30eb6abbfb":[7,0,2,4,20,11],
 "classocc_1_1crystal_1_1SpaceGroup.html#a541e5c7b4aec7d4fe58ecfd7351f6ad3":[5,0,2,9,22,16],
 "classocc_1_1crystal_1_1SpaceGroup.html#a541e5c7b4aec7d4fe58ecfd7351f6ad3":[7,0,2,4,20,16],
@@ -248,6 +249,5 @@ var NAVTREEINDEX4 =
 "classocc_1_1descriptors_1_1Crystal.html#acc053e812a6faa53cb5c3217c4773da1":[5,0,2,10,19,6],
 "classocc_1_1descriptors_1_1Crystal.html#acc053e812a6faa53cb5c3217c4773da1":[7,0,2,5,18,6],
 "classocc_1_1descriptors_1_1Crystal.html#adc6b3aff8c5397427b2c70daf11a599b":[5,0,2,10,19,14],
-"classocc_1_1descriptors_1_1Crystal.html#adc6b3aff8c5397427b2c70daf11a599b":[7,0,2,5,18,14],
-"classocc_1_1descriptors_1_1Crystal.html#adf30a8fea5bd29a2498c68c2cd3d8e09":[5,0,2,10,19,24]
+"classocc_1_1descriptors_1_1Crystal.html#adc6b3aff8c5397427b2c70daf11a599b":[7,0,2,5,18,14]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"classocc_1_1dft_1_1impl_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbac63d4833e591d1c4d697796b370c885c":[5,0,2,11,1,0,4,13],
 "classocc_1_1dft_1_1impl_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbac63d4833e591d1c4d697796b370c885c":[7,0,2,6,1,0,4,13],
 "classocc_1_1dft_1_1impl_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbac6b0fcff03d4c8992bb846e26ef925da":[5,0,2,11,1,0,4,208],
 "classocc_1_1dft_1_1impl_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fbac6b0fcff03d4c8992bb846e26ef925da":[7,0,2,6,1,0,4,208],
@@ -248,6 +249,5 @@ var NAVTREEINDEX12 =
 "classocc_1_1dma_1_1BinomialCoefficients.html#a6452f09cd695e46280a4bad30f5a8209":[5,0,2,14,0,2],
 "classocc_1_1dma_1_1BinomialCoefficients.html#a6452f09cd695e46280a4bad30f5a8209":[7,0,2,9,0,2],
 "classocc_1_1dma_1_1BinomialCoefficients.html#a73e33cf51b7562ad96f78f535e112936":[5,0,2,14,0,1],
-"classocc_1_1dma_1_1BinomialCoefficients.html#a73e33cf51b7562ad96f78f535e112936":[7,0,2,9,0,1],
-"classocc_1_1dma_1_1BinomialCoefficients.html#a9c354c8c0bcb669b9677f56b8493bc48":[5,0,2,14,0,4]
+"classocc_1_1dma_1_1BinomialCoefficients.html#a73e33cf51b7562ad96f78f535e112936":[7,0,2,9,0,1]
 };

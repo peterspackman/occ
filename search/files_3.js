@@ -20,11 +20,12 @@ var searchData=
   ['dimer_5flabeller_2eh_17',['dimer_labeller.h',['../dimer__labeller_8h.html',1,'']]],
   ['dimer_5fmapping_5ftable_2eh_18',['dimer_mapping_table.h',['../dimer__mapping__table_8h.html',1,'']]],
   ['disp_2eh_19',['disp.h',['../disp_8h.html',1,'']]],
-  ['distance_5fpartition_2eh_20',['distance_partition.h',['../distance__partition_8h.html',1,'']]],
-  ['dma_2eh_21',['dma.h',['../dma_8h.html',1,'']]],
-  ['dma_5fcg_2eh_22',['dma_cg.h',['../dma__cg_8h.html',1,'']]],
-  ['dma_5fdriver_2eh_23',['dma_driver.h',['../dma__driver_8h.html',1,'']]],
-  ['dma_5fenergy_5fmodel_2eh_24',['dma_energy_model.h',['../dma__energy__model_8h.html',1,'']]],
-  ['dma_5fforce_5ffield_2eh_25',['dma_force_field.h',['../dma__force__field_8h.html',1,'']]],
-  ['draco_2eh_26',['draco.h',['../draco_8h.html',1,'']]]
+  ['dispersion_5fsetup_2eh_20',['dispersion_setup.h',['../dispersion__setup_8h.html',1,'']]],
+  ['distance_5fpartition_2eh_21',['distance_partition.h',['../distance__partition_8h.html',1,'']]],
+  ['dma_2eh_22',['dma.h',['../dma_8h.html',1,'']]],
+  ['dma_5fcg_2eh_23',['dma_cg.h',['../dma__cg_8h.html',1,'']]],
+  ['dma_5fdriver_2eh_24',['dma_driver.h',['../dma__driver_8h.html',1,'']]],
+  ['dma_5fenergy_5fmodel_2eh_25',['dma_energy_model.h',['../dma__energy__model_8h.html',1,'']]],
+  ['dma_5fforce_5ffield_2eh_26',['dma_force_field.h',['../dma__force__field_8h.html',1,'']]],
+  ['draco_2eh_27',['draco.h',['../draco_8h.html',1,'']]]
 ];

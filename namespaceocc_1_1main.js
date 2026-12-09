@@ -16,6 +16,7 @@ var namespaceocc_1_1main =
     [ "LuaConfig", "structocc_1_1main_1_1LuaConfig.html", "structocc_1_1main_1_1LuaConfig" ],
     [ "OccPairInput", "structocc_1_1main_1_1OccPairInput.html", "structocc_1_1main_1_1OccPairInput" ],
     [ "RoptSettings", "structocc_1_1main_1_1RoptSettings.html", "structocc_1_1main_1_1RoptSettings" ],
+    [ "ScfCommandLine", "structocc_1_1main_1_1ScfCommandLine.html", "structocc_1_1main_1_1ScfCommandLine" ],
     [ "SurfaceCutsConfig", "structocc_1_1main_1_1SurfaceCutsConfig.html", "structocc_1_1main_1_1SurfaceCutsConfig" ],
     [ "TbConfig", "structocc_1_1main_1_1TbConfig.html", "structocc_1_1main_1_1TbConfig" ],
     [ "ViewConfig", "structocc_1_1main_1_1ViewConfig.html", "structocc_1_1main_1_1ViewConfig" ],
@@ -23,7 +24,6 @@ var namespaceocc_1_1main =
     [ "LJ_AWrapper", "classocc_1_1main_1_1LJ__AWrapper.html", "classocc_1_1main_1_1LJ__AWrapper" ],
     [ "LJWrapper", "classocc_1_1main_1_1LJWrapper.html", "classocc_1_1main_1_1LJWrapper" ],
     [ "MonkhorstPack", "structocc_1_1main_1_1MonkhorstPack.html", "structocc_1_1main_1_1MonkhorstPack" ],
-    [ "MorseWrapper", "classocc_1_1main_1_1MorseWrapper.html", "classocc_1_1main_1_1MorseWrapper" ],
     [ "PES", "classocc_1_1main_1_1PES.html", "classocc_1_1main_1_1PES" ],
     [ "PotentialBase", "classocc_1_1main_1_1PotentialBase.html", "classocc_1_1main_1_1PotentialBase" ],
     [ "OccInput", "structocc_1_1main_1_1OccInput.html", "structocc_1_1main_1_1OccInput" ],
@@ -71,8 +71,9 @@ var namespaceocc_1_1main =
     [ "run_pair_subcommand", "namespaceocc_1_1main.html#a608fdd74696cf1352fcd7d9ec6879158", null ],
     [ "run_ropt_subcommand", "namespaceocc_1_1main.html#a03d7c48ecc2387cccce5f52aedb13802", null ],
     [ "run_scf_external", "namespaceocc_1_1main.html#a640588d16f48b5e0b22aa76154a8415e", null ],
-    [ "run_scf_subcommand", "namespaceocc_1_1main.html#a8b464dac3ba2fc93daca687d9442a352", null ],
+    [ "run_scf_subcommand", "namespaceocc_1_1main.html#a6f31261d08413111e541ca7e479946d0", null ],
     [ "run_surface_cuts_subcommand", "namespaceocc_1_1main.html#aae3df6594d05a9ba23c3faa1775bf850", null ],
     [ "run_tb_subcommand", "namespaceocc_1_1main.html#a0312636d2f94705235b6febc1eb6cdc9", null ],
-    [ "run_view_subcommand", "namespaceocc_1_1main.html#ada8d4d810cd38e0111f81def83645cca", null ]
+    [ "run_view_subcommand", "namespaceocc_1_1main.html#ada8d4d810cd38e0111f81def83645cca", null ],
+    [ "set_header_enabled", "namespaceocc_1_1main.html#a6f5e01f76f929e499eac99a0fe137724", null ]
 ];

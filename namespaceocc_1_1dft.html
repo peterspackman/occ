@@ -145,6 +145,8 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:aa623fba569469a5cf78a36d0422777cc" id="r_aa623fba569469a5cf78a36d0422777cc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1dft_1_1DFTMethod.html">DFTMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa623fba569469a5cf78a36d0422777cc">get_dft_method</a> (const std::string &amp;method_string)</td></tr>
 <tr class="memitem:a92527ca08fcf3cda33e564aaae3a91a7" id="r_a92527ca08fcf3cda33e564aaae3a91a7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structocc_1_1dft_1_1DFTMethod.html">DFTMethod</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92527ca08fcf3cda33e564aaae3a91a7">create_dft_method_from_definition</a> (const <a class="el" href="structocc_1_1dft_1_1MethodDefinition.html">MethodDefinition</a> &amp;def)</td></tr>
+<tr class="memitem:aa6ba54c2dbbb449266e4b7a25df0902f" id="r_aa6ba54c2dbbb449266e4b7a25df0902f"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6ba54c2dbbb449266e4b7a25df0902f">builtin_dispersion</a> (const std::string &amp;method)</td></tr>
+<tr class="memdesc:aa6ba54c2dbbb449266e4b7a25df0902f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The dispersion a method's definition already includes (e.g.  <br /></td></tr>
 <tr class="memitem:ac3d77f2637405f982902fe69f7a7ba26" id="r_ac3d77f2637405f982902fe69f7a7ba26"><td class="memItemLeft" align="right" valign="top">ankerl::unordered_dense::map&lt; std::string, <a class="el" href="structocc_1_1dft_1_1MethodDefinition.html">MethodDefinition</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3d77f2637405f982902fe69f7a7ba26">load_method_definitions</a> (const std::string &amp;filename)</td></tr>
 <tr class="memitem:ac203cc9206e770c0f96f08d25836ee8f" id="r_ac203cc9206e770c0f96f08d25836ee8f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac203cc9206e770c0f96f08d25836ee8f">export_method_definitions</a> (const std::string &amp;filename, const ankerl::unordered_dense::map&lt; std::string, <a class="el" href="structocc_1_1dft_1_1MethodDefinition.html">MethodDefinition</a> &gt; &amp;definitions)</td></tr>
 <tr class="memitem:a70f0a7522541ba34eecfed52b8460f6e" id="r_a70f0a7522541ba34eecfed52b8460f6e"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70f0a7522541ba34eecfed52b8460f6e">dfid_to_string</a> (<a class="el" href="classocc_1_1dft_1_1DensityFunctional.html#a8c0802f405a3459d09459049ba7692fb">DensityFunctional::Identifier</a> id)</td></tr>
@@ -328,6 +330,26 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa6ba54c2dbbb449266e4b7a25df0902f" name="aa6ba54c2dbbb449266e4b7a25df0902f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6ba54c2dbbb449266e4b7a25df0902f">&#9670;&#160;</a></span>builtin_dispersion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string occ::dft::builtin_dispersion </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>method</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The dispersion a method's definition already includes (e.g. </p>
+<p>"vv10" for wB97X-V), or empty for an unknown method or one without its own. </p>
+
+</div>
+</div>
 <a id="a73599737489f46d634245c5985292f30" name="a73599737489f46d634245c5985292f30"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a73599737489f46d634245c5985292f30">&#9670;&#160;</a></span>calculate_hirshfeld_charges()</h2>
 

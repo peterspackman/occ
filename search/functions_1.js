@@ -119,6 +119,7 @@ var searchData=
   ['build_5futhc_116',['build_uthc',['../namespaceocc_1_1qm_1_1cc.html#a3a6a63504c801f95a90ca3190073b858',1,'occ::qm::cc']]],
   ['build_5fvoid_5fpolys_117',['build_void_polys',['../namespaceocc_1_1isosurface_1_1cell__caps__impl.html#a7d4b6740a72e39214f16217fa72c69d6',1,'occ::isosurface::cell_caps_impl']]],
   ['built_118',['built',['../classocc_1_1qm_1_1PackedDFStore.html#a32d464d4065bd10886f68fa2a5bd46ff',1,'occ::qm::PackedDFStore']]],
-  ['bytes_119',['bytes',['../classocc_1_1qm_1_1PackedDFStore.html#abaecbbf3ea07745a3943c632f1092d3b',1,'occ::qm::PackedDFStore']]],
-  ['bytes_5ffor_120',['bytes_for',['../classocc_1_1qm_1_1PackedDFStore.html#a34b2fb41797469d4f1dcfe41950a9732',1,'occ::qm::PackedDFStore']]]
+  ['builtin_5fdispersion_119',['builtin_dispersion',['../namespaceocc_1_1dft.html#aa6ba54c2dbbb449266e4b7a25df0902f',1,'occ::dft']]],
+  ['bytes_120',['bytes',['../classocc_1_1qm_1_1PackedDFStore.html#abaecbbf3ea07745a3943c632f1092d3b',1,'occ::qm::PackedDFStore']]],
+  ['bytes_5ffor_121',['bytes_for',['../classocc_1_1qm_1_1PackedDFStore.html#a34b2fb41797469d4f1dcfe41950a9732',1,'occ::qm::PackedDFStore']]]
 ];

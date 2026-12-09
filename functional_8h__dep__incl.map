@@ -6,8 +6,8 @@
 <area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="425,79,413,116,399,173,391,225,386,223,394,172,408,114,423,83"/>
 <area shape="rect" id="Node000011" href="$dft__method_8h.html" title=" " alt="" coords="423,115,593,177"/>
 <area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="471,78,493,114,488,114,471,83"/>
-<area shape="rect" id="Node000012" href="$xc__potential__matrix_8h.html" title=" " alt="" coords="545,225,716,286"/>
-<area shape="poly" id="edge15_Node000001_Node000012" title=" " alt="" coords="545,66,580,86,607,113,622,140,631,170,635,225,630,224,625,171,617,142,603,117,576,90,546,71"/>
+<area shape="rect" id="Node000013" href="$xc__potential__matrix_8h.html" title=" " alt="" coords="607,334,777,396"/>
+<area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="546,69,599,95,651,129,697,171,715,196,730,224,737,253,734,283,725,311,713,336,709,332,720,309,729,282,732,253,725,226,711,199,693,175,648,133,597,99,547,74"/>
 <area shape="rect" id="Node000003" href="$smd__solvation_8h.html" title=" " alt="" coords="100,537,276,598"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="326,498,250,538,247,534,330,494"/>
 <area shape="rect" id="Node000007" href="$solvated__procedure_8h.html" title=" " alt="" coords="300,537,470,598"/>
@@ -26,5 +26,7 @@
 <area shape="poly" id="edge11_Node000010_Node000002" title=" " alt="" coords="386,409,388,444,383,443,384,414"/>
 <area shape="poly" id="edge13_Node000011_Node000002" title=" " alt="" coords="515,190,519,237,516,290,506,346,485,397,461,425,433,445,430,441,458,421,480,395,501,344,511,290,514,237,513,195"/>
 <area shape="poly" id="edge14_Node000011_Node000009" title=" " alt="" coords="460,189,422,226,418,222,464,185"/>
-<area shape="poly" id="edge16_Node000012_Node000002" title=" " alt="" coords="608,298,574,351,528,398,488,425,446,446,443,441,485,421,525,394,569,347,604,302"/>
+<area shape="rect" id="Node000012" href="$dispersion__setup_8h.html" title=" " alt="" coords="545,225,716,286"/>
+<area shape="poly" id="edge15_Node000011_Node000012" title=" " alt="" coords="553,184,599,224,593,224,554,190"/>
+<area shape="poly" id="edge17_Node000013_Node000002" title=" " alt="" coords="589,400,454,446,451,441,594,397"/>
 </map>

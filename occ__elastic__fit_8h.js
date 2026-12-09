@@ -4,7 +4,6 @@ var occ__elastic__fit_8h =
     [ "occ::main::LJ_AWrapper", "classocc_1_1main_1_1LJ__AWrapper.html", "classocc_1_1main_1_1LJ__AWrapper" ],
     [ "occ::main::LJWrapper", "classocc_1_1main_1_1LJWrapper.html", "classocc_1_1main_1_1LJWrapper" ],
     [ "occ::main::MonkhorstPack", "structocc_1_1main_1_1MonkhorstPack.html", "structocc_1_1main_1_1MonkhorstPack" ],
-    [ "occ::main::MorseWrapper", "classocc_1_1main_1_1MorseWrapper.html", "classocc_1_1main_1_1MorseWrapper" ],
     [ "occ::main::PES", "classocc_1_1main_1_1PES.html", "classocc_1_1main_1_1PES" ],
     [ "occ::main::PotentialBase", "classocc_1_1main_1_1PotentialBase.html", "classocc_1_1main_1_1PotentialBase" ],
     [ "occ::main::LinearSolverType", "namespaceocc_1_1main.html#ac3e8c91ec2f8e6a091ce339e4f700e97", null ],

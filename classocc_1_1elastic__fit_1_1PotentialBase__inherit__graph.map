@@ -1,9 +1,7 @@
 <map id="occ::elastic_fit::PotentialBase" name="occ::elastic_fit::PotentialBase">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,65,218,93"/>
-<area shape="rect" id="Node000002" href="$classocc_1_1elastic__fit_1_1LJWrapper.html" title=" " alt="" coords="280,5,468,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="189,59,313,32,308,35,191,64"/>
-<area shape="rect" id="Node000003" href="$classocc_1_1elastic__fit_1_1LJ__AWrapper.html" title=" " alt="" coords="308,57,441,102"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="233,77,310,79,304,80,234,82"/>
-<area shape="rect" id="Node000004" href="$classocc_1_1elastic__fit_1_1MorseWrapper.html" title=" " alt="" coords="266,125,483,153"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="190,94,313,124,308,126,190,100"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="85,5,298,33"/>
+<area shape="rect" id="Node000002" href="$classocc_1_1elastic__fit_1_1LJWrapper.html" title=" " alt="" coords="5,90,194,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="168,43,116,91,112,87,163,44"/>
+<area shape="rect" id="Node000003" href="$classocc_1_1elastic__fit_1_1LJ__AWrapper.html" title=" " alt="" coords="218,81,352,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="219,41,263,80,257,80,217,46"/>
 </map>

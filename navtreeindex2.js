@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classocc_1_1core_1_1Molecule.html#a73d4a832d639fbbfbc2258497948fa4c":[5,0,2,1,25,40],
 "classocc_1_1core_1_1Molecule.html#a73d4a832d639fbbfbc2258497948fa4c":[7,0,2,1,23,40],
 "classocc_1_1core_1_1Molecule.html#a764566a6ceda005fc4e928ce24503c08":[5,0,2,1,25,21],
 "classocc_1_1core_1_1Molecule.html#a764566a6ceda005fc4e928ce24503c08":[7,0,2,1,23,21],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "classocc_1_1crystal_1_1Crystal.html#a5ef5f5c6ae413169e2fb77305f98af9a":[5,0,2,9,5,22],
 "classocc_1_1crystal_1_1Crystal.html#a5ef5f5c6ae413169e2fb77305f98af9a":[7,0,2,4,3,22],
 "classocc_1_1crystal_1_1Crystal.html#a7d88c14753f98a230d5580f5ec0fc80d":[5,0,2,9,5,7],
-"classocc_1_1crystal_1_1Crystal.html#a7d88c14753f98a230d5580f5ec0fc80d":[7,0,2,4,3,7],
-"classocc_1_1crystal_1_1Crystal.html#a8b18b4e2935110e69245e5b091d3ae93":[5,0,2,9,5,8]
+"classocc_1_1crystal_1_1Crystal.html#a7d88c14753f98a230d5580f5ec0fc80d":[7,0,2,4,3,7]
 };

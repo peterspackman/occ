@@ -13,5 +13,6 @@ var structocc_1_1driver_1_1VibrationalAnalysisConfig =
     [ "save_hessian", "structocc_1_1driver_1_1VibrationalAnalysisConfig.html#ae0795e85c3ff64813076be85d63616bb", null ],
     [ "save_results", "structocc_1_1driver_1_1VibrationalAnalysisConfig.html#ad41d8ee12ba4fc9ff632a7b672125863", null ],
     [ "step_size", "structocc_1_1driver_1_1VibrationalAnalysisConfig.html#a8917aa7fc6603c3c72ab4d0ec4285433", null ],
+    [ "transition_state", "structocc_1_1driver_1_1VibrationalAnalysisConfig.html#a533e81ebe825323dadca1ff5339ab06f", null ],
     [ "use_acoustic_sum_rule", "structocc_1_1driver_1_1VibrationalAnalysisConfig.html#aecd2823843c59acd73945c53d8f80197", null ]
 ];
