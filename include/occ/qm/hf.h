@@ -324,8 +324,6 @@ public:
   std::string analytic_hessian_unsupported(SpinorbitalKind kind) const {
     if (kind == SpinorbitalKind::General)
       return "general spinorbitals are not supported";
-    if (kind != SpinorbitalKind::Restricted && m_cosx_engine)
-      return "unrestricted COSX second derivatives are not implemented";
     return {};
   }
 

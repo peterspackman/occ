@@ -899,3 +899,58 @@ TEST_CASE("Analytic COSX Hessian vs finite differences of the COSX gradient",
                                        1e-7, true);
             });
 }
+
+// Unrestricted COSX at fixed density: the skeleton Hessian against the
+// exchange gradient, and each spin's exchange Fock derivative against
+// K[P^s] C^s.
+TEST_CASE("Unrestricted COSX exchange Hessian terms vs finite differences",
+          "[hessian][cosx][blocks][uhf]") {
+  const auto mol = open_shell("H2O+");
+  auto mk = [&](const Atoms &a) {
+    HartreeFock hf(occ::gto::AOBasis::load(a, "def2-svp"));
+    use_cosx_grid1(hf);
+    return hf;
+  };
+  auto hf = mk(mol.atoms);
+  const auto mo = converged_wavefunction(hf, SpinorbitalKind::Unrestricted,
+                                         mol.charge, mol.multiplicity)
+                      .mo;
+  const HartreeFock::ExchangeOperators K1{{1.0, 0.0}};
+  const Mat H = hf.compute_jk_hessian(mo, 0.0, K1);
+  const auto F1 = hf.compute_jk_derivative_fock_occ(mo, 0.0, K1);
+  const Vec v = generic_direction(mol.atoms);
+  Mat F1v = Mat::Zero(F1[0].rows(), F1[0].cols());
+  for (int k = 0; k < 9; k++)
+    F1v += v(k) * F1[k];
+  const double step = 1e-4;
+  auto hp = mk(occ::test::displaced_along(mol.atoms, v, step));
+  auto hm = mk(occ::test::displaced_along(mol.atoms, v, -step));
+  const Vec dg = (occ::test::flat(hp.compute_exchange_gradient(mo, 1.0, 0.0)) -
+                  occ::test::flat(hm.compute_exchange_gradient(mo, 1.0, 0.0))) /
+                 (2 * step);
+  const double err_H = max_abs(dg - H * v);
+  // the unrestricted K is per spin, alpha rows over beta rows
+  const Mat dK = (hp.compute_JK(mo).K - hm.compute_JK(mo).K) / (2 * step);
+  const double err_F = max_abs(-occ::qm::cphf::contract_occupied(dK, mo) - F1v);
+  fmt::print("unrestricted COSX: skeleton {:.2e}  Fock derivative {:.2e}\n", err_H,
+             err_F);
+  CHECK(err_H < 1e-7);
+  CHECK(err_F < 1e-7);
+  CHECK(translational_sum_error(H) < 1e-9);
+}
+
+TEST_CASE("Analytic unrestricted COSX Hessian vs finite differences of the "
+          "COSX gradient",
+          "[hessian][analytic][cosx][uhf]") {
+  const std::string method = GENERATE(as<std::string>{}, "hf", "b3lyp");
+  const auto mol = open_shell("NH2");
+  with_proc(occ::gto::AOBasis::load(mol.atoms, "def2-svp"), method,
+            [&](auto &proc) {
+              use_cosx_grid1(proc);
+              const auto wfn = converged_wavefunction(
+                  proc, SpinorbitalKind::Unrestricted, mol.charge, mol.multiplicity);
+              require_matches_gradient("U" + method + "/COSX NH2", proc, wfn,
+                                       analytic_hessian(proc, wfn, 1e-8), 5e-6,
+                                       1e-7, true);
+            });
+}
