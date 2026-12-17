@@ -44,7 +44,8 @@ void xc_response_block(const occ::gto::AOBasis &basis, const Mat &D0,
                        const std::vector<Mat> &D1,
                        const std::vector<DensityFunctional> &funcs,
                        Eigen::Ref<const Mat3N> pts, const Vec &w,
-                       double density_threshold, std::vector<Mat> &out) {
+                       double density_threshold,
+                       occ::parallel::SummedValues<Mat> &out) {
   const Eigen::Index npt = pts.cols();
   auto gto = occ::gto::evaluate_basis(basis, pts, deriv);
   const int ncomp = occ::density::num_components(deriv);
@@ -66,7 +67,8 @@ void xc_response_block(const occ::gto::AOBasis &basis, const Mat &D0,
         2.0 * D1[k], gto, rho1);
     if constexpr (deriv == 0) {
       const Array c = wt.array() * f.v2rho2.col(0).array() * rho1.col(0).array();
-      out[k].noalias() += phi.transpose() * (phi.array().colwise() * c).matrix();
+      const Mat v = phi.transpose() * (phi.array().colwise() * c).matrix();
+      out.add(k, v);
     } else {
       const Array dx = rho.col(1).array(), dy = rho.col(2).array(),
                   dz = rho.col(3).array();
@@ -104,7 +106,7 @@ void xc_response_block(const occ::gto::AOBasis &basis, const Mat &D0,
           K1.noalias() +=
               d->transpose() * (d->array().colwise() * (0.25 * dvt)).matrix();
       }
-      out[k] += K1 + K1.transpose();
+      out.update(k, [&](Mat &o) { o += K1 + K1.transpose(); });
     }
   }
 }
@@ -133,8 +135,8 @@ std::vector<Mat> DFT::compute_xc_response(const MolecularOrbitals &mo,
   constexpr size_t block = 256;
   const size_t nblocks = (npt + block - 1) / block;
 
-  occ::parallel::thread_local_storage<std::vector<Mat>> tls(
-      [nd, nbf]() { return std::vector<Mat>(nd, Mat::Zero(nbf, nbf)); });
+  occ::parallel::SummedValues<Mat> sums(nd, Mat::Zero(nbf, nbf),
+                                        nbf * nbf * sizeof(double));
   occ::parallel::parallel_for(size_t(0), nblocks, [&](size_t b) {
     const size_t start = b * block;
     const size_t n = std::min(block, npt - start);
@@ -142,18 +144,15 @@ std::vector<Mat> DFT::compute_xc_response(const MolecularOrbitals &mo,
     const auto p = pts.middleCols(start, n);
     if (deriv == 0)
       xc_response_block<0>(basis, D0, D1, funcs, p, w, m_density_threshold,
-                           tls.local());
+                           sums);
     else if (deriv == 1)
       xc_response_block<1>(basis, D0, D1, funcs, p, w, m_density_threshold,
-                           tls.local());
+                           sums);
     else
       xc_response_block<2>(basis, D0, D1, funcs, p, w, m_density_threshold,
-                           tls.local());
+                           sums);
   });
-  std::vector<Mat> result(nd, Mat::Zero(nbf, nbf));
-  for (const auto &t : tls)
-    for (size_t k = 0; k < nd; k++)
-      result[k] += t[k];
+  std::vector<Mat> result = sums.take();
   occ::timing::stop(occ::timing::category::dft_xc);
   return result;
 }
@@ -466,8 +465,9 @@ DFT::compute_xc_response_occ(const MolecularOrbitals &mo,
   const size_t npt = pts.cols();
   constexpr size_t block = 256;
   const size_t nblocks = (npt + block - 1) / block;
-  occ::parallel::thread_local_storage<Mat> tls(
-      [nbf, nocc, nd]() { return Mat(Mat::Zero(nocc * nd, nbf)); });
+  // per perturbation, nocc x nbf (transposed at the end)
+  occ::parallel::SummedValues<Mat> sums(nd, Mat::Zero(nocc, nbf),
+                                        nocc * nbf * sizeof(double));
   auto run_block = [&](const occ::gto::GTOValues &gto, const Mat &D0b,
                        const Mat &Cob, const Mat &Cxb, const Vec &w,
                        Mat &out) {
@@ -529,9 +529,11 @@ DFT::compute_xc_response_occ(const MolecularOrbitals &mo,
       auto gto = occ::gto::evaluate_basis_subset(basis, pts_l, deriv, sig);
       Mat outb = Mat::Zero(nocc * nd, nl);
       run_block(gto, D0b, Cob, Cxb, w, outb);
-      auto &out = tls.local();
-      for (Eigen::Index i = 0; i < nl; i++)
-        out.col(rows[i]) += outb.col(i);
+      for (size_t k = 0; k < nd; k++)
+        sums.update(k, [&](Mat &out) {
+          for (Eigen::Index i = 0; i < nl; i++)
+            out.col(rows[i]) += outb.col(i).segment(nocc * k, nocc);
+        });
     });
   } else {
     occ::parallel::parallel_for(size_t(0), nblocks, [&](size_t b) {
@@ -540,16 +542,16 @@ DFT::compute_xc_response_occ(const MolecularOrbitals &mo,
       const Vec w = wts.segment(start, n);
       auto gto = occ::gto::evaluate_basis(basis, pts.middleCols(start, n),
                                           deriv);
-      run_block(gto, D0, Co, Cx_all, w, tls.local());
+      Mat outb = Mat::Zero(nocc * nd, nbf);
+      run_block(gto, D0, Co, Cx_all, w, outb);
+      for (size_t k = 0; k < nd; k++)
+        sums.add(k, outb.middleRows(nocc * k, nocc));
     });
   }
-  Mat total = Mat::Zero(nocc * nd, nbf);
-  for (const auto &t : tls)
-    total += t;
+  std::vector<Mat> result = sums.take();
   occ::timing::stop(occ::timing::category::dft_xc);
-  std::vector<Mat> result(nd);
-  for (size_t k = 0; k < nd; k++)
-    result[k] = total.middleRows(nocc * k, nocc).transpose();
+  for (auto &r : result)
+    r = r.transpose().eval();
   return result;
 }
 

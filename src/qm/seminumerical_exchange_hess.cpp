@@ -39,6 +39,7 @@
 #include <occ/gto/gto.h>
 #include <occ/numint/grid_utils.h>
 #include <occ/qm/seminumerical_exchange.h>
+#include <tbb/task_arena.h>
 
 namespace occ::qm::cosx {
 
@@ -91,11 +92,10 @@ SemiNumericalExchange::numerical_overlap_derivatives(const Mat &Y) const {
       m_grid.settings().treutler_alrichs_adjustment);
   const auto batches = detail::atom_batches(m_atom_grids, 128);
 
-  occ::parallel::thread_local_storage<std::vector<Mat>> tls(
-      [&]() { return std::vector<Mat>(n3, Mat::Zero(nbf, nc)); });
+  occ::parallel::SummedValues<Mat> F(n3, Mat::Zero(nbf, nc),
+                                     nbf * nc * sizeof(double));
   occ::parallel::parallel_for(size_t(0), batches.size(), [&](size_t bi) {
     const auto &bt = batches[bi];
-    auto &F = tls.local();
     const int P = bt.atom;
     const auto &ag = m_atom_grids[P];
     const auto pts = ag.points.middleCols(bt.start, bt.count);
@@ -122,26 +122,30 @@ SemiNumericalExchange::numerical_overlap_derivatives(const Mat &Y) const {
         const Mat r = Pk.transpose() * wphiY;
         for (size_t j = 0; j < fns.size(); j++)
           f.row(fns[j]) += r.row(j);
-        F[3 * A + a] += f;
+        F.add(3 * A + a, f);
         sum[a] += f;
       }
     }
     // ... points moving with the parent, and the partition weights
     for (int x = 0; x < 3; x++)
-      F[3 * P + x] -= sum[x];
+      F.update(3 * P + x, [&](Mat &v) { v -= sum[x]; });
+    // in blocks of coordinates: O is nbf x nc per coordinate
     const Mat dW = dwdr.batch(pts, w, P);
-    Mat R(npt, n3 * nc);
-    for (int X = 0; X < n3; X++)
-      R.middleCols(X * nc, nc) = phiY.array().colwise() * dW.col(X).array();
-    const Mat O = ao.phi.transpose() * R;
-    for (int X = 0; X < n3; X++)
-      F[X] += O.middleCols(X * nc, nc);
+    const int xblock =
+        std::max(1, static_cast<int>((size_t(32) << 20) /
+                                     (sizeof(double) * size_t(nbf) * nc)));
+    for (int X0 = 0; X0 < n3; X0 += xblock) {
+      const int nx = std::min(xblock, n3 - X0);
+      Mat R(npt, nx * nc);
+      for (int x = 0; x < nx; x++)
+        R.middleCols(x * nc, nc) =
+            phiY.array().colwise() * dW.col(X0 + x).array();
+      const Mat O = ao.phi.transpose() * R;
+      for (int x = 0; x < nx; x++)
+        F.add(X0 + x, O.middleCols(x * nc, nc));
+    }
   });
-  std::vector<Mat> result(n3, Mat::Zero(nbf, nc));
-  for (const auto &F : tls)
-    for (int X = 0; X < n3; X++)
-      result[X] += F[X];
-  return result;
+  return F.take();
 }
 
 SemiNumericalExchange::SecondDerivatives
@@ -252,14 +256,14 @@ SemiNumericalExchange::compute_K_second_derivatives(
   const int nf = 3 * no;
   struct TL {
     Mat H;
-    std::vector<Mat> F;
     std::vector<double> x, y, z, Vh, W, dsum;
   };
-  occ::parallel::thread_local_storage<TL> tls([&]() {
-    return TL{Mat::Zero(n3, n3), std::vector<Mat>(n3, Mat::Zero(nbf, nf))};
-  });
+  occ::parallel::thread_local_storage<TL> tls(
+      [&]() { return TL{Mat::Zero(n3, n3)}; });
+  occ::parallel::SummedValues<Mat> Fsum(n3, Mat::Zero(nbf, nf),
+                                        nbf * nf * sizeof(double));
 
-  occ::parallel::parallel_for(size_t(0), batches.size(), [&](size_t bi) {
+  auto batch = [&](size_t bi) {
     const auto &bt = batches[bi];
     auto &t = tls.local();
     const int P = bt.atom;
@@ -642,50 +646,63 @@ SemiNumericalExchange::compute_K_second_derivatives(
         f.leftCols(no) += 0.5 * wGV.transpose() * cblock(psik, k);
         f.rightCols(no) += wGU.transpose() * cblock(chik, k);
       }
-      t.F[coords[c]] += f;
+      Fsum.add(coords[c], f);
       sum[a] += f;
     }
     for (int x = 0; x < 3; x++)
-      t.F[3 * P + x] -= sum[x];
+      Fsum.update(3 * P + x, [&](Mat &v) { v -= sum[x]; });
 
-    // Partition weights, for every coordinate at once: with the rank-two
-    // per-point terms, sum_g dW_gX (phi_g a_g^T + b_g c_g^T) = phi^T (dW_X a)
-    // + b^T (dW_X c).
+    // Partition weights, for blocks of coordinates at a time (the products
+    // are nbf x no per coordinate, as large as the sums they go into): with
+    // the rank-two per-point terms, sum_g dW_gX (phi_g a_g^T + b_g c_g^T) =
+    // phi^T (dW_X a) + b^T (dW_X c).
     const Mat GVCo = GV * Co, GUCo = GU * Co;
-    Mat R1(npad, n3 * 2 * no), R2(npad, n3 * no), R3(npad, n3 * no);
-    for (int X = 0; X < n3; X++) {
-      const auto s = dW.col(X).array();
-      R1.middleCols(2 * no * X, no) = (0.5 * GVCo).array().colwise() * s;
-      R1.middleCols(2 * no * X + no, no) = GUCo.array().colwise() * s;
-      R2.middleCols(no * X, no) = (0.5 * phiCo).array().colwise() * s;
-      R3.middleCols(no * X, no) = phiQCo.array().colwise() * s;
+    const int xblock =
+        std::max(1, static_cast<int>((size_t(32) << 20) /
+                                     (6 * sizeof(double) * size_t(nbf) * no)));
+    for (int X0 = 0; X0 < n3; X0 += xblock) {
+      const int nx = std::min(xblock, n3 - X0);
+      Mat R1(npad, nx * 2 * no), R2(npad, nx * no), R3(npad, nx * no);
+      for (int x = 0; x < nx; x++) {
+        const auto s = dW.col(X0 + x).array();
+        R1.middleCols(2 * no * x, no) = (0.5 * GVCo).array().colwise() * s;
+        R1.middleCols(2 * no * x + no, no) = GUCo.array().colwise() * s;
+        R2.middleCols(no * x, no) = (0.5 * phiCo).array().colwise() * s;
+        R3.middleCols(no * x, no) = phiQCo.array().colwise() * s;
+      }
+      const Mat O1 = phi.transpose() * R1, O2 = GV.transpose() * R2,
+                O3 = GU.transpose() * R3;
+      // The projector's derivative in the SCF exchange, sym(K'[D Q^X^T]) C_o:
+      // with A D Q^X^T phi = (A C_o) xi^X, 1/2 sum_g w [phi (C_o^T A C_o
+      // xi^X)^T + (A C_o xi^X) psi^T].
+      const Mat XP =
+          phi.transpose() * wscale(flat(GallCo, 2 + 2 * nb + X0, nx, no));
+      const Mat XT =
+          flat(Gall, 2 + 2 * nb + X0, nx, nbf).transpose() * wscale(psi);
+      for (int x = 0; x < nx; x++)
+        Fsum.update(X0 + x, [&](Mat &F) {
+          F.leftCols(no) +=
+              O1.middleCols(2 * no * x, no) + O2.middleCols(no * x, no) +
+              0.5 * (XP.middleCols(x * no, no) + XT.middleRows(x * nbf, nbf));
+          F.middleCols(no, no) += O1.middleCols(2 * no * x + no, no);
+          F.rightCols(no) += O3.middleCols(no * x, no);
+        });
     }
-    const Mat O1 = phi.transpose() * R1, O2 = GV.transpose() * R2,
-              O3 = GU.transpose() * R3;
-    // The projector's derivative in the SCF exchange, sym(K'[D Q^X^T]) C_o:
-    // with A D Q^X^T phi = (A C_o) xi^X, 1/2 sum_g w [phi (C_o^T A C_o xi^X)^T
-    // + (A C_o xi^X) psi^T].
-    const Mat XP = phi.transpose() *
-                   wscale(flat(GallCo, 2 + 2 * nb, n3, no));
-    const Mat XT = flat(Gall, 2 + 2 * nb, n3, nbf).transpose() * wscale(psi);
-    for (int X = 0; X < n3; X++) {
-      auto &F = t.F[X];
-      F.leftCols(no) += O1.middleCols(2 * no * X, no) +
-                        O2.middleCols(no * X, no) +
-                        0.5 * (XP.middleCols(X * no, no) +
-                               XT.middleRows(X * nbf, nbf));
-      F.middleCols(no, no) += O1.middleCols(2 * no * X + no, no);
-      F.rightCols(no) += O3.middleCols(no * X, no);
-    }
-  });
+  };
+  // A batch's temporaries are ~per_point x BLOCK (BLOCK no smaller than the
+  // ESP kernel's padding), so threads, not the batch, give way when they
+  // would pass ~2 GiB in all.
+  const int nthreads = std::clamp(
+      static_cast<int>(double(size_t(2) << 30) / (per_point * BLOCK)), 1,
+      occ::parallel::get_num_threads());
+  tbb::task_arena arena(nthreads);
+  arena.execute(
+      [&] { occ::parallel::parallel_for(size_t(0), batches.size(), batch); });
 
   Mat H = Mat::Zero(n3, n3);
-  std::vector<Mat> F(n3, Mat::Zero(nbf, nf));
-  for (const auto &t : tls) {
+  for (const auto &t : tls)
     H += t.H;
-    for (int X = 0; X < n3; X++)
-      F[X] += t.F[X];
-  }
+  const std::vector<Mat> F = Fsum.take();
   H += occ::numint::becke_weight_hessian(grid.points, grid.weights,
                                          atom_blocks, edens, positions,
                                          m_grid.atomic_radii(), ta);

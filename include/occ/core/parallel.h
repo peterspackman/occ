@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <memory>
+#include <mutex>
 #include <numbers>
 #include <occ/core/timings.h>
 #include <thread>
@@ -160,5 +161,57 @@ T parallel_accumulate_indexed(size_t num_items, T init_value,
   }
   return result;
 }
+
+/// n values (matrices, typically) that a parallel loop sums into: one copy
+/// per thread while those fit in budget_bytes, as the plain reduction would,
+/// otherwise a single copy with a lock per value. Sums over every nuclear
+/// coordinate or perturbation grow as the cube of the system and the copies
+/// with the thread count, which a single shared copy does not.
+template <typename M> class SummedValues {
+public:
+  SummedValues(size_t n, const M &zero, size_t bytes_each,
+               size_t budget_bytes = size_t(1) << 30)
+      : m_n(n), m_zero(zero),
+        m_shared(n * bytes_each * get_num_threads() > budget_bytes) {
+    if (m_shared) {
+      m_values.assign(n, zero);
+      m_locks = std::make_unique<std::mutex[]>(n);
+    }
+  }
+  /// Calls f(value i) to add to it.
+  template <typename F> void update(size_t i, F &&f) {
+    if (m_shared) {
+      std::lock_guard<std::mutex> guard(m_locks[i]);
+      f(m_values[i]);
+    } else {
+      auto &local = m_local.local();
+      if (local.empty())
+        local.assign(m_n, m_zero);
+      f(local[i]);
+    }
+  }
+  template <typename E> void add(size_t i, const E &x) {
+    update(i, [&](M &v) { v += x; });
+  }
+  bool shared() const { return m_shared; }
+  /// The sums (once, after the loop).
+  std::vector<M> take() {
+    if (!m_shared) {
+      m_values.assign(m_n, m_zero);
+      for (const auto &local : m_local)
+        for (size_t i = 0; i < local.size(); i++)
+          m_values[i] += local[i];
+    }
+    return std::move(m_values);
+  }
+
+private:
+  size_t m_n;
+  M m_zero;
+  bool m_shared;
+  std::vector<M> m_values;
+  std::unique_ptr<std::mutex[]> m_locks;
+  tbb::enumerable_thread_specific<std::vector<M>> m_local;
+};
 
 } // namespace occ::parallel

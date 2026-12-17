@@ -258,11 +258,15 @@ void IsosurfaceCalculator::compute_default_atom_surface_properties() {
 
       Eigen::Vector3f v = vertices.col(i);
       float dist_inside_norm = std::numeric_limits<float>::max();
-      nanoflann::KNNResultSet<float> results(num_results);
+      // at most as many neighbours as there are atoms: findNeighbors reports
+      // whether the result set filled, which a fragment of fewer atoms never
+      // does
+      nanoflann::KNNResultSet<float> results(
+          std::min<size_t>(num_results, inside.cols()));
       results.init(&indices[0], &dist_sq[0]);
-      bool populated = interior_tree.index->findNeighbors(
-          results, v.data(), nanoflann::SearchParams());
-      if (!populated)
+      interior_tree.index->findNeighbors(results, v.data(),
+                                    nanoflann::SearchParams());
+      if (results.size() == 0)
         return;
       
       di(i) = std::sqrt(dist_sq[0]);
@@ -314,11 +318,15 @@ void IsosurfaceCalculator::compute_default_atom_surface_properties() {
 
       Eigen::Vector3f v = vertices.col(i);
       float dist_outside_norm = std::numeric_limits<float>::max();
-      nanoflann::KNNResultSet<float> results(num_results);
+      // at most as many neighbours as there are atoms: findNeighbors reports
+      // whether the result set filled, which a fragment of fewer atoms never
+      // does
+      nanoflann::KNNResultSet<float> results(
+          std::min<size_t>(num_results, outside.cols()));
       results.init(&indices[0], &dist_sq[0]);
-      bool populated = exterior_tree.index->findNeighbors(
-          results, v.data(), nanoflann::SearchParams());
-      if (!populated)
+      exterior_tree.index->findNeighbors(results, v.data(),
+                                    nanoflann::SearchParams());
+      if (results.size() == 0)
         return;
         
       de(i) = std::sqrt(dist_sq[0]);

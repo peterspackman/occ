@@ -226,11 +226,13 @@ atom_chunks(const occ::numint::MolecularGridPoints &grid) {
 }
 
 template <int deriv>
-void xc_derivative_fock_block(
-    const occ::gto::AOBasis &basis, const Mat &P, const Functionals &funcs,
-    Eigen::Ref<const Mat3N> pts, const Vec &w_in, int parent,
-    double density_threshold, const occ::numint::BeckeWeightDerivative &dwdr,
-    const std::vector<std::vector<int>> &atom_bfs, std::vector<Mat> &out) {
+void xc_derivative_fock_block(const occ::gto::AOBasis &basis, const Mat &P,
+                              const Functionals &funcs,
+                              Eigen::Ref<const Mat3N> pts, const Vec &w_in,
+                              int parent, double density_threshold,
+                              const occ::numint::BeckeWeightDerivative &dwdr,
+                              const std::vector<std::vector<int>> &atom_bfs,
+                              occ::parallel::SummedValues<Mat> &out) {
   const Eigen::Index n = pts.cols();
   const int nbf = static_cast<int>(basis.nbf());
   const int natom = static_cast<int>(atom_bfs.size());
@@ -351,7 +353,7 @@ void xc_derivative_fock_block(
       Mat K = phi.transpose() * (t + tw) + Kx;
       if constexpr (deriv == 2)
         add_tau_k(ct + 0.25 * dwx * vt, K);
-      out[3 * B + x] += K + K.transpose();
+      out.update(3 * B + x, [&](Mat &o) { o += K + K.transpose(); });
     }
   }
   // points move with the parent
@@ -359,7 +361,7 @@ void xc_derivative_fock_block(
     Mat K = phi.transpose() * tsum[x] + Ksum[x];
     if constexpr (deriv == 2)
       add_tau_k(ctsum[x], K);
-    out[3 * parent + x] -= K + K.transpose();
+    out.update(3 * parent + x, [&](Mat &o) { o -= K + K.transpose(); });
   }
 }
 
@@ -569,7 +571,7 @@ void xc_derivative_fock_occ_block(
     Eigen::Ref<const Mat3N> pts, const Vec &w_in, const LocalBasis &lb,
     int natom, double density_threshold,
     const occ::numint::BeckeWeightDerivative &dwdr, double fn_threshold,
-    std::vector<Mat> &out) {
+    occ::parallel::SummedValues<Mat> &out) {
   const Eigen::Index n = pts.cols();
   const Eigen::Index nl = gto.phi.cols();
   const Eigen::Index o = Co.cols();
@@ -604,8 +606,10 @@ void xc_derivative_fock_occ_block(
   // out[X] is o x nbf (transposed) so that scattering is contiguous; Vt is
   // o x nl.
   auto scatter = [&](int X, const Mat &Vt) {
-    for (Eigen::Index i = 0; i < nl; i++)
-      out[X].col(rows[i]) += Vt.col(i);
+    out.update(X, [&](Mat &o) {
+      for (Eigen::Index i = 0; i < nl; i++)
+        o.col(rows[i]) += Vt.col(i);
+    });
   };
 
   // Partition-weight term for every atom and direction as one GEMM: per
@@ -753,7 +757,7 @@ void xc_derivative_fock_occ_block_unrestricted(
     const Functionals &funcs, Eigen::Ref<const Mat3N> pts, const Vec &w_in,
     const LocalBasis &lb, int natom, double density_threshold,
     const occ::numint::BeckeWeightDerivative &dwdr, double fn_threshold,
-    std::vector<Mat> &out) {
+    occ::parallel::SummedValues<Mat> &out) {
   const Eigen::Index n = pts.cols();
   const Eigen::Index nl = gto.phi.cols();
   const Eigen::Index c0[2] = {0, na};
@@ -785,9 +789,11 @@ void xc_derivative_fock_occ_block_unrestricted(
     X0[s] = phi * sb.C[s];
   }
   auto scatter = [&](int X, int s, const Mat &Vt) {
-    auto o = out[X].middleRows(c0[s], Vt.rows());
-    for (Eigen::Index i = 0; i < nl; i++)
-      o.col(rows[i]) += Vt.col(i);
+    out.update(X, [&](Mat &m) {
+      auto o = m.middleRows(c0[s], Vt.rows());
+      for (Eigen::Index i = 0; i < nl; i++)
+        o.col(rows[i]) += Vt.col(i);
+    });
   };
 
   // Partition-weight term, one GEMM per spin.
@@ -1048,30 +1054,23 @@ std::vector<Mat> DFT::compute_xc_derivative_fock(const MolecularOrbitals &mo) co
   const auto dwdr = becke_weight_derivative();
   const auto &grid = m_grid.get_molecular_grid_points();
   const auto chunks = atom_chunks(grid);
-  occ::parallel::thread_local_storage<std::vector<Mat>> tls([natom, nbf]() {
-    return std::vector<Mat>(3 * natom, Mat::Zero(nbf, nbf));
-  });
+  occ::parallel::SummedValues<Mat> sums(3 * natom, Mat::Zero(nbf, nbf),
+                                        nbf * nbf * sizeof(double));
   occ::parallel::parallel_for(size_t(0), chunks.size(), [&](size_t c) {
     const auto &ch = chunks[c];
     const auto pts = grid.points().middleCols(ch.start, ch.count);
     const Vec w = grid.weights().segment(ch.start, ch.count);
     if (deriv == 0)
       xc_derivative_fock_block<0>(basis, P, funcs, pts, w, ch.atom,
-                                  m_density_threshold, dwdr, atom_bfs,
-                                  tls.local());
+                                  m_density_threshold, dwdr, atom_bfs, sums);
     else if (deriv == 1)
       xc_derivative_fock_block<1>(basis, P, funcs, pts, w, ch.atom,
-                                  m_density_threshold, dwdr, atom_bfs,
-                                  tls.local());
+                                  m_density_threshold, dwdr, atom_bfs, sums);
     else
       xc_derivative_fock_block<2>(basis, P, funcs, pts, w, ch.atom,
-                                  m_density_threshold, dwdr, atom_bfs,
-                                  tls.local());
+                                  m_density_threshold, dwdr, atom_bfs, sums);
   });
-  std::vector<Mat> result(3 * natom, Mat::Zero(nbf, nbf));
-  for (const auto &t : tls)
-    for (int k = 0; k < 3 * natom; k++)
-      result[k] += t[k];
+  std::vector<Mat> result = sums.take();
   occ::timing::stop(occ::timing::category::dft_xc);
   return result;
 }
@@ -1104,9 +1103,8 @@ DFT::compute_xc_derivative_fock_occ(const MolecularOrbitals &mo) const {
 
   const auto &grid = m_grid.get_molecular_grid_points();
   const auto chunks = atom_chunks(grid);
-  occ::parallel::thread_local_storage<std::vector<Mat>> tls([natom, nbf, o]() {
-    return std::vector<Mat>(3 * natom, Mat::Zero(o, nbf));
-  });
+  occ::parallel::SummedValues<Mat> sums(3 * natom, Mat::Zero(o, nbf),
+                                        o * nbf * sizeof(double));
   occ::parallel::parallel_for(size_t(0), chunks.size(), [&](size_t c) {
     const auto &ch = chunks[c];
     const auto pts = grid.points().middleCols(ch.start, ch.count);
@@ -1119,7 +1117,7 @@ DFT::compute_xc_derivative_fock_occ(const MolecularOrbitals &mo) const {
     const auto gto = occ::gto::evaluate_basis_subset(
         basis, pts, std::min(deriv, 1) + 1, lb.shells);
     const double thr = m_density_threshold, fthr = m_xc_screening_threshold;
-    auto &out = tls.local();
+    auto &out = sums;
     if (unrestricted) {
       if (deriv == 0)
         xc_derivative_fock_occ_block_unrestricted<0>(
@@ -1139,10 +1137,9 @@ DFT::compute_xc_derivative_fock_occ(const MolecularOrbitals &mo) const {
       xc_derivative_fock_occ_block<2>(gto, Pl, Col, funcs, pts, w, lb, natom,
                                       thr, dwdr, fthr, out);
   });
-  std::vector<Mat> result(3 * natom, Mat::Zero(nbf, o));
-  for (const auto &t : tls)
-    for (int k = 0; k < 3 * natom; k++)
-      result[k] += t[k].transpose();
+  std::vector<Mat> result = sums.take();
+  for (auto &r : result)
+    r = r.transpose().eval();
   occ::timing::stop(occ::timing::category::dft_xc);
   return result;
 }

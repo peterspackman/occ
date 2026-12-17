@@ -439,3 +439,64 @@ TEST_CASE("Crystal void volume matches the fraction of the cell below the "
   INFO("mesh " << mesh_volume << " grid " << grid_volume);
   REQUIRE(mesh_volume == Catch::Approx(grid_volume).epsilon(0.05));
 }
+
+TEST_CASE("Hirshfeld surface distances for fragments of fewer than six atoms",
+          "[isosurface][hirshfeld]") {
+  // BF4- and its first k atoms, in a cube of K+: the neighbour search asked
+  // for six atoms and returned before assigning anything when there were
+  // fewer
+  const occ::Mat3N bf4 = (occ::Mat3N(3, 5) << 0.0, 0.81, -0.81, -0.81, 0.81,
+                          0.0, 0.81, -0.81, 0.81, -0.81, 0.0, 0.81, 0.81,
+                          -0.81, -0.81)
+                             .finished();
+  const occ::IVec bf4_z = (occ::IVec(5) << 5, 9, 9, 9, 9).finished();
+  occ::Mat3N cube(3, 8);
+  for (int i = 0; i < 8; i++)
+    cube.col(i) = occ::Vec3((i & 1) ? 2.2 : -2.2, (i & 2) ? 2.2 : -2.2,
+                            (i & 4) ? 2.2 : -2.2);
+  const occ::core::Molecule env(occ::IVec::Constant(8, 19), cube);
+
+  for (int k = 1; k <= 5; k++) {
+    const occ::core::Molecule mol(bf4_z.head(k), bf4.leftCols(k));
+    occ::isosurface::IsosurfaceGenerationParameters params;
+    params.surface_kind = occ::isosurface::SurfaceKind::Hirshfeld;
+    params.isovalue = 0.5;
+    params.separation = 0.3;
+    occ::isosurface::IsosurfaceCalculator calc;
+    calc.set_molecule(mol);
+    calc.set_environment(env);
+    calc.set_parameters(params);
+    calc.compute();
+    const auto &surf = calc.isosurface();
+    const auto &props = surf.properties;
+    const auto *di = props.get<occ::FVec>("di");
+    const auto *di_idx = props.get<occ::IVec>("di_idx");
+    const auto *di_norm = props.get<occ::FVec>("di_norm");
+    const auto *dnorm = props.get<occ::FVec>("dnorm");
+    REQUIRE(di != nullptr);
+    REQUIRE(di_idx != nullptr);
+    REQUIRE(di_norm != nullptr);
+    REQUIRE(dnorm != nullptr);
+    const Eigen::Matrix3Xf pos = mol.positions().cast<float>();
+    const Eigen::VectorXf vdw = mol.vdw_radii().cast<float>();
+    const Eigen::Index nv = surf.vertices.cols();
+    REQUIRE(nv > 0);
+    int bad = 0;
+    for (Eigen::Index v = 0; v < nv; v++) {
+      // every atom of the fragment is among its nearest six
+      float dmin = std::numeric_limits<float>::max(), nmin = dmin;
+      for (int a = 0; a < k; a++) {
+        const float d = (pos.col(a) - surf.vertices.col(v)).norm();
+        dmin = std::min(dmin, d);
+        nmin = std::min(nmin, (d - vdw(a)) / vdw(a));
+      }
+      const bool ok = (*di_idx)(v) >= 0 && (*di_idx)(v) < k &&
+                      std::abs((*di)(v) - dmin) < 1e-4f &&
+                      std::abs((*di_norm)(v) - nmin) < 1e-4f &&
+                      std::isfinite((*dnorm)(v)) && std::abs((*dnorm)(v)) < 10.0f;
+      bad += !ok;
+    }
+    INFO(k << " atoms: " << bad << " of " << nv << " vertices wrong");
+    CHECK(bad == 0);
+  }
+}

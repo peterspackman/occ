@@ -91,7 +91,15 @@ Mat compute_hessian_for_method(const Molecule &m, const occ::gto::AOBasis &basis
     // derivative.
     T accel = make_proc();
     accel.set_precision(config.method.integral_precision);
-    apply_acceleration(accel, basis.nbf(), config, AccelerationUse::Gradient);
+    // COSX's shell-pair screening is density dependent, so it acts as noise
+    // with a floor on |FDS - SDF| near its cutoff; the Hessian's SCF needs
+    // well below 1e-8, which the energy's 1e-7 cutoff misses on molecules of
+    // a few hundred basis functions
+    OccInput hess_config = config;
+    hess_config.method.cosx.f_threshold =
+        std::min(config.method.cosx.f_threshold, 1e-9);
+    apply_acceleration(accel, basis.nbf(), hess_config,
+                       AccelerationUse::Gradient);
     const std::string why_smeared =
         wfn.mo.smearing.kind != occ::qm::OrbitalSmearing::Kind::None
             ? "smeared (fractional) occupations are not supported"
@@ -118,6 +126,11 @@ Mat compute_hessian_for_method(const Molecule &m, const occ::gto::AOBasis &basis
         scf.set_initial_guess_from_wfn(wfn);
         scf.convergence_settings = hess_eval.scf_convergence_settings();
         scf.compute_scf_energy();
+        if (!scf.ctx.converged)
+          throw std::runtime_error(
+              "Analytic Hessian: the SCF did not reach the Hessian's "
+              "convergence (|FDS - SDF| < 1e-8); with COSX, a tighter "
+              "--cosx-f-threshold lowers its noise floor");
         Mat hessian = hess_eval(scf.wavefunction());
         occ::log::info("Hessian computation completed");
         return hessian;
