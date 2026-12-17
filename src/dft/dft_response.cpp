@@ -347,7 +347,9 @@ void xc_response_occ_block(const occ::gto::GTOValues &gto, const Mat &D0,
 
 // Unrestricted: per spin, X^s = phi C_o^s and Y^s = phi Cx^s give
 // rho1^s = 2 sum_i Y^s_i X^s_i (D1^s is the spin density), the spin kernel
-// couples the two, and V1^s C_o^s follows as above with dv_rho^s and dV^s.
+// couples the two, and V1^s C_o^s follows as above with dv_rho^s and dV^s
+// (a meta-GGA: tau1^s = sum_i grad Y^s_i . grad X^s_i and the term
+// sum_x d_x phi^T (1/2 dv_tau^s d_x X^s)).
 // Co and Cx_all are in the CPHF layout: n_alpha alpha columns, then beta.
 template <int deriv>
 void xc_response_occ_block_unrestricted(
@@ -365,12 +367,20 @@ void xc_response_occ_block_unrestricted(
   for (int s = 0; s < 2; s++) {
     X[s] = gto.phi * Co.middleCols(c0[s], no[s]);
     rho.col(0).segment(s * npt, npt) = X[s].array().square().rowwise().sum();
-    if constexpr (deriv == 1)
+    if constexpr (deriv >= 1)
       for (int i = 0; i < 3; i++) {
         Xg[s][i] = (*dphi[i]) * Co.middleCols(c0[s], no[s]);
         rho.col(1 + i).segment(s * npt, npt) =
             2.0 * (X[s].array() * Xg[s][i].array()).rowwise().sum();
       }
+    if constexpr (deriv == 2) {
+      rho.col(4).segment(s * npt, npt).setZero();
+      rho.col(5).segment(s * npt, npt) =
+          0.5 * (Xg[s][0].array().square() + Xg[s][1].array().square() +
+                 Xg[s][2].array().square())
+                    .rowwise()
+                    .sum();
+    }
   }
   const Array rho_total =
       rho.col(0).head(npt).array() + rho.col(0).tail(npt).array();
@@ -385,20 +395,31 @@ void xc_response_occ_block_unrestricted(
   // All densities at once, out transposed ((o nd) x nl) as above.
   const Mat Y = gto.phi * Cx_all;
   Mat Yg[3];
-  if constexpr (deriv == 1)
+  if constexpr (deriv >= 1)
     for (int i = 0; i < 3; i++)
       Yg[i] = (*dphi[i]) * Cx_all;
-  Mat r1[2], g1[2][3], dvr[2], dV[2][3];
+  Mat r1[2], g1[2][3], t1[2], dvr[2], dV[2][3], dvt[2];
   for (int s = 0; s < 2; s++) {
     r1[s].resize(npt, nd);
-    for (int i = 0; i < 3 && deriv == 1; i++)
+    for (int i = 0; i < 3 && deriv >= 1; i++)
       g1[s][i].resize(npt, nd);
+    if (deriv == 2)
+      t1[s].resize(npt, nd);
   }
   for (Eigen::Index k = 0; k < nd; k++)
     for (int s = 0; s < 2; s++) {
       const auto Yk = Y.middleCols(o * k + c0[s], no[s]);
       r1[s].col(k) = 2.0 * (Yk.array() * X[s].array()).rowwise().sum();
-      if constexpr (deriv == 1)
+      if constexpr (deriv == 2)
+        t1[s].col(k) = (Yg[0].middleCols(o * k + c0[s], no[s]).array() *
+                            Xg[s][0].array() +
+                        Yg[1].middleCols(o * k + c0[s], no[s]).array() *
+                            Xg[s][1].array() +
+                        Yg[2].middleCols(o * k + c0[s], no[s]).array() *
+                            Xg[s][2].array())
+                           .rowwise()
+                           .sum();
+      if constexpr (deriv >= 1)
         for (int i = 0; i < 3; i++)
           g1[s][i].col(k) =
               2.0 * (Yg[i].middleCols(o * k + c0[s], no[s]).array() *
@@ -407,9 +428,9 @@ void xc_response_occ_block_unrestricted(
                         .rowwise()
                         .sum();
     }
-  kernel.apply(r1, g1, dvr, dV);
+  kernel.apply(r1, g1, t1, dvr, dV, dvt);
   Mat M(npt, o * nd), Cg[3];
-  if constexpr (deriv == 1)
+  if constexpr (deriv >= 1)
     for (int i = 0; i < 3; i++)
       Cg[i].resize(npt, o * nd);
   for (Eigen::Index k = 0; k < nd; k++)
@@ -417,15 +438,18 @@ void xc_response_occ_block_unrestricted(
       const Eigen::Index c = o * k + c0[s];
       const Array dv = W * dvr[s].col(k).array();
       M.middleCols(c, no[s]) = (X[s].array().colwise() * dv).matrix();
-      if constexpr (deriv == 1)
+      if constexpr (deriv >= 1)
         for (int i = 0; i < 3; i++) {
           const Array d = W * dV[s][i].col(k).array();
           M.middleCols(c, no[s]).array() += Xg[s][i].array().colwise() * d;
           Cg[i].middleCols(c, no[s]) = (X[s].array().colwise() * d).matrix();
+          if constexpr (deriv == 2)
+            Cg[i].middleCols(c, no[s]).array() +=
+                Xg[s][i].array().colwise() * (0.5 * W * dvt[s].col(k).array());
         }
     }
   out.noalias() += M.transpose() * gto.phi;
-  if constexpr (deriv == 1)
+  if constexpr (deriv >= 1)
     for (int i = 0; i < 3; i++)
       out.noalias() += Cg[i].transpose() * (*dphi[i]);
 }
@@ -442,9 +466,6 @@ DFT::compute_xc_response_occ(const MolecularOrbitals &mo,
         "XC response: Laplacian-dependent meta-GGAs are not supported");
   const int deriv = density_derivative();
   const bool unrestricted = mo.kind == SpinorbitalKind::Unrestricted;
-  if (unrestricted && deriv > 1)
-    throw std::runtime_error(
-        "XC response: unrestricted meta-GGAs are not supported");
   // every spin channel's occupied columns (the CPHF layout)
   const Mat Co = qm::cphf::occupied_orbitals(mo);
   const Eigen::Index nocc = Co.cols();
@@ -476,8 +497,12 @@ DFT::compute_xc_response_occ(const MolecularOrbitals &mo,
         xc_response_occ_block_unrestricted<0>(gto, Cob, Cxb, mo.n_alpha, nd,
                                               funcs, w, m_density_threshold,
                                               out);
-      else
+      else if (deriv == 1)
         xc_response_occ_block_unrestricted<1>(gto, Cob, Cxb, mo.n_alpha, nd,
+                                              funcs, w, m_density_threshold,
+                                              out);
+      else
+        xc_response_occ_block_unrestricted<2>(gto, Cob, Cxb, mo.n_alpha, nd,
                                               funcs, w, m_density_threshold,
                                               out);
     } else if (deriv == 0)

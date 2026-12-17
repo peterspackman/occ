@@ -376,7 +376,7 @@ TEST_CASE("Unrestricted response is the derivative of the Fock build",
   occ::log::set_log_level(spdlog::level::warn);
   const std::string method =
       GENERATE(as<std::string>{}, "hf", "hf/df", "hf/cosx", "svwn5", "b3lyp",
-               "wb97x", "wb97x/df");
+               "wb97x", "wb97x/df", "tpss", "r2scan");
   const auto slash = method.find('/');
   const std::string name = method.substr(0, slash);
   const std::string opt =

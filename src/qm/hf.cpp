@@ -629,8 +629,41 @@ HartreeFock::cosx_second_derivatives(const MolecularOrbitals &mo, double c,
   if (it != m_cosx_second_derivatives.end())
     return it->terms;
   // Screened as the gradient is, relative to the operator's coefficient.
-  auto terms = m_cosx_engine->compute_K_second_derivatives(
-      mo, omega, 1e-10 / std::clamp(std::abs(c), 1e-3, 1.0));
+  const double threshold = 1e-10 / std::clamp(std::abs(c), 1e-3, 1.0);
+  occ::qm::cosx::SemiNumericalExchange::SecondDerivatives terms;
+  if (mo.kind == SpinorbitalKind::Unrestricted) {
+    // Exchange is spin-separable: E_K = 1/2 sum_s E_K[C^s] with E_K[C] the
+    // restricted energy of D = C C^T, so each spin's terms are the
+    // restricted ones of its occupied orbitals (the Fock parts side by side,
+    // alpha then beta, as cphf::occupied_orbitals).
+    const Mat Co = cphf::occupied_orbitals(mo);
+    const Eigen::Index na = mo.n_alpha, ncol = Co.cols();
+    const size_t n3 = 3 * atoms().size();
+    terms.hessian = Mat::Zero(n3, n3);
+    terms.fock.assign(n3, Mat::Zero(nbf(), ncol));
+    terms.energy_fock.assign(n3, Mat::Zero(nbf(), ncol));
+    for (int s = 0; s < 2; s++) {
+      const Eigen::Index c0 = s == 0 ? 0 : na, ns = s == 0 ? na : ncol - na;
+      if (ns == 0)
+        continue;
+      MolecularOrbitals ms;
+      ms.kind = SpinorbitalKind::Restricted;
+      ms.n_alpha = ns;
+      ms.n_beta = ns;
+      ms.n_ao = mo.n_ao;
+      ms.C = Co.middleCols(c0, ns);
+      ms.Cocc = ms.C;
+      ms.D = ms.C * ms.C.transpose();
+      const auto t = m_cosx_engine->compute_K_second_derivatives(ms, omega, threshold);
+      terms.hessian += 0.5 * t.hessian;
+      for (size_t X = 0; X < n3; X++) {
+        terms.fock[X].middleCols(c0, ns) = t.fock[X];
+        terms.energy_fock[X].middleCols(c0, ns) = t.energy_fock[X];
+      }
+    }
+  } else {
+    terms = m_cosx_engine->compute_K_second_derivatives(mo, omega, threshold);
+  }
   std::erase_if(m_cosx_second_derivatives, [&](const auto &e) {
     return e.c == c && e.omega == omega;
   });
@@ -747,7 +780,10 @@ std::vector<Mat> HartreeFock::compute_exchange_nonvariational_fock_occ(
     const MolecularOrbitals &mo, const ExchangeOperators &K) const {
   if (!m_cosx_engine || !has_exchange(K))
     return {};
-  std::vector<Mat> F(3 * atoms().size(), Mat::Zero(nbf(), mo.n_alpha));
+  // one column per occupied orbital of each spin
+  const Eigen::Index ncol =
+      mo.kind == SpinorbitalKind::Unrestricted ? mo.n_alpha + mo.n_beta : mo.n_alpha;
+  std::vector<Mat> F(3 * atoms().size(), Mat::Zero(nbf(), ncol));
   for (const auto &[c, omega] : K) {
     if (c == 0.0)
       continue;
