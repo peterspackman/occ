@@ -575,11 +575,6 @@ public:
       return why;
     if (needs_laplacian())
       return "Laplacian-dependent meta-GGA functionals are not supported";
-    if (kind != SpinorbitalKind::Restricted)
-      for (const auto &f : m_method.functionals)
-        if (f.family() == DensityFunctional::MGGA ||
-            f.family() == DensityFunctional::HMGGA)
-          return "unrestricted meta-GGA functionals are not supported";
     for (const auto &f : m_method.functionals)
       if (f.needs_nlc_correction())
         return "VV10 nonlocal correlation is not supported";
@@ -596,8 +591,8 @@ public:
 
   /// Skeleton XC Hessian: second derivatives of E_xc at fixed AO density,
   /// grid response included (points moving with their atoms, first and
-  /// second partition-weight derivatives). LDA and GGA, restricted or
-  /// unrestricted; meta-GGA (tau only) restricted.
+  /// second partition-weight derivatives). LDA, GGA and meta-GGA (tau
+  /// only), restricted or unrestricted.
   Mat compute_xc_hessian(const MolecularOrbitals &mo) const;
 
   /// Skeleton two-electron + XC Hessian (fixed density): Coulomb, the

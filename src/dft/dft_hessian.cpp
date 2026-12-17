@@ -1,7 +1,7 @@
 // XC contributions to the analytic DFT Hessian.
 //
 // compute_xc_derivative_fock: dV_xc/dR for every nuclear coordinate at fixed
-// AO density P (restricted, LDA/GGA/meta-GGA), with the full grid response.
+// AO density P (LDA/GGA/meta-GGA), with the full grid response.
 // With
 //
 //   V = K + K^T,  K = phi^T (w o A),  A = 1/2 v_rho phi + 2 v_sigma grad rho . grad phi
@@ -108,12 +108,19 @@ template <int deriv> struct SpinBlock {
       X[s] = gto.phi * P[s];
       rho.col(0).segment(s * n, n) =
           (gto.phi.array() * X[s].array()).rowwise().sum();
-      if constexpr (deriv == 1)
+      if constexpr (deriv >= 1)
         for (int i = 0; i < 3; i++) {
           Xd[s][i] = gto.first(i) * P[s];
           rho.col(1 + i).segment(s * n, n) =
               2.0 * (gto.first(i).array() * X[s].array()).rowwise().sum();
         }
+      if constexpr (deriv == 2) {
+        rho.col(4).segment(s * n, n).setZero();
+        Array tau = Array::Zero(n);
+        for (int i = 0; i < 3; i++)
+          tau += (gto.first(i).array() * Xd[s][i].array()).rowwise().sum();
+        rho.col(5).segment(s * n, n) = 0.5 * tau;
+      }
     }
     total = rho.col(0).head(n).array() + rho.col(0).tail(n).array();
     if (total.maxCoeff() < density_threshold || funcs.empty())
@@ -774,12 +781,14 @@ void xc_derivative_fock_occ_block_unrestricted(
 
   const Mat &phi = gto.phi;
   const Mat *dphi[3] = {&gto.phi_x, &gto.phi_y, &gto.phi_z};
-  Array vr[2], V[2][3];
+  Array vr[2], V[2][3], vt[2];
   Mat A[2], wA[2], X0[2], Xg0[2][3];
   for (int s = 0; s < 2; s++) {
     vr[s] = kernel.vr(s);
+    if constexpr (deriv == 2)
+      vt[s] = kernel.vt(s);
     A[s] = 0.5 * (phi.array().colwise() * vr[s]).matrix();
-    if constexpr (deriv == 1)
+    if constexpr (deriv >= 1)
       for (int i = 0; i < 3; i++) {
         V[s][i] = kernel.V(s, i);
         A[s].array() += dphi[i]->array().colwise() * V[s][i];
@@ -805,11 +814,21 @@ void xc_derivative_fock_occ_block_unrestricted(
       const Eigen::Index o = sb.C[s].cols();
       const Mat AT = A[s].transpose(), ACoT = (A[s] * sb.C[s]).transpose(),
                 X0T = X0[s].transpose();
+      Mat XgT[3], dphiT[3];
+      if constexpr (deriv == 2)
+        for (int i = 0; i < 3; i++) {
+          XgT[i] =
+              (Xg0[s][i].array().colwise() * (0.5 * vt[s])).matrix().transpose();
+          dphiT[i] = dphi[i]->transpose();
+        }
       Mat Q(o * nl, n);
       for (Eigen::Index g = 0; g < n; g++) {
         Eigen::Map<Mat> Qg(Q.col(g).data(), o, nl);
         Qg.noalias() = ACoT.col(g) * phiT.col(g).transpose();
         Qg.noalias() += X0T.col(g) * AT.col(g).transpose();
+        if constexpr (deriv == 2)
+          for (int i = 0; i < 3; i++)
+            Qg.noalias() += XgT[i].col(g) * dphiT[i].col(g).transpose();
       }
       const Mat Vw = Q * dW;
       for (int X = 0; X < n3; X++)
@@ -826,10 +845,14 @@ void xc_derivative_fock_occ_block_unrestricted(
       if (fns.empty() || !active[l])
         continue;
       const Eigen::Index nb = fns.size();
-      Mat rB[2], grB[2][3], dvr[2], dV[2][3], CB[2], CoB[2];
-      Mat YB(n, nb);
+      Mat rB[2], grB[2][3], tB[2], dvr[2], dV[2][3], dvt[2], CB[2], CoB[2];
+      Mat YB(n, nb), HB[3];
+      if constexpr (deriv == 2)
+        for (int i = 0; i < 3; i++)
+          HB[i].resize(n, nb);
       for (int s = 0; s < 2; s++) {
         rB[s] = Mat::Zero(n, 1);
+        tB[s] = Mat::Zero(n, 1);
         for (int i = 0; i < 3; i++)
           grB[s][i] = Mat::Zero(n, 1);
         CB[s].resize(n, nb);
@@ -839,11 +862,18 @@ void xc_derivative_fock_occ_block_unrestricted(
         const int mu = fns[k];
         const auto y = dphi[x]->col(mu).array();
         YB.col(k) = dphi[x]->col(mu);
+        if constexpr (deriv == 2)
+          for (int i = 0; i < 3; i++)
+            HB[i].col(k) = gto.second(i, x).col(mu);
         for (int s = 0; s < 2; s++) {
           rB[s].array() -= 2.0 * y * sb.X[s].col(mu).array();
           CoB[s].row(k) = sb.C[s].row(mu);
           Array c = 0.5 * w * vr[s] * y;
-          if constexpr (deriv == 1)
+          if constexpr (deriv == 2)
+            for (int i = 0; i < 3; i++)
+              tB[s].array() -= gto.second(i, x).col(mu).array() *
+                               sb.Xd[s][i].col(mu).array();
+          if constexpr (deriv >= 1)
             for (int i = 0; i < 3; i++) {
               grB[s][i].array() -=
                   2.0 * (gto.second(i, x).col(mu).array() * sb.X[s].col(mu).array() +
@@ -853,12 +883,12 @@ void xc_derivative_fock_occ_block_unrestricted(
           CB[s].col(k) = c.matrix();
         }
       }
-      kernel.apply(rB, grB, dvr, dV);
+      kernel.apply(rB, grB, tB, dvr, dV, dvt);
       for (int s = 0; s < 2; s++) {
         const Array dv = w * dvr[s].col(0).array();
         Mat t = (phi.array().colwise() * (0.5 * dv)).matrix();
         Mat Left = (X0[s].array().colwise() * (0.5 * dv)).matrix();
-        if constexpr (deriv == 1)
+        if constexpr (deriv >= 1)
           for (int i = 0; i < 3; i++) {
             const Array ci = w * dV[s][i].col(0).array();
             t.array() += dphi[i]->array().colwise() * ci;
@@ -868,8 +898,22 @@ void xc_derivative_fock_occ_block_unrestricted(
         Mat Ct = X0[s].transpose() * t;
         Ct.noalias() += Left.transpose() * phi;
         Ct.noalias() -= (YB * CoB[s]).transpose() * wA[s];
-        const Mat block_o = X0[s].transpose() * CB[s] +
-                          (wA[s] * sb.C[s]).transpose() * YB;
+        Mat block_o = X0[s].transpose() * CB[s] +
+                      (wA[s] * sb.C[s]).transpose() * YB;
+        if constexpr (deriv == 2)
+          for (int i = 0; i < 3; i++) {
+            Mat Lt = (Xg0[s][i].array().colwise() *
+                      (0.5 * w * dvt[s].col(0).array()))
+                         .matrix();
+            Lt.array() -=
+                (HB[i] * CoB[s]).array().colwise() * (0.5 * w * vt[s]);
+            Ct.noalias() += Lt.transpose() * (*dphi[i]);
+            block_o.noalias() +=
+                (Xg0[s][i].array().colwise() * (0.5 * w * vt[s]))
+                    .matrix()
+                    .transpose() *
+                HB[i];
+          }
         for (Eigen::Index k = 0; k < nb; k++)
           Ct.col(fns[k]) -= block_o.col(k);
         Ssum[s] += Ct;
@@ -908,6 +952,9 @@ void xc_hessian_block_unrestricted(
     edens[g] = (W(g) == 0.0) ? 0.0 : exc(g) * sb.total(g);
 
   const Mat *d1[3] = {&gto.phi_x, &gto.phi_y, &gto.phi_z};
+  const Mat *d2m[6] = {&gto.phi_xx, &gto.phi_xy, &gto.phi_xz,
+                       &gto.phi_yy, &gto.phi_yz, &gto.phi_zz};
+  static const int i2[3][3] = {{0, 1, 2}, {1, 3, 4}, {2, 4, 5}};
   auto by_atom = [&](const Mat &Mfn, Mat &out, int a, double scale) {
     for (Eigen::Index mu = 0; mu < nl; mu++)
       out.col(3 * lat[mu] + a) += scale * Mfn.col(mu);
@@ -915,38 +962,49 @@ void xc_hessian_block_unrestricted(
 
   // First derivatives of the spin densities (basis only, point fixed), local
   // columns 3 l + a, and the kernel applied to them.
-  Array vr[2], V[2][3];
-  Mat R[2], G[2][3], dvr[2], dV[2][3];
+  Array vr[2], V[2][3], vt[2];
+  Mat R[2], G[2][3], Tt[2], dvr[2], dV[2][3], dvt[2];
   for (int s = 0; s < 2; s++) {
     vr[s] = kernel.vr(s);
     R[s] = Mat::Zero(n, n3l);
     for (int i = 0; i < 3; i++)
       G[s][i] = Mat::Zero(n, n3l);
+    if constexpr (deriv == 2) {
+      vt[s] = kernel.vt(s);
+      Tt[s] = Mat::Zero(n, n3l);
+    }
     for (int a = 0; a < 3; a++) {
       by_atom(d1[a]->cwiseProduct(sb.X[s]), R[s], a, -2.0);
-      if constexpr (deriv == 1)
+      if constexpr (deriv >= 1)
         for (int i = 0; i < 3; i++)
           by_atom(gto.second(i, a).cwiseProduct(sb.X[s]) +
                       d1[a]->cwiseProduct(sb.Xd[s][i]),
                   G[s][i], a, -2.0);
+      if constexpr (deriv == 2)
+        for (int i = 0; i < 3; i++)
+          by_atom(gto.second(i, a).cwiseProduct(sb.Xd[s][i]), Tt[s], a, -1.0);
     }
-    if constexpr (deriv == 1)
+    if constexpr (deriv >= 1)
       for (int i = 0; i < 3; i++)
         V[s][i] = kernel.V(s, i);
   }
-  kernel.apply(R, G, dvr, dV);
+  kernel.apply(R, G, Tt, dvr, dV, dvt);
 
   Mat Hb = Mat::Zero(n3l, n3l);
   Mat Fb = Mat::Zero(n, n3l); // first derivative of the energy density
   for (int s = 0; s < 2; s++) {
     Hb.noalias() += R[s].transpose() * (dvr[s].array().colwise() * W).matrix();
     Fb += (R[s].array().colwise() * vr[s]).matrix();
-    if constexpr (deriv == 1)
+    if constexpr (deriv >= 1)
       for (int i = 0; i < 3; i++) {
         Hb.noalias() +=
             G[s][i].transpose() * (dV[s][i].array().colwise() * W).matrix();
         Fb += (G[s][i].array().colwise() * V[s][i]).matrix();
       }
+    if constexpr (deriv == 2) {
+      Hb.noalias() += Tt[s].transpose() * (dvt[s].array().colwise() * W).matrix();
+      Fb += (Tt[s].array().colwise() * vt[s]).matrix();
+    }
 
     // Off-diagonal function pairs through P^s = C^s C^s^T.
     const Mat &Cs = sb.C[s];
@@ -964,7 +1022,7 @@ void xc_hessian_block_unrestricted(
     Mat alpha[3], delta[3], beta[3];
     for (int a = 0; a < 3; a++) {
       Mat Aa = (d1[a]->array().colwise() * (W * vr[s])).matrix();
-      if constexpr (deriv == 1) {
+      if constexpr (deriv >= 1) {
         Mat Bb = Mat::Zero(n, nl);
         for (int i = 0; i < 3; i++) {
           const Array c = W * V[s][i];
@@ -976,11 +1034,25 @@ void xc_hessian_block_unrestricted(
       alpha[a] = project(Aa);
       delta[a] = project(*d1[a]);
     }
+    // tau: sum_i sum_g proj(w v_tau^s d_i d_a phi)_D . proj(d_i d_b phi)_E
+    Mat eta[6], eta_w[6];
+    if constexpr (deriv == 2) {
+      Array wvt(n * o);
+      for (Eigen::Index i = 0; i < o; i++)
+        wvt.segment(n * i, n) = W * vt[s];
+      for (int k = 0; k < 6; k++) {
+        eta[k] = project(*d2m[k]);
+        eta_w[k] = (eta[k].array().colwise() * wvt).matrix();
+      }
+    }
     for (int a = 0; a < 3; a++)
       for (int b = 0; b < 3; b++) {
         Mat blocks = 2.0 * alpha[a].transpose() * delta[b];
-        if constexpr (deriv == 1)
+        if constexpr (deriv >= 1)
           blocks.noalias() += 2.0 * delta[a].transpose() * beta[b];
+        if constexpr (deriv == 2)
+          for (int i = 0; i < 3; i++)
+            blocks.noalias() += eta_w[i2[i][a]].transpose() * eta[i2[i][b]];
         for (int D = 0; D < nal; D++)
           for (int E = 0; E < nal; E++)
             Hb(3 * D + a, 3 * E + b) += blocks(D, E);
@@ -989,13 +1061,18 @@ void xc_hessian_block_unrestricted(
     for (int a = 0; a < 3; a++)
       for (int b = 0; b < 3; b++) {
         Mat c = gto.second(a, b).cwiseProduct(sb.X[s]).array().colwise() * (W * vr[s]);
-        if constexpr (deriv == 1)
+        if constexpr (deriv >= 1)
           for (int i = 0; i < 3; i++)
             c.array() += (gto.third(i, a, b).cwiseProduct(sb.X[s]) +
                           gto.second(a, b).cwiseProduct(sb.Xd[s][i]))
                              .array()
                              .colwise() *
                          (W * V[s][i]);
+        if constexpr (deriv == 2)
+          for (int i = 0; i < 3; i++)
+            c.array() +=
+                gto.third(i, a, b).cwiseProduct(sb.Xd[s][i]).array().colwise() *
+                (0.5 * W * vt[s]);
         const Vec colsum = c.colwise().sum().transpose();
         for (Eigen::Index mu = 0; mu < nl; mu++)
           Hb(3 * lat[mu] + a, 3 * lat[mu] + b) += 2.0 * colsum(mu);
@@ -1082,9 +1159,6 @@ DFT::compute_xc_derivative_fock_occ(const MolecularOrbitals &mo) const {
     throw std::runtime_error("XC derivative Fock: Laplacian-dependent "
                              "meta-GGAs are not supported");
   const int deriv = density_derivative();
-  if (unrestricted && deriv > 1)
-    throw std::runtime_error(
-        "XC derivative Fock: unrestricted meta-GGAs are not supported");
   occ::timing::start(occ::timing::category::dft_xc);
   const auto &basis = m_hf.aobasis();
   const int natom = static_cast<int>(m_hf.atoms().size());
@@ -1123,8 +1197,12 @@ DFT::compute_xc_derivative_fock_occ(const MolecularOrbitals &mo) const {
         xc_derivative_fock_occ_block_unrestricted<0>(
             gto, Col, mo.n_alpha, funcs, pts, w, lb, natom, thr, dwdr, fthr,
             out);
-      else
+      else if (deriv == 1)
         xc_derivative_fock_occ_block_unrestricted<1>(
+            gto, Col, mo.n_alpha, funcs, pts, w, lb, natom, thr, dwdr, fthr,
+            out);
+      else
+        xc_derivative_fock_occ_block_unrestricted<2>(
             gto, Col, mo.n_alpha, funcs, pts, w, lb, natom, thr, dwdr, fthr,
             out);
     } else if (deriv == 0)
@@ -1150,9 +1228,6 @@ Mat DFT::compute_xc_hessian(const MolecularOrbitals &mo) const {
     throw std::runtime_error("XC Hessian: Laplacian-dependent meta-GGAs are "
                              "not supported");
   const int deriv = density_derivative();
-  if (unrestricted && deriv > 1)
-    throw std::runtime_error(
-        "XC Hessian: unrestricted meta-GGAs are not supported");
   occ::timing::start(occ::timing::category::dft_xc);
   const auto &basis = m_hf.aobasis();
   const int natom = static_cast<int>(m_hf.atoms().size());
@@ -1206,8 +1281,11 @@ Mat DFT::compute_xc_hessian(const MolecularOrbitals &mo) const {
       if (deriv == 0)
         xc_hessian_block_unrestricted<0>(gto, Col, mo.n_alpha, funcs, pts, w,
                                          lb, natom, thr, dwdr, tls.local(), e);
-      else
+      else if (deriv == 1)
         xc_hessian_block_unrestricted<1>(gto, Col, mo.n_alpha, funcs, pts, w,
+                                         lb, natom, thr, dwdr, tls.local(), e);
+      else
+        xc_hessian_block_unrestricted<2>(gto, Col, mo.n_alpha, funcs, pts, w,
                                          lb, natom, thr, dwdr, tls.local(), e);
     } else if (deriv == 0)
       xc_hessian_block<0>(gto, Pl, Col, funcs, pts, w, lb, natom, thr, dwdr,

@@ -766,7 +766,7 @@ TEST_CASE("Analytic unrestricted Hessian vs finite differences",
           "[hessian][analytic][uhf]") {
   const auto [system, method] = GENERATE(table<std::string, std::string>(
       {{"NH2", "hf"}, {"CH2", "hf/df"}, {"NH2", "svwn5"}, {"CH2", "b3lyp"},
-       {"NH2", "wb97x/df"}}));
+       {"NH2", "wb97x/df"}, {"NH2", "tpss"}, {"CH2", "hyb_mgga_xc_tpssh"}}));
   const auto mol = open_shell(system);
   with_proc(occ::gto::AOBasis::load(mol.atoms, "def2-svp"), method,
             [&](auto &proc) {
@@ -781,7 +781,8 @@ TEST_CASE("Analytic unrestricted Hessian vs finite differences",
 // term.
 TEST_CASE("Closed-shell unrestricted Hessian equals the restricted one",
           "[hessian][analytic][uhf]") {
-  const std::string method = GENERATE(as<std::string>{}, "hf", "b3lyp/df");
+  const std::string method =
+      GENERATE(as<std::string>{}, "hf", "b3lyp/df", "tpss");
   with_proc(occ::gto::AOBasis::load(distorted_water(), "def2-svp"), method,
             [&](auto &proc) {
               const Mat Hr = analytic_hessian(

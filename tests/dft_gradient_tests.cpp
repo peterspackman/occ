@@ -756,11 +756,12 @@ TEST_CASE("XC derivative Fock matrices vs finite differences",
 
 TEST_CASE("Analytic XC skeleton Hessian vs finite differences of the XC gradient",
           "[dft][hessian][blocks]") {
-  // LDA, GGA and meta-GGA (restricted; unrestricted meta-GGAs are refused).
+  // LDA, GGA and meta-GGA, restricted and unrestricted.
   const auto c = GENERATE(
       Case{"svwn5", closed_shell}, Case{"pbe", closed_shell},
       Case{"tpss", closed_shell}, Case{"svwn5", water_cation},
-      Case{"pbe", water_cation});
+      Case{"pbe", water_cation}, Case{"tpss", water_cation},
+      Case{"r2scan", water_cation});
   auto dft = coarse_dft(c.method, distorted_water());
   const auto mo = scf_orbitals(dft, c.spin);
   const occ::Mat Ha = dft.compute_xc_hessian(mo);
@@ -807,7 +808,7 @@ TEST_CASE("Projected XC derivative Fock equals the full one times C_o",
 TEST_CASE("UKS XC derivative Fock matrices vs finite differences",
           "[udft][hessian][blocks]") {
   const std::string method =
-      GENERATE(as<std::string>{}, "svwn5", "pbe");
+      GENERATE(as<std::string>{}, "svwn5", "pbe", "tpss", "r2scan");
   const double screening = GENERATE(0.0, 1e-10);
   const Atoms atoms = distorted_water();
   auto dft = coarse_dft(method, atoms, screening);
