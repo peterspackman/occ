@@ -101,6 +101,7 @@ $(function(){initNavTree('parallel_8h.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;mutex&gt;</code><br />
 <code>#include &lt;numbers&gt;</code><br />
 <code>#include &lt;<a class="el" href="timings_8h.html">occ/core/timings.h</a>&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
@@ -116,7 +117,7 @@ $(function(){initNavTree('parallel_8h.html','',''); });
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for parallel.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="parallel_8h__incl.svg" width="2010" height="242"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="parallel_8h__incl.svg" width="2096" height="242"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
@@ -124,6 +125,11 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="parallel_8h__dep__incl.svg" width="3707" height="858"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:occ_3A_3Aparallel_3A_3ASummedValues_3C_20M_20_3E" id="r_occ_3A_3Aparallel_3A_3ASummedValues_3C_20M_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classocc_1_1parallel_1_1SummedValues.html">occ::parallel::SummedValues&lt; M &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">n values (matrices, typically) that a parallel loop sums into: one copy per thread while those fit in budget_bytes, as the plain reduction would, otherwise a single copy with a lock per value.  <a href="classocc_1_1parallel_1_1SummedValues.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:occ" id="r_occ"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceocc.html">occ</a></td></tr>

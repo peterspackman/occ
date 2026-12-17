@@ -717,6 +717,7 @@ var hierarchy =
     [ "occ::crystal::SubgroupSearchParameters", "structocc_1_1crystal_1_1SubgroupSearchParameters.html", null ],
     [ "occ::crystal::SubgroupTransform", "structocc_1_1crystal_1_1SubgroupTransform.html", null ],
     [ "occ::qm::guess::SubshellOccupation", "structocc_1_1qm_1_1guess_1_1SubshellOccupation.html", null ],
+    [ "occ::parallel::SummedValues&lt; M &gt;", "classocc_1_1parallel_1_1SummedValues.html", null ],
     [ "occ::crystal::Surface", "classocc_1_1crystal_1_1Surface.html", null ],
     [ "occ::solvent::surface::Surface", "structocc_1_1solvent_1_1surface_1_1Surface.html", null ],
     [ "occ::isosurface::SurfaceCurvature", "structocc_1_1isosurface_1_1SurfaceCurvature.html", null ],

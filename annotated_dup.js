@@ -88,6 +88,9 @@ var annotated_dup =
         [ "ProgressTracker", "classocc_1_1core_1_1ProgressTracker.html", "classocc_1_1core_1_1ProgressTracker" ],
         [ "VibrationalModes", "structocc_1_1core_1_1VibrationalModes.html", "structocc_1_1core_1_1VibrationalModes" ]
       ] ],
+      [ "parallel", "namespaceocc_1_1parallel.html", [
+        [ "SummedValues", "classocc_1_1parallel_1_1SummedValues.html", "classocc_1_1parallel_1_1SummedValues" ]
+      ] ],
       [ "io", "namespaceocc_1_1io.html", [
         [ "crystalgrower", "namespaceocc_1_1io_1_1crystalgrower.html", [
           [ "StructureWriter", "classocc_1_1io_1_1crystalgrower_1_1StructureWriter.html", "classocc_1_1io_1_1crystalgrower_1_1StructureWriter" ],

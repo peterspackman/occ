@@ -1,5 +1,6 @@
 var parallel_8h =
 [
+    [ "occ::parallel::SummedValues&lt; M &gt;", "classocc_1_1parallel_1_1SummedValues.html", "classocc_1_1parallel_1_1SummedValues" ],
     [ "occ::parallel::thread_local_storage", "namespaceocc_1_1parallel.html#ad48e86f5dcb514fb56664433778d622d", null ],
     [ "occ::parallel::get_num_threads", "namespaceocc_1_1parallel.html#a08a2e65baf5bddeb8b47ff560a3dc5fa", null ],
     [ "occ::parallel::get_tbb_control", "namespaceocc_1_1parallel.html#ac23077d93c110577ef48296a478a4d67", null ],
