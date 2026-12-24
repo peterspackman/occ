@@ -1,6 +1,7 @@
 #include <Eigen/Eigenvalues>
 #include <Eigen/Geometry>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
 #include <numeric>
@@ -17,8 +18,9 @@ constexpr double pi = std::numbers::pi_v<double>;
 // Bends above this (|cos| > 0.95, as geomeTRIC) are described by linear
 // bends rather than an angle, and do not carry dihedrals.
 const double linear_angle = std::acos(-0.95);
-// Rebuild when an angle (or a dihedral's bend) passes rebuild_angle, where
-// its derivative grows large, or a linear bend closes below bent_angle.
+// Rebuild when an angle (or a dihedral's bend) comes as close to a line as
+// rebuild_angle, where its derivative grows large, or a linear bend closes
+// below bent_angle.
 constexpr double rebuild_angle = 175.0 * pi / 180.0;
 constexpr double bent_angle = 150.0 * pi / 180.0;
 // Rebuild when a linear bend's direction has turned this far towards the
@@ -54,6 +56,18 @@ double angle(const Vec3 &u, const Vec3 &v) {
 
 double bend(const Mat3N &x, int a, int b, int c) {
   return angle(x.col(a) - x.col(b), x.col(c) - x.col(b));
+}
+
+// How close three atoms are to a line, whichever of them is in the middle: the
+// larger of a bend and its supplement. An angle's derivative, and that of a
+// dihedral over the bend, diverge as the bend goes to 0 just as they do at 180
+// degrees.
+double straightness(double bend) { return std::max(bend, pi - bend); }
+
+// The greater straightness of the two bends of the dihedral a-b-c-d.
+double straightness(const Mat3N &x, int a, int b, int c, int d) {
+  return std::max(straightness(bend(x, a, b, c)),
+                  straightness(bend(x, b, c, d)));
 }
 
 Mat3N centred(const Mat3N &x, const std::vector<int> &atoms) {
@@ -259,8 +273,13 @@ TRICCoordinates::TRICCoordinates(const IVec &atomic_numbers, const Mat3N &x)
     for (size_t i = 0; i < nb.size(); i++) {
       for (size_t j = i + 1; j < nb.size(); j++) {
         const int a = nb[i], c = nb[j];
-        if (bend(x, a, b, c) < linear_angle) {
-          m_primitives.push_back({Primitive::Kind::Angle, {a, b, c}});
+        const double theta = bend(x, a, b, c);
+        if (theta < linear_angle) {
+          // left out if folded shut (bonds a-b and b-c along the same line,
+          // e.g. O-Li-Li in linear Li-O-Li, where the metals count as bonded):
+          // the bonds and the linear bend at the middle atom describe it
+          if (straightness(theta) < linear_angle)
+            m_primitives.push_back({Primitive::Kind::Angle, {a, b, c}});
           continue;
         }
         const Vec3 axis = (x.col(c) - x.col(a)).normalized();
@@ -276,10 +295,10 @@ TRICCoordinates::TRICCoordinates(const IVec &atomic_numbers, const Mat3N &x)
 
   for (const auto &[b, c] : m_bonds) {
     for (int a : neighbours[b]) {
-      if (a == c || bend(x, a, b, c) >= linear_angle)
+      if (a == c)
         continue;
       for (int d : neighbours[c]) {
-        if (d == b || d == a || bend(x, b, c, d) >= linear_angle)
+        if (d == b || d == a || straightness(x, a, b, c, d) >= linear_angle)
           continue;
         m_primitives.push_back({Primitive::Kind::Dihedral, {a, b, c, d}});
       }
@@ -288,14 +307,29 @@ TRICCoordinates::TRICCoordinates(const IVec &atomic_numbers, const Mat3N &x)
 
   // out-of-plane: at a centre b with three bonded neighbours, the dihedral
   // between the planes (b, a, c) and (a, c, d), which changes to first order
-  // as b passes through the plane of a, c and d, where the bends at b do not
+  // as b passes through the plane of a, c and d, where the bends at b do not.
+  // At a T-shaped centre b lies on the line between two of its neighbours,
+  // which cannot be a and c: if the neighbours as listed put a bend near a
+  // line, they are taken in the order that keeps both furthest from one.
   for (int b = 0; b < n; b++) {
     const auto &nb = neighbours[b];
     if (nb.size() != 3)
       continue;
-    const int a = nb[0], c = nb[1], d = nb[2];
-    if (bend(x, b, a, c) < linear_angle && bend(x, a, c, d) < linear_angle)
-      m_primitives.push_back({Primitive::Kind::Dihedral, {b, a, c, d}});
+    std::array<int, 3> best{nb[0], nb[1], nb[2]};
+    double least = straightness(x, b, best[0], best[1], best[2]);
+    if (least >= linear_angle) {
+      std::array<int, 3> order = best; // ascending, as the bonds are
+      while (std::next_permutation(order.begin(), order.end())) {
+        const double s = straightness(x, b, order[0], order[1], order[2]);
+        if (s < least) {
+          least = s;
+          best = order;
+        }
+      }
+    }
+    if (least < linear_angle)
+      m_primitives.push_back(
+          {Primitive::Kind::Dihedral, {b, best[0], best[1], best[2]}});
   }
 
   // fragments: connected components of the bonds
@@ -420,7 +454,7 @@ bool TRICCoordinates::degenerate(const Mat3N &x) const {
     const auto &a = p.atoms;
     switch (p.kind) {
     case Primitive::Kind::Angle:
-      if (bend(x, a[0], a[1], a[2]) > rebuild_angle)
+      if (straightness(bend(x, a[0], a[1], a[2])) > rebuild_angle)
         return true;
       break;
     case Primitive::Kind::LinearBend:
@@ -430,8 +464,7 @@ bool TRICCoordinates::degenerate(const Mat3N &x) const {
         return true;
       break;
     case Primitive::Kind::Dihedral:
-      if (bend(x, a[0], a[1], a[2]) > rebuild_angle ||
-          bend(x, a[1], a[2], a[3]) > rebuild_angle)
+      if (straightness(x, a[0], a[1], a[2], a[3]) > rebuild_angle)
         return true;
       break;
     case Primitive::Kind::Rotation:

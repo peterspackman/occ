@@ -113,3 +113,36 @@ TEST_CASE("GFN2-xTB NEB from HCN to HNC refined to the transition state",
   const occ::Vec f = result.ts_modes.get_all_frequencies();
   CHECK(f.minCoeff() == Approx(-1426.0).margin(5.0));
 }
+
+TEST_CASE("GFN2-xTB optimisation of T-shaped ClF3 in any atom order",
+          "[driver][opt]") {
+  // Opposite F atoms straight, or 1 degree beyond, where the minimum has them
+  // bent the other way: they pass through the line on the way.
+  InTemporaryDirectory scratch("occ_driver_clf3_test");
+  for (double x : {0.0, -0.0279}) {
+    for (int third : {1, 2, 3}) {
+      CAPTURE(x, third);
+      occ::IVec z(4);
+      z << 17, 9, 9, 9;
+      occ::Mat3N pos = occ::Mat3N::Zero(3, 4);
+      double side = 1.0;
+      for (int i = 1; i < 4; i++) {
+        if (i == third) {
+          pos.col(i) << 1.6, 0.0, 0.0;
+        } else {
+          pos.col(i) << x, 0.0, side * 1.5998;
+          side = -side;
+        }
+      }
+      occ::io::OccInput config;
+      config.method.name = "gfn2";
+      config.optimization.max_iterations = 50;
+      config.geometry.set_molecule(occ::core::Molecule(z, pos));
+      bool converged = false;
+      const auto wfn =
+          occ::driver::geometry_optimization(config, {}, &converged);
+      CHECK(converged);
+      CHECK(wfn.energy.total == Approx(-18.572757).margin(2e-6));
+    }
+  }
+}

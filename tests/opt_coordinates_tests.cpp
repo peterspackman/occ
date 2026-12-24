@@ -207,3 +207,66 @@ TEST_CASE("TRIC sees the umbrella motion of a planar three-coordinate centre",
   REQUIRE((es.eigenvalues().array() > 1e-8 * es.eigenvalues().maxCoeff())
               .count() == 12);
 }
+
+namespace {
+// ClF3 with its opposite Cl-F bonds bent `degrees` each towards the third F,
+// and that F listed at `position` among the three.
+System chlorine_trifluoride(double degrees, int position) {
+  const double t = degrees * M_PI / 180.0, r = 1.6;
+  std::vector<std::array<double, 3>> f{{r * std::sin(t), 0, r * std::cos(t)},
+                                       {r * std::sin(t), 0, -r * std::cos(t)}};
+  f.insert(f.begin() + position, {r, 0, 0});
+  return make({17, 9, 9, 9}, {{0, 0, 0}, f[0], f[1], f[2]});
+}
+} // namespace
+
+TEST_CASE("TRIC coordinates are defined at a T-shaped centre", "[tric]") {
+  // with the opposite F first, the out-of-plane dihedral as listed would run
+  // along the line F-Cl-F
+  for (int position : {0, 1, 2}) {
+    for (double degrees : {-3.0, -1.0, 0.0, 1.0, 3.0}) {
+      const auto s = chlorine_trifluoride(degrees, position);
+      CAPTURE(position, degrees);
+      TRICCoordinates coords(s.z, s.x);
+      const Mat B = coords.wilson_b(s.x);
+      REQUIRE(B.allFinite());
+      REQUIRE(B.cwiseAbs().maxCoeff() < 5.0);
+      REQUIRE(rank_of(B) == 12);
+      REQUIRE_FALSE(coords.degenerate(s.x));
+      int dihedrals = 0;
+      for (const auto &p : coords.primitives())
+        dihedrals += p.kind == Primitive::Kind::Dihedral;
+      REQUIRE(dihedrals == 1);
+    }
+  }
+}
+
+TEST_CASE("TRIC asks for a rebuild when a dihedral's bend folds shut",
+          "[tric]") {
+  // opposite F first: the dihedral Cl-F-F-F as listed is sound with the F
+  // bent 25 degrees, and undefined as F-Cl-F straightens
+  const auto bent = chlorine_trifluoride(25.0, 2);
+  TRICCoordinates coords(bent.z, bent.x);
+  REQUIRE_FALSE(coords.degenerate(bent.x));
+  REQUIRE(coords.degenerate(chlorine_trifluoride(1.0, 2).x));
+}
+
+TEST_CASE("TRIC coordinates are defined where the ends of a linear bridge "
+          "count as bonded",
+          "[tric]") {
+  // Li-O-Li: the metals are within the covalent cutoff of each other, so the
+  // angles O-Li-Li are 0
+  for (const auto &s :
+       {make({8, 3, 3}, {{0, 0, 0}, {0, 0, 1.6}, {0, 0, -1.6}}),
+        make({8, 3, 3}, {{0, 0, 0}, {0, 0, 1.6}, {0.08, 0, -1.6}})}) {
+    TRICCoordinates coords(s.z, s.x);
+    int distances = 0;
+    for (const auto &p : coords.primitives())
+      distances += p.kind == Primitive::Kind::Distance;
+    REQUIRE(distances == 3);
+    const Mat B = coords.wilson_b(s.x);
+    REQUIRE(B.allFinite());
+    REQUIRE(rank_of(B) == 9);
+    REQUIRE_FALSE(coords.degenerate(s.x));
+  }
+}
