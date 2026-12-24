@@ -270,3 +270,19 @@ TEST_CASE("TRIC coordinates are defined where the ends of a linear bridge "
     REQUIRE_FALSE(coords.degenerate(s.x));
   }
 }
+
+TEST_CASE("TRIC asks for a rebuild when a fragment goes linear", "[tric]") {
+  // HCN 12 degrees from linear rotates about three axes; linear, about two
+  auto hcn = [](double degrees) {
+    const double t = degrees * M_PI / 180.0;
+    return make({6, 7, 1}, {{0, 0, 0},
+                            {0, 0, 1.14},
+                            {1.06 * std::sin(t), 0, -1.06 * std::cos(t)}});
+  };
+  const auto bent = hcn(12.0), straight = hcn(0.2);
+  TRICCoordinates coords(bent.z, bent.x);
+  REQUIRE_FALSE(coords.degenerate(bent.x));
+  REQUIRE(coords.degenerate(straight.x));
+  TRICCoordinates rebuilt(straight.z, straight.x);
+  REQUIRE_FALSE(rebuilt.degenerate(straight.x));
+}

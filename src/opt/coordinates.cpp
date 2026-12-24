@@ -83,6 +83,15 @@ Vec3 principal_axis(const Mat3N &p) {
   return es.eigenvectors().col(2);
 }
 
+// Whether centred positions lie close enough to a line that the rotation about
+// it is left out.
+bool is_linear(const Mat3N &p) {
+  Eigen::SelfAdjointEigenSolver<Mat3> es(p * p.transpose(),
+                                         Eigen::EigenvaluesOnly);
+  const Vec3 moments = es.eigenvalues().cwiseMax(0.0);
+  return std::sqrt(moments(1) / moments(2)) < linear_fragment;
+}
+
 // Rotation vector of the rotation R minimising sum |R p0_i - p_i|^2 (Horn's
 // quaternion method), for centred positions.
 Vec3 rotation_vector(const Mat3N &p0, const Mat3N &p) {
@@ -365,9 +374,7 @@ TRICCoordinates::TRICCoordinates(const IVec &atomic_numbers, const Mat3N &x)
     if (fragment.size() < 2)
       continue;
     const Mat3N reference = centred(x, fragment);
-    Eigen::SelfAdjointEigenSolver<Mat3> es(reference * reference.transpose());
-    const Vec3 moments = es.eigenvalues().cwiseMax(0.0);
-    const bool linear = std::sqrt(moments(1) / moments(2)) < linear_fragment;
+    const bool linear = is_linear(reference);
     const double rg = std::sqrt(reference.colwise().squaredNorm().mean());
     for (int k = 0; k < (linear ? 2 : 3); k++) {
       Primitive p{Primitive::Kind::Rotation, fragment};
@@ -468,7 +475,9 @@ bool TRICCoordinates::degenerate(const Mat3N &x) const {
         return true;
       break;
     case Primitive::Kind::Rotation:
-      if (std::abs(p.value(x)) > max_rotation * p.scale)
+      // a fragment gone linear has no rotation about its axis
+      if (std::abs(p.value(x)) > max_rotation * p.scale ||
+          (!p.linear_fragment && is_linear(centred(x, a))))
         return true;
       break;
     default:
