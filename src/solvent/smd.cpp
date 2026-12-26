@@ -187,7 +187,7 @@ constexpr double rzz(ElementPair p) {
   case N_C3:
     return 1.225;
   case O_C:
-    return 1.3;
+    return 1.33;
   case O_N:
     return 1.5;
   case O_O:
