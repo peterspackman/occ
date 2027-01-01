@@ -202,9 +202,17 @@ public:
 
   std::optional<Mat3N> coulomb_gradient(const Mat &P,
                                         const Options &o) const override {
+    Mat3N g(3, m_natoms);
+    if (m_gpu) {
+      on_gpu("fitted J gradient", o, [&](EmintGpuEngine *gpu) {
+        return emint_gpu_grad_ri_j(gpu, m_ao.get(), m_aux.get(), P.data(),
+                                   m_natoms, op, o.op.omega, o.op.precision,
+                                   o.metric_ridge, g.data());
+      });
+      return g;
+    }
     if (o.metric_ridge != 0.0)
       return std::nullopt;
-    Mat3N g(3, m_natoms);
     check(emint_grad_ri_j(cpu().get(), m_ao.get(), m_aux.get(), P.data(),
                           m_natoms, op, o.op.omega, o.op.precision, g.data()),
           "fitted J gradient");
@@ -214,19 +222,35 @@ public:
   std::optional<Mat> coulomb_hessian(const Mat &P,
                                      const Options &o) const override {
     Mat H(3 * m_natoms, 3 * m_natoms);
-    check(emint_hess_ri_j(cpu().get(), m_ao.get(), m_aux.get(), P.data(),
-                          m_natoms, op, o.op.omega, o.metric_ridge, H.data()),
-          "fitted J Hessian");
+    if (m_gpu)
+      on_gpu("fitted J Hessian", o, [&](EmintGpuEngine *gpu) {
+        return emint_gpu_hess_ri_j(gpu, m_ao.get(), m_aux.get(), P.data(),
+                                   m_natoms, op, o.op.omega, o.op.precision,
+                                   o.metric_ridge, H.data());
+      });
+    else
+      check(emint_hess_ri_j(cpu().get(), m_ao.get(), m_aux.get(), P.data(),
+                            m_natoms, op, o.op.omega, o.metric_ridge,
+                            H.data()),
+            "fitted J Hessian");
     return symmetrized(H);
   }
 
   std::optional<MatList> coulomb_derivatives(const Mat &P,
                                              const Options &o) const override {
     Packed dj(m_nbf, 3 * m_natoms);
-    check(emint_deriv_fock_ri_j(cpu().get(), m_ao.get(), m_aux.get(), P.data(),
-                                m_natoms, op, o.op.omega, o.metric_ridge,
-                                dj.data()),
-          "fitted J derivatives");
+    if (m_gpu)
+      on_gpu("fitted J derivatives", o, [&](EmintGpuEngine *gpu) {
+        return emint_gpu_deriv_fock_ri_j(gpu, m_ao.get(), m_aux.get(),
+                                         P.data(), m_natoms, op, o.op.omega,
+                                         o.op.precision, o.metric_ridge,
+                                         dj.data());
+      });
+    else
+      check(emint_deriv_fock_ri_j(cpu().get(), m_ao.get(), m_aux.get(),
+                                  P.data(), m_natoms, op, o.op.omega,
+                                  o.metric_ridge, dj.data()),
+            "fitted J derivatives");
     return dj.unpack();
   }
 
@@ -272,20 +296,36 @@ public:
                                       const Options &o) const override {
     const Orbitals c(C);
     Mat H(3 * m_natoms, 3 * m_natoms);
-    check(emint_hess_ri_k(cpu().get(), m_ao.get(), m_aux.get(), C.size(),
-                          c.data.data(), c.count.data(), c_k, m_natoms, op,
-                          o.op.omega, o.metric_ridge, H.data()),
-          "fitted K Hessian");
+    if (m_gpu)
+      on_gpu("fitted K Hessian", o, [&](EmintGpuEngine *gpu) {
+        return emint_gpu_hess_ri_k(gpu, m_ao.get(), m_aux.get(), C.size(),
+                                   c.data.data(), c.count.data(), c_k,
+                                   m_natoms, op, o.op.omega, o.op.precision,
+                                   o.metric_ridge, H.data());
+      });
+    else
+      check(emint_hess_ri_k(cpu().get(), m_ao.get(), m_aux.get(), C.size(),
+                            c.data.data(), c.count.data(), c_k, m_natoms, op,
+                            o.op.omega, o.metric_ridge, H.data()),
+            "fitted K Hessian");
     return symmetrized(H);
   }
 
   std::optional<MatList> exchange_derivatives(const Mat &C,
                                               const Options &o) const override {
     Packed dk(m_nbf, 3 * m_natoms);
-    check(emint_deriv_fock_ri_k(cpu().get(), m_ao.get(), m_aux.get(), C.data(),
-                                C.cols(), m_natoms, op, o.op.omega,
-                                o.metric_ridge, dk.data()),
-          "fitted K derivatives");
+    if (m_gpu)
+      on_gpu("fitted K derivatives", o, [&](EmintGpuEngine *gpu) {
+        return emint_gpu_deriv_fock_ri_k(gpu, m_ao.get(), m_aux.get(),
+                                         C.data(), C.cols(), m_natoms, op,
+                                         o.op.omega, o.op.precision,
+                                         o.metric_ridge, dk.data());
+      });
+    else
+      check(emint_deriv_fock_ri_k(cpu().get(), m_ao.get(), m_aux.get(),
+                                  C.data(), C.cols(), m_natoms, op,
+                                  o.op.omega, o.metric_ridge, dk.data()),
+            "fitted K derivatives");
     return dk.unpack();
   }
 
@@ -321,14 +361,21 @@ private:
     check(call(engine.get()), what);
   }
 
+  template <typename F>
+  static void on_gpu(const char *what, const Options &o, F &&call) {
+    Gpu gpu;
+    // the limit is for main memory
+    check(emint_gpu_engine_set_df_mode(gpu, mode(o), 0), what);
+    check(call(static_cast<EmintGpuEngine *>(gpu)), what);
+  }
+
   template <typename F, typename C, typename G>
   void run(const char *what, const Options &o, F &&call, C cpu_call,
            G gpu_call) const {
     if (m_gpu) {
-      Gpu gpu;
-      // the limit is for main memory
-      check(emint_gpu_engine_set_df_mode(gpu, mode(o), 0), what);
-      check(call(static_cast<EmintGpuEngine *>(gpu), cpu_call, gpu_call), what);
+      on_gpu(what, o, [&](EmintGpuEngine *gpu) {
+        return call(gpu, cpu_call, gpu_call);
+      });
     } else {
       on_cpu(what, o, [&](const EmintEngine *engine) {
         return call(engine, cpu_call, gpu_call);
