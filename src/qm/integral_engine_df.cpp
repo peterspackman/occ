@@ -62,14 +62,16 @@ IntegralEngineDF::IntegralEngineDF(const AtomList &atoms, const ShellList &ao,
 // element (see set_range_separated_omega).
 constexpr double long_range_metric_ridge = 1e-7;
 
-FittedBackend::Options IntegralEngineDF::fitted_options() const {
+FittedBackend::Options
+IntegralEngineDF::fitted_options(double response_tolerance) const {
   using Store = FittedBackend::Options::Store;
   return {{m_omega, m_precision},
           m_omega == 0.0 ? 0.0 : long_range_metric_ridge,
           m_policy == Policy::Direct   ? Store::Direct
           : m_policy == Policy::Stored ? Store::Stored
                                        : Store::Choose,
-          m_integral_store_memory_limit};
+          m_integral_store_memory_limit,
+          response_tolerance};
 }
 
 void IntegralEngineDF::set_coulomb_method(CoulombMethod method) {

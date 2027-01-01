@@ -319,6 +319,12 @@ public:
     auto response = [&](const std::vector<Mat> &Cx) {
       return m_proc.compute_response_fock_occ(mo, Cx, schwarz);
     };
+    struct ResponseTolerance {
+      Proc &proc;
+      double before;
+      ~ResponseTolerance() { proc.set_response_tolerance(before); }
+    } restore{m_proc, m_proc.response_tolerance()};
+    m_proc.set_response_tolerance(m_cphf_settings.tolerance);
     cphf::Solver solver(mo, response, m_cphf_settings);
 
     // MO-basis first-derivative quantities per coordinate and channel,

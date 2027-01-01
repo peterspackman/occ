@@ -1095,6 +1095,22 @@ void xc_hessian_block_unrestricted(
 
 } // namespace
 
+namespace {
+/// Whether P = 2 Co Co^T.
+bool is_factor(const Mat &Co, const Mat &P) {
+  return (2.0 * Co * Co.transpose() - P).cwiseAbs().maxCoeff() <=
+         1e-10 * std::max(1.0, P.cwiseAbs().maxCoeff());
+}
+
+/// The number of columns of Co for each spin.
+std::vector<size_t> occupations(const MolecularOrbitals &mo, const Mat &Co) {
+  const size_t n = Co.cols(), na = mo.n_alpha;
+  if (mo.kind == SpinorbitalKind::Restricted)
+    return {n};
+  return {na, n - na};
+}
+} // namespace
+
 occ::numint::BeckeWeightDerivative DFT::becke_weight_derivative() const {
   return occ::numint::BeckeWeightDerivative(
       atom_positions(), m_grid.atomic_radii(),
@@ -1167,6 +1183,14 @@ DFT::compute_xc_derivative_fock_occ(const MolecularOrbitals &mo) const {
   // every spin channel's occupied columns (the CPHF layout)
   const Mat Co = qm::cphf::occupied_orbitals(mo);
   const Eigen::Index o = Co.cols();
+  if (unrestricted || is_factor(Co, P)) {
+    Vec energies(m_grid.get_molecular_grid_points().num_points());
+    if (auto d = xc_derivatives_on_backend(Co, occupations(mo, Co), false,
+                                           energies)) {
+      occ::timing::stop(occ::timing::category::dft_xc);
+      return std::move(d->potentials);
+    }
+  }
   const auto &funcs =
       unrestricted ? m_method.functionals_polarized : m_method.functionals;
   const auto dwdr = becke_weight_derivative();
@@ -1237,8 +1261,7 @@ Mat DFT::compute_xc_hessian(const MolecularOrbitals &mo) const {
   // occupations the density's own eigenvectors. Unrestricted: the spin
   // channels' occupied orbitals side by side.
   Mat Co = qm::cphf::occupied_orbitals(mo);
-  if (!unrestricted && (2.0 * Co * Co.transpose() - P).cwiseAbs().maxCoeff() >
-                           1e-10 * std::max(1.0, P.cwiseAbs().maxCoeff())) {
+  if (!unrestricted && !is_factor(Co, P)) {
     Eigen::SelfAdjointEigenSolver<Mat> es(mo.D);
     std::vector<Eigen::Index> keep;
     for (Eigen::Index i = 0; i < es.eigenvalues().size(); i++)
@@ -1262,9 +1285,12 @@ Mat DFT::compute_xc_hessian(const MolecularOrbitals &mo) const {
   const auto &grid = m_grid.get_molecular_grid_points();
   const auto chunks = atom_chunks(grid);
   Vec edens = Vec::Zero(grid.num_points());
+  const auto backend =
+      xc_derivatives_on_backend(Co, occupations(mo, Co), true, edens);
   occ::parallel::thread_local_storage<Mat> tls(
       [n3]() { return Mat(Mat::Zero(n3, n3)); });
-  occ::parallel::parallel_for(size_t(0), chunks.size(), [&](size_t c) {
+  const size_t on_cpu = backend ? 0 : chunks.size();
+  occ::parallel::parallel_for(size_t(0), on_cpu, [&](size_t c) {
     const auto &ch = chunks[c];
     const auto pts = grid.points().middleCols(ch.start, ch.count);
     const Vec w = grid.weights().segment(ch.start, ch.count);
@@ -1297,7 +1323,7 @@ Mat DFT::compute_xc_hessian(const MolecularOrbitals &mo) const {
       xc_hessian_block<2>(gto, Pl, Col, funcs, pts, w, lb, natom, thr, dwdr,
                           tls.local(), e);
   });
-  Mat H = Mat::Zero(n3, n3);
+  Mat H = backend ? backend->hessian : Mat(Mat::Zero(n3, n3));
   for (const auto &t : tls)
     H += t;
   // Second-order weight term.

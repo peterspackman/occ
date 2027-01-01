@@ -45,6 +45,13 @@ struct JKEnergy {
   double c_j{0.0}, c_k{0.0};
 };
 
+/// Whether single precision is enough for responses in equations that are to be
+/// solved to this tolerance: it changes them by about 1e-7 relative to their
+/// largest elements.
+inline bool single_precision_response(double tolerance) {
+  return tolerance >= 1e-6;
+}
+
 /// Density fitting in one auxiliary basis.
 class FittedBackend {
 public:
@@ -54,6 +61,8 @@ public:
     double metric_ridge{0.0};
     enum class Store { Choose, Direct, Stored } store{Store::Choose};
     size_t max_store_bytes{0}; ///< for Store::Choose
+    /// How well equations with the responses are to be solved.
+    double response_tolerance{0.0};
   };
 
   virtual ~FittedBackend() = default;
@@ -221,10 +230,35 @@ public:
   /// of `nspin` spins follow each other. `kernel` has a matrix for each
   /// point in its columns [i + m * j], with m = nspin * {1, 4, 5}[order],
   /// which gives the changes of the factors of all spins from those of the
-  /// densities, in the order of grid_density. Single precision may be used.
+  /// densities, in the order of grid_density. They are for equations that are
+  /// to be solved to `tolerance`.
   virtual std::optional<std::vector<Mat>>
   grid_response(const Mat3N &points, const Mat &kernel, int order, int nspin,
-                const std::vector<Mat> &P1, double threshold) const {
+                const std::vector<Mat> &P1, double threshold,
+                double tolerance) const {
+    return std::nullopt;
+  }
+
+  /// Derivatives for moving atoms at fixed occupied orbitals, from points that
+  /// move with one of them: of the potential matrices times the orbitals, for
+  /// each coordinate of an atom, or with `hessian` second ones of the energy,
+  /// without those of the weights. `factors` are those of grid_potential with
+  /// the spins after each other, `kernel` as in grid_response, and `weights`
+  /// has the derivatives of the logarithms of the weights. C has the orbitals
+  /// of all spins, n_occ of each. Single precision may be used.
+  struct MovingPoints {
+    const Mat3N &points;
+    int atom, order;
+    const Mat &factors, &kernel, &weights;
+  };
+  struct MovingGrid {
+    std::vector<Mat> potentials;
+    Mat hessian;
+  };
+  virtual std::optional<MovingGrid>
+  grid_moving(const MovingPoints &points, const Mat &C,
+              const std::vector<size_t> &n_occ, double threshold,
+              bool hessian) const {
     return std::nullopt;
   }
 

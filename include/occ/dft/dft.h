@@ -117,6 +117,9 @@ public:
   inline void set_precision(double precision) { m_hf.set_precision(precision); }
   
   inline double integral_precision() const { return m_hf.integral_precision(); }
+  /// See HartreeFock::set_response_tolerance.
+  void set_response_tolerance(double t) { m_hf.set_response_tolerance(t); }
+  double response_tolerance() const { return m_hf.response_tolerance(); }
   
   /**
    * @brief Create a new DFT instance with the same settings but different basis
@@ -1035,6 +1038,13 @@ private:
   std::optional<std::vector<Mat>>
   xc_response_on_backend(const Mat &P, const std::vector<Mat> &P1,
                          const occ::numint::MolecularGridPoints &grid) const;
+
+  /// The derivatives of IntegralBackend::grid_moving for the whole grid, with
+  /// its full response, and the energy density of each point. Co are the
+  /// occupied orbitals of all spins, n_occ of each.
+  std::optional<qm::IntegralBackend::MovingGrid>
+  xc_derivatives_on_backend(const Mat &Co, const std::vector<size_t> &n_occ,
+                            bool hessian, Vec &energy_density) const;
 
   /// The backend, if it can be used for these functionals.
   const qm::IntegralBackend *

@@ -50,11 +50,14 @@ public:
   /// exchange_derivative_fock contracted with the occupied coefficients
   /// (nbf x o each; unrestricted, alpha and beta side by side).
   std::vector<Mat> exchange_derivative_fock_occ(const MolecularOrbitals &mo);
-  std::vector<Mat> exchange_response(const Mat &C, const std::vector<Mat> &Cx);
+  /// `tolerance` is that of HartreeFock::set_response_tolerance.
+  std::vector<Mat> exchange_response(const Mat &C, const std::vector<Mat> &Cx,
+                                     double tolerance = 0.0);
   /// exchange_response contracted with C, K[D1] C (nbf x o each): one
   /// integral pass for every density, nothing per density stored.
   std::vector<Mat> exchange_response_occ(const Mat &C,
-                                         const std::vector<Mat> &Cx);
+                                         const std::vector<Mat> &Cx,
+                                         double tolerance = 0.0);
   /// RI-J second derivatives at fixed density (3N x 3N), the skeleton Fock
   /// derivatives d(J)/dX (3N matrices) and the J response to each density
   /// in D1 (the RI-J build on D1), all in the convention of coulomb().
@@ -133,7 +136,7 @@ private:
   const FittedBackend *fitted() const {
     return V_LLt.uses_cholesky() ? m_fitted.get() : nullptr;
   }
-  FittedBackend::Options fitted_options() const;
+  FittedBackend::Options fitted_options(double response_tolerance = 0.0) const;
 
   /// Builds the packed store on first use: every pair under `Stored`, what
   /// fits the memory limit under `Choose`. False when nothing is stored.

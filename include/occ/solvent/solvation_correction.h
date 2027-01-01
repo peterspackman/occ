@@ -220,6 +220,8 @@ public:
   inline void set_precision(double precision) {
     m_proc.set_precision(precision);
   }
+  void set_response_tolerance(double t) { m_proc.set_response_tolerance(t); }
+  double response_tolerance() const { return m_proc.response_tolerance(); }
 
   inline int system_charge() const { return m_proc.system_charge(); }
 

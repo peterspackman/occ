@@ -491,10 +491,12 @@ IntegralEngineDF::exchange_derivative_fock(const MolecularOrbitals &mo) {
 }
 
 std::vector<Mat> IntegralEngineDF::exchange_response(const Mat &C,
-                                                     const std::vector<Mat> &Cx) {
+                                                     const std::vector<Mat> &Cx,
+                                        double tolerance) {
   occ::timing::start(occ::timing::category::df);
   if (auto K = fitted() && !Cx.empty()
-                   ? fitted()->exchange_response(C, Cx, false, fitted_options())
+                   ? fitted()->exchange_response(C, Cx, false,
+                                                 fitted_options(tolerance))
                    : std::nullopt) {
     occ::timing::stop(occ::timing::category::df);
     return *std::move(K);
@@ -510,10 +512,12 @@ std::vector<Mat> IntegralEngineDF::exchange_response(const Mat &C,
 
 std::vector<Mat>
 IntegralEngineDF::exchange_response_occ(const Mat &C,
-                                        const std::vector<Mat> &Cx) {
+                                        const std::vector<Mat> &Cx,
+                                        double tolerance) {
   occ::timing::start(occ::timing::category::df);
   if (auto K = fitted() && !Cx.empty()
-                   ? fitted()->exchange_response(C, Cx, true, fitted_options())
+                   ? fitted()->exchange_response(C, Cx, true,
+                                                 fitted_options(tolerance))
                    : std::nullopt) {
     occ::timing::stop(occ::timing::category::df);
     return *std::move(K);

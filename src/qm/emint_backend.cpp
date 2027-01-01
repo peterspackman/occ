@@ -237,12 +237,18 @@ public:
     Mat x(m_nbf, n * X.size()), k(m_nbf, width * X.size());
     for (size_t i = 0; i < X.size(); i++)
       x.middleCols(i * n, n) = X[i];
-    on_cpu("fitted K response", o, [&](const EmintEngine *engine) {
-      return emint_ri_k_response(engine, m_ao.get(), m_aux.get(), C.data(), n,
-                                 X.size(), x.data(), on_orbitals, op,
-                                 o.op.omega, o.op.precision, o.metric_ridge,
-                                 k.data());
-    });
+    auto arguments = [&](auto function, auto *engine, auto... precision) {
+      return function(engine, m_ao.get(), m_aux.get(), C.data(), n, X.size(),
+                      x.data(), on_orbitals, op, o.op.omega, o.op.precision,
+                      o.metric_ridge, precision..., k.data());
+    };
+    run("fitted K response", o, [&](auto engine, auto cpu_call, auto gpu_call) {
+      if constexpr (std::is_same_v<decltype(engine), EmintGpuEngine *>)
+        return arguments(gpu_call, engine,
+                         single_precision_response(o.response_tolerance));
+      else
+        return arguments(cpu_call, engine);
+    }, emint_ri_k_response, emint_gpu_ri_k_response);
     MatList result;
     for (size_t i = 0; i < X.size(); i++)
       result.push_back(k.middleCols(i * width, width));
@@ -570,16 +576,54 @@ public:
 
   std::optional<std::vector<Mat>>
   grid_response(const Mat3N &points, const Mat &kernel, int order, int nspin,
-                const std::vector<Mat> &P1, double threshold) const override {
+                const std::vector<Mat> &P1, double threshold,
+                double tolerance) const override {
     if (!grid_on_gpu())
       return std::nullopt;
     Packed p(P1), v(m_nbf, P1.size());
     Gpu gpu;
     check(emint_gpu_grid_response(gpu, m_basis.get(), points.cols(),
                                   points.data(), kernel.data(), order, nspin,
-                                  P1.size(), p.data(), threshold, 1, v.data()),
+                                  P1.size(), p.data(), threshold,
+                                  single_precision_response(tolerance),
+                                  v.data()),
           "response on a grid");
     return v.unpack();
+  }
+
+  std::optional<MovingGrid> grid_moving(const MovingPoints &p, const Mat &C,
+                                        const std::vector<size_t> &n_occ,
+                                        double threshold,
+                                        bool hessian) const override {
+    if (!grid_on_gpu())
+      return std::nullopt;
+    const Eigen::Index n3 = p.weights.cols(), size = C.size();
+    MovingGrid out;
+    Mat v(hessian ? 0 : size, hessian ? 0 : n3);
+    if (hessian)
+      out.hessian = Mat(n3, n3);
+    Gpu gpu;
+    check(emint_gpu_grid_moving(
+              gpu, m_basis.get(), p.points.cols(), p.points.data(), p.atom,
+              n3 / 3, p.order, p.factors.data(), p.kernel.data(),
+              p.weights.data(), n_occ.size(), n_occ.data(), C.data(), threshold,
+              1, hessian ? nullptr : v.data(),
+              hessian ? out.hessian.data() : nullptr),
+          "derivatives on a grid");
+    if (hessian)
+      return out;
+    // the spins one after another, each with all coordinates
+    out.potentials.assign(n3, Mat(C.rows(), C.cols()));
+    const double *from = v.data();
+    Eigen::Index first = 0;
+    for (Eigen::Index n : n_occ) {
+      for (auto &m : out.potentials) {
+        m.middleCols(first, n) = Eigen::Map<const Mat>(from, C.rows(), n);
+        from += C.rows() * n;
+      }
+      first += n;
+    }
+    return out;
   }
 
   std::optional<GridGradient> grid_gradient(const Mat3N &points, const Mat &c,

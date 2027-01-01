@@ -2028,12 +2028,28 @@ TEST_CASE("V_xc from the integral backend", "[dft][integral_backend]") {
         std::vector<Mat> Cx;
         for (int k = 0; k < 3; k++)
           Cx.push_back(0.1 * Mat::Random(n, Co.cols()));
-        const auto R = reference.compute_xc_response_occ(mo, Cx),
-                   S = backend.compute_xc_response_occ(mo, Cx);
-        for (size_t k = 0; k < Cx.size(); k++) {
-          const double scale = R[k].cwiseAbs().maxCoeff();
-          CHECK((R[k] - S[k]).cwiseAbs().maxCoeff() < 1e-6 * scale);
+        const auto R = reference.compute_xc_response_occ(mo, Cx);
+        for (const double tolerance : {0.0, 1e-5}) {
+          backend.set_response_tolerance(tolerance);
+          const auto S = backend.compute_xc_response_occ(mo, Cx);
+          for (size_t k = 0; k < Cx.size(); k++) {
+            const double scale = R[k].cwiseAbs().maxCoeff();
+            CHECK((R[k] - S[k]).cwiseAbs().maxCoeff() <
+                  (tolerance > 0 ? 1e-6 : 1e-9) * scale);
+          }
         }
+      }
+      {
+        // derivatives for moving atoms, with the full grid response
+        const auto F = reference.compute_xc_derivative_fock_occ(mo),
+                   G = backend.compute_xc_derivative_fock_occ(mo);
+        REQUIRE(F.size() == G.size());
+        for (size_t k = 0; k < F.size(); k++)
+          CHECK((F[k] - G[k]).cwiseAbs().maxCoeff() < 1e-6);
+        const Mat H = reference.compute_xc_hessian(mo),
+                  K = backend.compute_xc_hessian(mo);
+        CHECK(H.cwiseAbs().maxCoeff() > 1e-2);
+        CHECK((H - K).cwiseAbs().maxCoeff() < 1e-6);
       }
       for (const bool grid_response : {true, false}) {
         reference.set_grid_response(grid_response);

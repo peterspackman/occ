@@ -150,6 +150,27 @@ Mat response_kernel(const occ::numint::SpatialGridHierarchy &leaves,
   });
   return kernel;
 }
+
+/// Call f with the order of a functional and the kind of orbitals.
+template <typename F> auto dispatch(int nspin, int order, F &&f) {
+  auto with_order = [&]<SpinorbitalKind kind>() {
+    return order == 0   ? f.template operator()<0, kind>()
+           : order == 1 ? f.template operator()<1, kind>()
+                        : f.template operator()<2, kind>();
+  };
+  return nspin == 2
+             ? with_order.template operator()<SpinorbitalKind::Unrestricted>()
+             : with_order.template operator()<SpinorbitalKind::Restricted>();
+}
+
+Mat response_kernel(int nspin, int order,
+                    const occ::numint::SpatialGridHierarchy &leaves,
+                    const Mat &rho, const std::vector<DensityFunctional> &funcs,
+                    double density_threshold) {
+  return dispatch(nspin, order, [&]<int o, SpinorbitalKind kind>() {
+    return response_kernel<o, kind>(leaves, rho, funcs, density_threshold);
+  });
+}
 } // namespace
 
 const qm::IntegralBackend *
@@ -298,17 +319,100 @@ std::optional<std::vector<Mat>> DFT::xc_response_on_backend(
   const auto rho = density_on_backend(*backend, P, points, order, change);
   if (!rho)
     return std::nullopt;
-  auto kernel = [&]<SpinorbitalKind kind>() {
-    auto f = order == 0   ? response_kernel<0, kind>
-             : order == 1 ? response_kernel<1, kind>
-                          : response_kernel<2, kind>;
-    return f(leaves, *rho, funcs, m_density_threshold);
-  };
-  const Mat K =
-      nspin == 2 ? kernel.template operator()<SpinorbitalKind::Unrestricted>()
-                 : kernel.template operator()<SpinorbitalKind::Restricted>();
+  const Mat K = response_kernel(nspin, order, leaves, *rho, funcs,
+                                m_density_threshold);
   return backend->grid_response(points, K, order, nspin, P1,
-                                m_xc_screening_threshold);
+                                m_xc_screening_threshold,
+                                m_hf.response_tolerance());
+}
+
+std::optional<qm::IntegralBackend::MovingGrid>
+DFT::xc_derivatives_on_backend(const Mat &Co, const std::vector<size_t> &n_occ,
+                               bool hessian, Vec &energy_density) const {
+  const int nspin = n_occ.size(), order = density_derivative();
+  const auto &funcs =
+      nspin == 2 ? m_method.functionals_polarized : m_method.functionals;
+  const auto *backend = xc_backend(funcs);
+  if (!backend)
+    return std::nullopt;
+  const Eigen::Index nbf = Co.rows();
+  Mat P(nspin * nbf, nbf);
+  Eigen::Index first = 0;
+  for (int s = 0; s < nspin; s++) {
+    const auto C = Co.middleCols(first, n_occ[s]);
+    P.middleRows(s * nbf, nbf) = (nspin == 1 ? 2.0 : 1.0) * C * C.transpose();
+    first += n_occ[s];
+  }
+
+  const auto &grid = m_grid.get_molecular_grid_points();
+  const auto &leaves = grid.get_hierarchy();
+  const Mat3N &points = leaves.sorted_points();
+  const Eigen::Index n = points.cols();
+  const bool change =
+      has_backend_reference(P, points, num_potential_factors(order)) &&
+      max_difference(P, m_backend_reference->P) < 0.1;
+  const auto rho = density_on_backend(*backend, P, points, order, change);
+  if (!rho)
+    return std::nullopt;
+  Sums total;
+  Vec energies = Vec::Zero(n);
+  const Mat factors =
+      dispatch(nspin, order, [&]<int o, SpinorbitalKind kind>() {
+        return evaluate_leaves<o, kind>(leaves, *rho, funcs,
+                                        m_density_threshold, total, &energies);
+      });
+  const Mat kernel = response_kernel(nspin, order, leaves, *rho, funcs,
+                                     m_density_threshold);
+
+  // The points of each atom, in the order of the leaves
+  const auto &blocks = grid.atom_blocks();
+  const auto &original = leaves.permutation();
+  std::vector<int> atom_of(n);
+  for (size_t a = 0; a < blocks.size(); a++)
+    std::fill_n(atom_of.begin() + blocks[a].first, blocks[a].second, a);
+  std::vector<std::vector<Eigen::Index>> points_of(blocks.size());
+  for (Eigen::Index i = 0; i < n; i++) {
+    points_of[atom_of[original[i]]].push_back(i);
+    energy_density(original[i]) = energies(i);
+  }
+
+  const auto dwdr = becke_weight_derivative();
+  const int terms = factors.cols(), m = nspin * terms;
+  const Eigen::Index n3 = 3 * blocks.size();
+  qm::IntegralBackend::MovingGrid sum;
+  for (size_t a = 0; a < blocks.size(); a++) {
+    const auto &rows = points_of[a];
+    const Eigen::Index count = rows.size();
+    const Mat3N xyz = points(Eigen::all, rows);
+    Mat c(count, m), weights(count, n3);
+    for (int s = 0; s < nspin; s++)
+      c.middleCols(s * terms, terms) =
+          factors.middleRows(s * n, n)(rows, Eigen::all);
+    constexpr Eigen::Index block = 128;
+    occ::parallel::parallel_for(
+        Eigen::Index(0), (count + block - 1) / block, [&](Eigen::Index b) {
+          const Eigen::Index start = b * block,
+                             size = std::min(block, count - start);
+          const Vec ones = Vec::Ones(size);
+          weights.middleRows(start, size) =
+              dwdr.batch(xyz.middleCols(start, size), ones, a);
+        });
+    const Mat k = kernel(rows, Eigen::all);
+    const auto part = backend->grid_moving(
+        {xyz, static_cast<int>(a), order, c, k, weights}, Co, n_occ,
+        m_xc_screening_threshold, hessian);
+    if (!part)
+      return std::nullopt;
+    if (a == 0) {
+      sum = *part;
+      continue;
+    }
+    if (hessian)
+      sum.hessian += part->hessian;
+    for (size_t x = 0; x < part->potentials.size(); x++)
+      sum.potentials[x] += part->potentials[x];
+  }
+  return sum;
 }
 
 #define INSTANTIATE(order, kind)                                               \

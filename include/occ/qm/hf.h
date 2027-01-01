@@ -161,6 +161,11 @@ public:
   /// attenuated twin for omega != 0).
   IntegralEngineDF *exchange_df_engine(double omega) const;
 
+  /// How well equations with responses of the Fock matrix are to be solved, as
+  /// integral backends may be faster if less accurate ones do. 0 asks for all.
+  void set_response_tolerance(double t) { m_response_tolerance = t; }
+  double response_tolerance() const { return m_response_tolerance; }
+
   inline void set_precision(double precision) {
     m_engine.set_precision(precision);
 
@@ -546,6 +551,7 @@ private:
   };
   mutable std::vector<COSXCorrection> m_cosx_corrections;
   int m_cosx_generation{0};
+  double m_response_tolerance{0.0};
   mutable bool m_cosx_last_approx{false};
   bool m_cosx_incremental{false};
   template <typename Build>

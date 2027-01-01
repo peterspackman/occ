@@ -844,7 +844,7 @@ std::vector<Mat> HartreeFock::compute_response_jk(
     ensure_long_range_engines(omega);
     df = m_lr_df_engine.get();
   }
-  const auto K = df->exchange_response(C, Cx);
+  const auto K = df->exchange_response(C, Cx, m_response_tolerance);
   for (size_t k = 0; k < G.size(); k++)
     G[k] -= kf * K[k];
   return G;
@@ -956,7 +956,8 @@ std::vector<Mat> HartreeFock::response_occ(const MolecularOrbitals &mo,
         for (size_t k = 0; k < n; k++)
           Cxs[k] = Cx[k].middleCols(col[s], Co.cols());
         const auto Kc =
-            exchange_df_engine(omega)->exchange_response_occ(Co, Cxs);
+            exchange_df_engine(omega)->exchange_response_occ(
+                Co, Cxs, m_response_tolerance);
         for (size_t k = 0; k < n; k++)
           Gocc[k].middleCols(col[s], Co.cols()) -= c * Kc[k];
       }
