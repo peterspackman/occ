@@ -211,6 +211,39 @@ public:
     return std::nullopt;
   }
 
+  /// Points that move with atoms, those of an atom after each other, and the
+  /// derivatives (points x 3N) of the logarithms of their weights.
+  struct PointsOfAtoms {
+    const Mat3N &points;
+    const Vec &weights;
+    const std::vector<int> &atoms;
+    const Mat &weight_changes;
+  };
+  /// Derivatives of the energy sum_g w e for orbitals C, Q and N, with
+  /// e = (C C^T x) . A (C Q^T x) - (N^T x) . (Q^T x) for the functions x at a
+  /// point and the potentials A of their pairs: second ones, without those of
+  /// the weights, and e of each point. And for each coordinate those of K[D] =
+  /// sum_g w x (A D x)^T side by side: (K[C Q^T] + K[C Q^T]^T) C / 2, where
+  /// dQ/dX are columns of Q_changes, K[C C^T] C and K[C C^T]^T Q. Single
+  /// precision may be used.
+  struct SeminumericalMoving {
+    Mat hessian;
+    Vec energies;
+    MatList matrices;
+  };
+  virtual std::optional<SeminumericalMoving>
+  seminumerical_exchange_moving(const PointsOfAtoms &, const Mat &C,
+                                const Mat &Q, const Mat &N,
+                                const Mat &Q_changes,
+                                const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+  /// For each coordinate, the derivative of sum_g w x x^T times Y.
+  virtual std::optional<MatList> grid_overlap_moving(const PointsOfAtoms &,
+                                                     const Mat &Y) const {
+    return std::nullopt;
+  }
+
   /// For density functionals of derivative order 0 (LDA), 1 (GGA) or 2
   /// (meta-GGA), on points where neighbours follow each other: the density of
   /// P, then its gradient, then the kinetic energy density, by columns; and

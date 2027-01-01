@@ -39,6 +39,7 @@
 #include <occ/gto/gto.h>
 #include <occ/numint/grid_utils.h>
 #include <occ/qm/seminumerical_exchange.h>
+#include <optional>
 #include <tbb/task_arena.h>
 
 namespace occ::qm::cosx {
@@ -193,7 +194,35 @@ SemiNumericalExchange::compute_K_second_derivatives(
   // S^X N_o, S_num^X N_o for the projector's second-order terms.
   Mat Ysn(nbf, 2 * no);
   Ysn << QCo, No;
-  const auto SnY = numerical_overlap_derivatives(Ysn);
+  // A backend takes the points and how their weights change
+  const auto *backend = m_engine.backend();
+  const auto &grid = grid_batches();
+  const Mat3N positions = detail::atom_positions(m_atoms);
+  const bool ta = m_grid.settings().treutler_alrichs_adjustment;
+  const occ::numint::BeckeWeightDerivative dwdr(positions,
+                                                m_grid.atomic_radii(), ta);
+  std::vector<int> point_atoms;
+  Mat weight_changes;
+  std::optional<std::vector<Mat>> overlaps;
+  auto moving_points = [&] {
+    return IntegralBackend::PointsOfAtoms{grid.points, grid.weights,
+                                          point_atoms, weight_changes};
+  };
+  if (backend) {
+    const auto batches = detail::atom_batches(m_atom_grids, 128);
+    for (const auto &b : batches)
+      point_atoms.insert(point_atoms.end(), b.count, b.atom);
+    weight_changes.resize(grid.weights.size(), n3);
+    occ::parallel::parallel_for(size_t(0), batches.size(), [&](size_t i) {
+      const auto &b = batches[i];
+      weight_changes.middleRows(b.global, b.count) =
+          dwdr.batch(grid.points.middleCols(b.global, b.count),
+                     Vec::Ones(b.count), b.atom);
+    });
+    overlaps = backend->grid_overlap_moving(moving_points(), Ysn);
+  }
+  const auto SnY =
+      overlaps ? std::move(*overlaps) : numerical_overlap_derivatives(Ysn);
   std::vector<Mat> QxCo(n3), SNo(n3);
   {
     const MatTriple Sg = m_engine.one_electron_operator_grad(
@@ -216,6 +245,10 @@ SemiNumericalExchange::compute_K_second_derivatives(
   Mat QxCoAll(nbf, static_cast<Eigen::Index>(no) * n3);
   for (int X = 0; X < n3; X++)
     QxCoAll.middleCols(X * no, no) = QxCo[X];
+  std::optional<IntegralBackend::SeminumericalMoving> moving;
+  if (backend)
+    moving = backend->seminumerical_exchange_moving(
+        moving_points(), Co, QCo, No, QxCoAll, {omega, threshold});
   // bound on |D Q^X^T phi| per function, for the pair screen
   Vec zcol = Vec::Zero(no);
   for (int X = 0; X < n3; X++)
@@ -243,13 +276,7 @@ SemiNumericalExchange::compute_K_second_derivatives(
     BLOCK /= 2;
   std::vector<std::pair<size_t, size_t>> atom_blocks;
   const auto batches = detail::atom_batches(m_atom_grids, BLOCK, &atom_blocks);
-  const auto &grid = grid_batches();
-  Vec edens = Vec::Zero(grid.weights.size());
-
-  const Mat3N positions = detail::atom_positions(m_atoms);
-  const bool ta = m_grid.settings().treutler_alrichs_adjustment;
-  const occ::numint::BeckeWeightDerivative dwdr(positions,
-                                                m_grid.atomic_radii(), ta);
+  Vec edens = moving ? moving->energies : Vec::Zero(grid.weights.size());
 
   // Per coordinate X, nbf x 3 no: [dK/dX C_o | K'^X[D] C_o |
   // K'^X[D]^T Q C_o], the last two at fixed Q.
@@ -698,12 +725,15 @@ SemiNumericalExchange::compute_K_second_derivatives(
       occ::parallel::get_num_threads());
   tbb::task_arena arena(nthreads);
   arena.execute(
-      [&] { occ::parallel::parallel_for(size_t(0), batches.size(), batch); });
+      [&] {
+        occ::parallel::parallel_for(size_t(0), moving ? 0 : batches.size(),
+                                    batch);
+      });
 
-  Mat H = Mat::Zero(n3, n3);
+  Mat H = moving ? moving->hessian : Mat(Mat::Zero(n3, n3));
   for (const auto &t : tls)
     H += t.H;
-  const std::vector<Mat> F = Fsum.take();
+  const std::vector<Mat> F = moving ? std::move(moving->matrices) : Fsum.take();
   H += occ::numint::becke_weight_hessian(grid.points, grid.weights,
                                          atom_blocks, edens, positions,
                                          m_grid.atomic_radii(), ta);

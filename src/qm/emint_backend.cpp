@@ -1,6 +1,7 @@
 // Integrals from emint (https://github.com/peterspackman/emint), through its C
 // interface.
 #include "emint_backend.h"
+#include <array>
 #include <cstdint>
 #include <emint.h>
 #include <limits>
@@ -747,6 +748,56 @@ public:
                                   g.atoms.data(), g.weights.data()),
           "seminumerical exchange gradient");
     return g;
+  }
+
+  // Also for few functions, but in double precision. Single precision changes
+  // the derivatives by about 1e-7.
+  std::optional<SeminumericalMoving>
+  seminumerical_exchange_moving(const PointsOfAtoms &p, const Mat &C,
+                                const Mat &Q, const Mat &N,
+                                const Mat &Q_changes,
+                                const TwoElectronOperator &o) const override {
+    if (!m_gpu || !orbital())
+      return std::nullopt;
+    const Eigen::Index n3 = p.weight_changes.cols(), nocc = C.cols();
+    SeminumericalMoving out{Mat(n3, n3), Vec(p.points.cols()), {}};
+    std::array<Mat, 3> parts;
+    parts.fill(Mat(C.size(), n3));
+    Gpu gpu;
+    check(emint_gpu_cosx_moving(
+              gpu, m_basis.get(), p.points.cols(), p.points.data(),
+              p.weights.data(), p.atoms.data(), n3 / 3,
+              p.weight_changes.data(), nocc, C.data(), Q.data(), N.data(),
+              Q_changes.data(), o.omega, o.precision, large(),
+              out.hessian.data(), out.energies.data(), parts[0].data(), parts[1].data(),
+              parts[2].data()),
+          "derivatives of seminumerical exchange");
+    for (Eigen::Index x = 0; x < n3; x++) {
+      Mat &m = out.matrices.emplace_back(C.rows(), 3 * nocc);
+      for (size_t i = 0; i < parts.size(); i++)
+        m.middleCols(i * nocc, nocc) = Eigen::Map<const Mat>(
+            parts[i].col(x).data(), C.rows(), nocc);
+    }
+    return out;
+  }
+
+  std::optional<MatList> grid_overlap_moving(const PointsOfAtoms &p,
+                                             const Mat &Y) const override {
+    if (!m_gpu || !orbital())
+      return std::nullopt;
+    const Eigen::Index n3 = p.weight_changes.cols();
+    Mat all(Y.size(), n3);
+    Gpu gpu;
+    check(emint_gpu_grid_overlap_moving(
+              gpu, m_basis.get(), p.points.cols(), p.points.data(),
+              p.weights.data(), p.atoms.data(), n3 / 3,
+              p.weight_changes.data(), Y.cols(), Y.data(), all.data()),
+          "derivatives of a numerical overlap");
+    MatList out;
+    for (Eigen::Index x = 0; x < n3; x++)
+      out.push_back(
+          Eigen::Map<const Mat>(all.col(x).data(), Y.rows(), Y.cols()));
+    return out;
   }
 
 private:
