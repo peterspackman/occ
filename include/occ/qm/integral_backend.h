@@ -184,6 +184,21 @@ public:
     return std::nullopt;
   }
 
+  /// Derivatives of sum_s tr(P_s K[P_s]) for the above at fixed P_s: with
+  /// respect to the atoms, where points move with their atom at fixed weights,
+  /// and with respect to the weight of each point.
+  struct SeminumericalGradient {
+    Mat3N atoms;
+    Vec weights;
+  };
+  virtual std::optional<SeminumericalGradient>
+  seminumerical_exchange_gradient(const Mat3N &points, const Vec &weights,
+                                  const std::vector<int> &point_atoms,
+                                  const MatList &P,
+                                  const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+
   /// For density functionals of derivative order 0 (LDA), 1 (GGA) or 2
   /// (meta-GGA), on points where neighbours follow each other: the density of
   /// P, then its gradient, then the kinetic energy density, by columns; and

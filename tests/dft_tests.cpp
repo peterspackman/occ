@@ -2056,3 +2056,45 @@ TEST_CASE("Tight SCF convergence on the integral backend",
   set_integral_library(library);
   CHECK(std::abs(reference - other) < 1e-8);
 }
+
+TEST_CASE("COSX gradients from the integral backend",
+          "[gradient][integral_backend]") {
+  using namespace occ::qm;
+  const auto library = integral_library();
+  if (library != IntegralLibrary::EmintGPU)
+    return;
+  const std::vector<occ::core::Atom> atoms{
+      {8, -1.32695761, -0.10593856, 0.01878821},
+      {1, -1.93166418, 1.60017351, -0.02171049},
+      {1, 0.48664409, 0.07959806, 0.00986248}};
+  for (const bool spherical : {true, false})
+    for (const auto kind :
+         {SpinorbitalKind::Restricted, SpinorbitalKind::Unrestricted}) {
+      const bool restricted = kind == SpinorbitalKind::Restricted;
+      auto basis = occ::gto::AOBasis::load(atoms, "def2-qzvp");
+      basis.set_pure(spherical);
+      REQUIRE(basis.nbf() >= 100); // fewer stay on the CPU
+      set_integral_library(IntegralLibrary::Libcint);
+      HartreeFock hf(basis);
+      SCF<HartreeFock> scf(hf, kind);
+      scf.set_charge_multiplicity(restricted ? 0 : 1, restricted ? 1 : 2);
+      scf.compute_scf_energy();
+      auto gradient = [&](IntegralLibrary l, double omega) {
+        set_integral_library(l);
+        cosx::SemiNumericalExchange exchange(
+            basis, occ::numint::GridSettings::for_cosx(
+                       occ::numint::COSXGridLevel::Grid1));
+        exchange.set_use_esp(true);
+        return exchange.compute_K_gradient(scf.ctx.mo, omega);
+      };
+      for (const double omega : {0.0, 0.3}) {
+        INFO("spherical " << spherical << " restricted " << restricted
+                          << " omega " << omega);
+        const Mat3N a = gradient(IntegralLibrary::Libcint, omega),
+                    b = gradient(library, omega);
+        CHECK(a.cwiseAbs().maxCoeff() > 1e-2);
+        CHECK((a - b).cwiseAbs().maxCoeff() < 1e-7);
+      }
+    }
+  set_integral_library(library);
+}

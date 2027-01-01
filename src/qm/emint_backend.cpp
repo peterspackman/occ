@@ -612,6 +612,26 @@ public:
     return K;
   }
 
+  // emint has this only for GPUs. Single precision changes it by about 1e-8.
+  std::optional<SeminumericalGradient>
+  seminumerical_exchange_gradient(const Mat3N &points, const Vec &weights,
+                                  const std::vector<int> &point_atoms,
+                                  const MatList &P,
+                                  const TwoElectronOperator &o) const override {
+    if (!large() || !orbital())
+      return std::nullopt;
+    Packed p(P);
+    SeminumericalGradient g{Mat3N(3, m_natoms), Vec(points.cols())};
+    Gpu gpu;
+    check(emint_gpu_cosx_gradient(gpu, m_basis.get(), points.cols(),
+                                  points.data(), weights.data(),
+                                  point_atoms.data(), m_natoms, P.size(),
+                                  p.data(), o.omega, o.precision, 1,
+                                  g.atoms.data(), g.weights.data()),
+          "seminumerical exchange gradient");
+    return g;
+  }
+
 private:
   bool orbital() const { return m_l_max <= max_orbital_l; }
   /// For few functions, loading the kernels of densities and potentials on

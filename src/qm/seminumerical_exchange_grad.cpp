@@ -49,17 +49,10 @@ Mat3N SemiNumericalExchange::compute_K_gradient(const qm::MolecularOrbitals &mo,
         "COSX exchange gradient: general spinorbitals not supported");
   if (!m_use_esp)
     throw std::runtime_error("COSX exchange gradient requires ESP mode");
-  ensure_overlap_fit();
   occ::timing::start(occ::timing::category::cosx);
-  prepare_screening();
-
-  const auto &shells = m_basis.shells();
-  const auto &first_bf = m_basis.first_bf();
-  const auto &shell_atom = m_basis.shell_to_atom();
-  const auto &bf_atom = m_basis.bf_to_atom();
+  const auto &grid = grid_batches();
   const int nbf = static_cast<int>(m_basis.nbf());
   const int natom = static_cast<int>(m_atoms.size());
-  const bool spherical = m_basis.is_pure();
 
   // Total density (restricted) or spin densities (unrestricted), and the
   // prefactor of each one's -1/4 sum_g w v . A u.
@@ -70,6 +63,36 @@ Mat3N SemiNumericalExchange::compute_K_gradient(const qm::MolecularOrbitals &mo,
     P = {2.0 * block::a(mo.D), 2.0 * block::b(mo.D)};
   const int nspin = static_cast<int>(P.size());
   const double ef = -0.25 * (nspin == 1 ? 1.0 : 2.0);
+
+  // Batches of one atom's points, so every batch has one parent.
+  std::vector<std::pair<size_t, size_t>> atom_blocks;
+  const auto batches = detail::atom_batches(m_atom_grids, 128, &atom_blocks);
+  auto partition_weights = [&](const Vec &energy_density) {
+    return occ::numint::becke_weight_gradient(
+        grid.points, grid.weights, atom_blocks, energy_density,
+        detail::atom_positions(m_atoms), m_grid.atomic_radii(),
+        m_grid.settings().treutler_alrichs_adjustment);
+  };
+  if (const auto *backend = m_engine.backend()) {
+    std::vector<int> point_atoms;
+    for (size_t a = 0; a < atom_blocks.size(); a++)
+      point_atoms.insert(point_atoms.end(), atom_blocks[a].second,
+                         static_cast<int>(a));
+    if (const auto g = backend->seminumerical_exchange_gradient(
+            grid.points, grid.weights, point_atoms, P, {omega, threshold})) {
+      const Mat3N grad = ef * g->atoms + partition_weights(ef * g->weights);
+      occ::timing::stop(occ::timing::category::cosx);
+      return grad;
+    }
+  }
+
+  ensure_overlap_fit();
+  prepare_screening();
+  const auto &shells = m_basis.shells();
+  const auto &first_bf = m_basis.first_bf();
+  const auto &shell_atom = m_basis.shell_to_atom();
+  const auto &bf_atom = m_basis.bf_to_atom();
+  const bool spherical = m_basis.is_pure();
   std::vector<Mat> QP(nspin), QPt(nspin);
   for (int sp = 0; sp < nspin; sp++) {
     QP[sp] = m_overlap_projector * P[sp];
@@ -92,10 +115,6 @@ Mat3N SemiNumericalExchange::compute_K_gradient(const qm::MolecularOrbitals &mo,
         sq.origin.data(), spherical);
   });
 
-  // Batches of one atom's points, so every batch has one parent.
-  std::vector<std::pair<size_t, size_t>> atom_blocks;
-  const auto batches = detail::atom_batches(m_atom_grids, 128, &atom_blocks);
-  const auto &grid = grid_batches();
   Vec energy_density = Vec::Zero(grid.weights.size());
 
   // Integrals come from the point-fastest kernel the Fock build uses,
@@ -290,10 +309,7 @@ Mat3N SemiNumericalExchange::compute_K_gradient(const qm::MolecularOrbitals &mo,
     grad += t;
 
   // Partition weights.
-  grad += occ::numint::becke_weight_gradient(
-      grid.points, grid.weights, atom_blocks, energy_density,
-      detail::atom_positions(m_atoms),
-      m_grid.atomic_radii(), m_grid.settings().treutler_alrichs_adjustment);
+  grad += partition_weights(energy_density);
 
   occ::timing::stop(occ::timing::category::cosx);
   return grad;
