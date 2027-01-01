@@ -290,7 +290,8 @@ public:
 
   /// Operators for a CPHF response: the SCF's own (Exact), or a cheaper
   /// stand-in to precondition with (Approximate: RI-J and four-centre
-  /// exchange; a DFT procedure also coarsens its XC grid).
+  /// exchange, or the SCF's own if fitted on a GPU; a DFT procedure also
+  /// coarsens its XC grid).
   enum class ResponseMode { Exact, Approximate };
 
   /// (jf 2 J[D1] - sum_t c_t K_{omega_t}[D1]) Co for D1 = Cx Co^T + Co Cx^T

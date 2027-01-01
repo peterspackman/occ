@@ -119,6 +119,11 @@ public:
   void set_precision(double precision);
   inline double precision() const { return m_precision; };
 
+  /// See FittedBackend.
+  bool has_fast_exchange_response() const {
+    return fitted() && fitted()->has_fast_exchange_response();
+  }
+
   inline const IntegralEngine &ao_engine() const { return m_ao_engine; }
   inline const IntegralEngine &aux_engine() const { return m_aux_engine; }
   /// Factorization of the Coulomb metric V=(P|Q) for the active omega.

@@ -83,6 +83,9 @@ public:
                     const Options &) const {
     return std::nullopt;
   }
+  /// Whether that takes less time than with four-centre integrals, screened
+  /// for small changes.
+  virtual bool has_fast_exchange_response() const { return false; }
   /// Derivatives of 1/2 (P|P) and, for orbitals, of
   /// c_k sum_s tr(P_s K[P_s]), P_s = C_s C_s^T, at fixed P. The derivative
   /// matrices are dJ[P]/dR and dK[C C^T]/dR for each nuclear coordinate.

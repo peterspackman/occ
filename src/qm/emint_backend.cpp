@@ -279,6 +279,8 @@ public:
     return result;
   }
 
+  bool has_fast_exchange_response() const override { return m_gpu; }
+
   std::optional<Mat3N> exchange_gradient(const MatList &C, double c_k,
                                          const Options &o) const override {
     const Orbitals c(C);

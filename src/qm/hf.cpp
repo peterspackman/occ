@@ -949,7 +949,8 @@ std::vector<Mat> HartreeFock::response_occ(const MolecularOrbitals &mo,
       const auto Kc = m_cosx_engine->compute_K_response(D1, omega);
       for (size_t k = 0; k < D1.size(); k++)
         Gao[k] -= c * Kc[k];
-    } else if (!approx && m_df_engine) {
+    } else if (!m_cosx_engine && m_df_engine &&
+               (!approx || m_df_engine->has_fast_exchange_response())) {
       for (size_t s = 0; s < nspin; s++) {
         const auto &Co = channels[s].Co;
         std::vector<Mat> Cxs(n);
