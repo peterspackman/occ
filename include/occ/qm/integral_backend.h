@@ -218,6 +218,7 @@ IntegralLibrary integral_library();
 void set_integral_library(IntegralLibrary);
 /// "libcint", "emint" or "emint-gpu"; throws on anything else.
 IntegralLibrary integral_library_from_name(const std::string &name);
+std::string integral_library_name(IntegralLibrary);
 
 /// A backend of the current library for a basis, or null for libcint.
 std::unique_ptr<IntegralBackend>

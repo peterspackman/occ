@@ -25,4 +25,11 @@ std::string resolve_fitting_basis(const std::string &orbital_basis_name,
 // fitting_defaults.json ("policy.cosx_nbf_crossover"); defaults to 600.
 int cosx_nbf_crossover();
 
+// Number of occupied orbitals above which it does so with emint's integrals
+// ("policy.cosx_nocc_crossover_emint"; defaults to 75). The cost of stored
+// DF-K relative to COSX grows with the occupied orbitals, hardly with the
+// basis: 0.5-0.7 for 29 to 47 of them and 1.0-1.2 for 88, in def2-SVP and
+// def2-TZVP, on a CPU as well as on a GPU.
+int cosx_nocc_crossover_emint();
+
 } // namespace occ::qm

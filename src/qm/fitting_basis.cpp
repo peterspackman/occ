@@ -18,6 +18,7 @@ struct FittingDefaults {
   std::string j_default{"def2-universal-jfit"};
   std::string corr_default{"def2-tzvp-rifit"};
   int cosx_nbf_crossover{600};
+  int cosx_nocc_crossover_emint{75};
   // orbital basis name -> {jk, corr}; either may be empty (use default).
   std::unordered_map<std::string, std::pair<std::string, std::string>> map;
 };
@@ -62,9 +63,13 @@ FittingDefaults load_defaults() {
       defaults.j_default = j.at("scf_j_default").get<std::string>();
     if (j.contains("corr_default"))
       defaults.corr_default = j.at("corr_default").get<std::string>();
-    if (j.contains("policy") && j.at("policy").contains("cosx_nbf_crossover"))
+    if (j.contains("policy")) {
+      const auto &policy = j.at("policy");
       defaults.cosx_nbf_crossover =
-          j.at("policy").at("cosx_nbf_crossover").get<int>();
+          policy.value("cosx_nbf_crossover", defaults.cosx_nbf_crossover);
+      defaults.cosx_nocc_crossover_emint = policy.value(
+          "cosx_nocc_crossover_emint", defaults.cosx_nocc_crossover_emint);
+    }
 
     if (j.contains("map")) {
       for (const auto &[name, entry] : j.at("map").items()) {
@@ -117,5 +122,9 @@ std::string resolve_fitting_basis(const std::string &orbital_basis_name,
 }
 
 int cosx_nbf_crossover() { return defaults().cosx_nbf_crossover; }
+
+int cosx_nocc_crossover_emint() {
+  return defaults().cosx_nocc_crossover_emint;
+}
 
 } // namespace occ::qm

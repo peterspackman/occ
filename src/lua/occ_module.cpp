@@ -21,6 +21,7 @@
 #include <occ/core/parallel.h>
 #include <occ/crystal/crystal.h>
 #include <occ/io/load_geometry.h>
+#include <occ/qm/integral_backend.h>
 
 namespace occ::lua_bindings {
 
@@ -59,6 +60,17 @@ void register_module_level_helpers(lua_State *L) {
                   std::to_string(n));
             }
             occ::parallel::set_num_threads(n);
+          })
+      .addFunction(
+          "set_integral_library",
+          +[](const std::string &name) {
+            occ::qm::set_integral_library(
+                occ::qm::integral_library_from_name(name));
+          })
+      .addFunction(
+          "get_integral_library",
+          +[] {
+            return occ::qm::integral_library_name(occ::qm::integral_library());
           })
       .addFunction(
           "set_data_directory",

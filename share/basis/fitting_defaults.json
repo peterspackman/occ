@@ -5,7 +5,8 @@
   "corr_default": "def2-tzvp-rifit",
   "policy": {
     "description": "Thresholds for the automatic (--ri auto) acceleration policy.",
-    "cosx_nbf_crossover": 600
+    "cosx_nbf_crossover": 600,
+    "cosx_nocc_crossover_emint": 75
   },
   "map": {
     "cc-pvdz":    { "corr": "cc-pvdz-rifit" },

@@ -67,6 +67,17 @@ IntegralLibrary integral_library_from_name(const std::string &name) {
                               "': expected libcint, emint or emint-gpu");
 }
 
+std::string integral_library_name(IntegralLibrary library) {
+  switch (library) {
+  case IntegralLibrary::Emint:
+    return "emint";
+  case IntegralLibrary::EmintGPU:
+    return "emint-gpu";
+  default:
+    return "libcint";
+  }
+}
+
 namespace {
 
 void require_available(IntegralLibrary library) {

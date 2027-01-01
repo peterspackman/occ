@@ -113,6 +113,7 @@ add_executable(integral_backend_tests "${CMAKE_CURRENT_SOURCE_DIR}/integral_back
 target_link_libraries(integral_backend_tests PRIVATE occ_qm Catch2::Catch2WithMain Threads::Threads)
 if(OCC_USE_EMINT)
     target_compile_definitions(integral_backend_tests PRIVATE OCC_HAVE_EMINT)
+    target_compile_definitions(qm_tests PRIVATE OCC_HAVE_EMINT)
 endif()
 occ_discover_tests(integral_backend_tests)
 

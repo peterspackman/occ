@@ -17,6 +17,7 @@
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 #include <occ/core/data_directory.h>
+#include <occ/qm/integral_backend.h>
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
 #include <occ/driver/cg_runner.h>
@@ -54,6 +55,18 @@ NB_MODULE(_occpy, m) {
 
   m.def("set_log_file", occ::log::set_log_file);
   m.def("set_num_threads", [](int n) { occ::parallel::set_num_threads(n); });
+  m.def(
+      "set_integral_library",
+      [](const std::string &name) {
+        occ::qm::set_integral_library(
+            occ::qm::integral_library_from_name(name));
+      },
+      nb::arg("name"),
+      "Compute integrals with 'libcint', 'emint' or 'emint-gpu'. Affects "
+      "objects created afterwards.");
+  m.def("get_integral_library", [] {
+    return occ::qm::integral_library_name(occ::qm::integral_library());
+  });
   m.def("set_data_directory",
         [](const std::string &s) { occ::set_data_directory(s); });
 

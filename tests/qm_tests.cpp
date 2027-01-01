@@ -1877,6 +1877,25 @@ TEST_CASE("plan_acceleration applies the ORCA-style policy", "[acceleration]") {
     REQUIRE(hyb.use_cosx);
   }
 
+#ifdef OCC_HAVE_EMINT
+  SECTION("with emint, Auto switches by the occupied orbitals") {
+    const auto library = occ::qm::integral_library();
+    const std::size_t nocc = occ::qm::cosx_nocc_crossover_emint();
+    auto cosx = [&](occ::qm::IntegralLibrary l, size_t nbf, size_t nocc) {
+      occ::qm::set_integral_library(l);
+      return plan_acceleration(RIPolicy::Auto, "def2-tzvp", nbf, 1.0, "",
+                               false, 0, 0, 0, nocc)
+          .use_cosx;
+    };
+    using occ::qm::IntegralLibrary;
+    CHECK(cosx(IntegralLibrary::Emint, small, nocc + 1));
+    CHECK_FALSE(cosx(IntegralLibrary::Emint, large, nocc));
+    CHECK_FALSE(cosx(IntegralLibrary::Libcint, small, nocc + 1));
+    CHECK(cosx(IntegralLibrary::Libcint, large, nocc));
+    occ::qm::set_integral_library(library);
+  }
+#endif
+
   SECTION("Auto switches to COSX below the crossover when the DF-K store "
           "would not fit") {
     const std::size_t limit = 512 * 1024 * 1024;

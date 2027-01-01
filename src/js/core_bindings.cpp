@@ -17,12 +17,21 @@
 #include <occ/core/point_charge.h>
 #include <occ/core/point_group.h>
 #include <occ/io/xyz.h>
+#include <occ/qm/integral_backend.h>
 #include <numbers>
 
 using namespace emscripten;
 using namespace occ::core;
 using namespace occ::crystal;
 using namespace occ;
+
+void set_integral_library_wrapper(std::string name) {
+  occ::qm::set_integral_library(occ::qm::integral_library_from_name(name));
+}
+
+std::string get_integral_library_wrapper() {
+  return occ::qm::integral_library_name(occ::qm::integral_library());
+}
 
 void set_data_directory_wrapper(std::string path) {
   occ::set_data_directory(path);
@@ -405,6 +414,10 @@ void register_core_bindings() {
   // Parallel threading functions
   function("setNumThreads", &occ::parallel::set_num_threads);
   function("getNumThreads", &occ::parallel::get_num_threads);
+
+  // Library for the integrals: "libcint", "emint" or "emint-gpu"
+  function("setIntegralLibrary", &set_integral_library_wrapper);
+  function("getIntegralLibrary", &get_integral_library_wrapper);
 
   // Logging level enum
   enum_<spdlog::level::level_enum>("LogLevel")

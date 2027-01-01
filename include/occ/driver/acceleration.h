@@ -6,6 +6,7 @@
 #include <occ/gto/shell.h>
 #include <occ/io/occ_input.h>
 #include <occ/qm/fitting_basis.h>
+#include <occ/qm/integral_backend.h>
 #include <occ/qm/hf.h>
 #include <occ/qm/integral_engine_df.h>
 #include <occ/qm/seminumerical_exchange.h>
@@ -40,6 +41,8 @@ struct AccelerationPlan {
  * @param df_exchange_bytes  size of the DF-K intermediate, 0 if unknown
  * @param df_store_bytes  size of the stored DF-K 3-centre integrals, 0 if
  *        unknown, and df_store_limit their memory cap (0: no check)
+ * @param nocc  occupied orbitals, 0 if unknown: the crossover with emint's
+ *        integrals
  *
  * Explicit user settings always win; Auto only fills in choices left unset.
  * The Auto rule (ORCA-style): density-fit the Coulomb term for every SCF
@@ -103,7 +106,7 @@ plan_acceleration(io::RIPolicy policy, const std::string &orbital_basis_name,
                   const std::string &user_df_basis, bool user_cosx,
                   std::size_t df_exchange_bytes = 0,
                   std::size_t df_store_bytes = 0,
-                  std::size_t df_store_limit = 0) {
+                  std::size_t df_store_limit = 0, std::size_t nocc = 0) {
   using occ::qm::FittingKind;
   using occ::qm::resolve_fitting_basis;
 
@@ -137,8 +140,13 @@ plan_acceleration(io::RIPolicy policy, const std::string &orbital_basis_name,
   case io::RIPolicy::Auto:
     // Only act if the user hasn't already chosen DF or COSX explicitly.
     if (plan.df_basis.empty() && !plan.use_cosx) {
+      const bool by_orbitals =
+          nocc > 0 &&
+          occ::qm::integral_library() != occ::qm::IntegralLibrary::Libcint;
+      const int crossover = by_orbitals ? occ::qm::cosx_nocc_crossover_emint()
+                                        : occ::qm::cosx_nbf_crossover();
       if (has_exact_exchange &&
-          nbf > static_cast<std::size_t>(occ::qm::cosx_nbf_crossover()))
+          (by_orbitals ? nocc : nbf) > static_cast<std::size_t>(crossover))
         plan.use_cosx = true;
       // A basis-size threshold alone misses the case that actually fails: the
       // DF-K intermediate scales as nocc x nbf x ndf, so a modest orbital
@@ -222,6 +230,10 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
   // functions; that happens again in set_density_fitting_basis, but only once
   // per SCF setup rather than per iteration.
   std::size_t df_exchange_bytes = 0, df_store_bytes = 0;
+  const int electrons = proc.aobasis().effective_nuclear_charge() -
+                        static_cast<int>(config.electronic.charge);
+  const std::size_t nocc =
+      static_cast<std::size_t>(std::max(electrons, 0) + 1) / 2;
   const std::size_t df_store_limit = df_store_memory_limit(config);
   if (has_exact_exchange && config.method.ri_policy == io::RIPolicy::Auto &&
       config.basis.df_name.empty() && !config.method.use_cosx) {
@@ -231,10 +243,6 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
       try {
         const auto &ao = proc.aobasis();
         auto aux = occ::gto::AOBasis::load(ao.atoms(), aux_name);
-        const int electrons =
-            ao.effective_nuclear_charge() - static_cast<int>(config.electronic.charge);
-        const std::size_t nocc =
-            static_cast<std::size_t>(std::max(electrons, 0) + 1) / 2;
         df_exchange_bytes =
             df_exchange_intermediate_bytes(nocc, nbf, aux.nbf());
         if (!config.method.use_direct_df_kernels)
@@ -250,7 +258,7 @@ void apply_acceleration(Proc &proc, std::size_t nbf, const io::OccInput &config,
   AccelerationPlan accel = plan_acceleration(
       config.method.ri_policy, config.basis.name, nbf, cosx_exchange,
       config.basis.df_name, config.method.use_cosx, df_exchange_bytes,
-      df_store_bytes, df_store_limit);
+      df_store_bytes, df_store_limit, nocc);
 
   if (!allow_cosx && accel.use_cosx) {
     occ::log::warn("COSX not supported here; using DF exchange");
