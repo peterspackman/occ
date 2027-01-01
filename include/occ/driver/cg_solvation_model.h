@@ -28,12 +28,13 @@ struct SolventSpec {
   [[nodiscard]] const std::string &single() const;
 
   /// `water` or `water:0.7,ethanol:0.3`. Fractions are normalised; omitting
-  /// them for a multi-component spec is an error.
+  /// them for a multi-component spec is an error. Names may contain commas:
+  /// `1,4-dioxane`, `1,4-dioxane:0.3,water:0.7`.
   [[nodiscard]] static SolventSpec parse(const std::string &text);
 
   [[nodiscard]] std::string to_string() const;
 
-  /// Filesystem-safe label for output filenames: `water`, or
+  /// Filesystem-safe label for output filenames: `water`, `1_4-dioxane`, or
   /// `water0.75-ethanol0.25` for a mixture. Colons and commas are not
   /// portable in filenames.
   [[nodiscard]] std::string filename_tag() const;

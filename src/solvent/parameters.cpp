@@ -660,6 +660,11 @@ SMDSolventParameters get_smd_parameters(const std::string &name) {
   return kv->second;
 }
 
+bool has_smd_parameters(const std::string &name) {
+  load_solvent_parameters();
+  return smd_solvent_parameters.contains(name);
+}
+
 void list_available_solvents() {
   occ::log::info("{: <32s} {:>10s} {:>10s} {:>10s} {:>10s} {:>10s} "
                  "{:>10s} {:>10s}",

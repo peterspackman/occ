@@ -1,10 +1,12 @@
+#include <algorithm>
 #include <occ/cg/smd_solvation.h>
 #include <occ/core/log.h>
 #include <occ/core/units.h>
 #include <occ/core/util.h>
 #include <occ/driver/cg_solvation_model.h>
 #include <occ/driver/cosmors_solvation.h>
-#include <sstream>
+#include <occ/solvent/cosmors_io.h>
+#include <occ/solvent/parameters.h>
 #include <stdexcept>
 
 namespace occ::driver {
@@ -16,25 +18,50 @@ const std::string &SolventSpec::single() const {
   return components.front();
 }
 
+namespace {
+
+/// Without surrounding whitespace and stray commas.
+std::string strip(const std::string &s) {
+  constexpr const char *ignored = ", \t\r\n";
+  const size_t first = s.find_first_not_of(ignored);
+  if (first == std::string::npos)
+    return {};
+  return s.substr(first, s.find_last_not_of(ignored) - first + 1);
+}
+
+bool is_known_solvent(const std::string &name) {
+  return solvent::has_smd_parameters(name) ||
+         solvent::cosmors::SegmentStore::standard().contains(name);
+}
+
+} // namespace
+
 SolventSpec SolventSpec::parse(const std::string &text) {
   SolventSpec spec;
   spec.components.clear();
   std::vector<double> fractions;
 
-  std::stringstream stream(text);
-  std::string token;
-  while (std::getline(stream, token, ',')) {
-    token = occ::util::trim_copy(token);
-    if (token.empty())
-      continue;
-    const auto colon = token.find(':');
-    if (colon == std::string::npos) {
-      spec.components.push_back(token);
-      fractions.push_back(-1.0);
-    } else {
-      spec.components.push_back(occ::util::trim_copy(token.substr(0, colon)));
-      fractions.push_back(std::stod(token.substr(colon + 1)));
+  // Names may contain commas (1,4-dioxane) but not colons, so a component is
+  // everything up to `:fraction`, and only then does a comma separate.
+  for (size_t start = 0; start < text.size();) {
+    const size_t colon = text.find(':', start);
+    const std::string name = strip(text.substr(start, colon - start));
+    size_t end = text.size();
+    double fraction = -1.0;
+    if (colon != std::string::npos) {
+      end = std::min(end, text.find(',', colon));
+      fraction = std::stod(text.substr(colon + 1, end - colon - 1));
     }
+    start = end + 1;
+    if (name.empty())
+      continue;
+    if (name.find(',') != std::string::npos && !is_known_solvent(name))
+      throw std::runtime_error(fmt::format(
+          "'{}' is not a known solvent; if it is a mixture, every component "
+          "needs a mole fraction, e.g. water:0.7,ethanol:0.3",
+          name));
+    spec.components.push_back(name);
+    fractions.push_back(fraction);
   }
 
   if (spec.components.empty())
@@ -74,14 +101,17 @@ std::string SolventSpec::to_string() const {
 }
 
 std::string SolventSpec::filename_tag() const {
-  if (!is_mixture())
-    return components.front();
   std::string out;
-  for (size_t i = 0; i < components.size(); i++) {
-    if (i > 0)
-      out += "-";
-    out += fmt::format("{}{:.3g}", components[i], mole_fractions(i));
+  if (is_mixture()) {
+    for (size_t i = 0; i < components.size(); i++) {
+      if (i > 0)
+        out += "-";
+      out += fmt::format("{}{:.3g}", components[i], mole_fractions(i));
+    }
+  } else {
+    out = components.front();
   }
+  std::replace(out.begin(), out.end(), ',', '_');
   return out;
 }
 
