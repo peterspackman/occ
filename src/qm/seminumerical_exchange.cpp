@@ -261,7 +261,8 @@ void SemiNumericalExchange::ensure_overlap_fit() const {
 
 std::optional<MatList>
 SemiNumericalExchange::backend_exchange(const MatList &P, double omega,
-                                        bool change) const {
+                                        bool change,
+                                        double response_tolerance) const {
   const auto *backend = m_engine.backend();
   if (!backend || !m_use_esp)
     return std::nullopt;
@@ -269,7 +270,7 @@ SemiNumericalExchange::backend_exchange(const MatList &P, double omega,
   const auto &grid = grid_batches();
   auto K = backend->seminumerical_exchange(grid.points, grid.weights, P,
                                            {omega, m_settings.f_threshold},
-                                           change);
+                                           change, response_tolerance);
   occ::timing::stop(occ::timing::category::cosx);
   return K;
 }
@@ -1043,11 +1044,12 @@ SemiNumericalExchange::exchange_sweep(const std::vector<Mat> &D2q,
 
 std::vector<Mat>
 SemiNumericalExchange::compute_K_response(const std::vector<Mat> &D,
-                                          double omega) const {
+                                          double omega,
+                                          double response_tolerance) const {
   if (!m_use_esp)
     throw std::runtime_error("COSX response exchange requires ESP mode");
   if (!D.empty()) {
-    if (auto K = backend_exchange(D, omega))
+    if (auto K = backend_exchange(D, omega, false, response_tolerance))
       return *std::move(K);
   }
   ensure_overlap_fit();

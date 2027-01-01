@@ -131,7 +131,8 @@ TEST_CASE("The emint backend provides what it should", "[integral_backend]") {
   CHECK(backend->jk_gradient({P, {P}, 1.0, 1.0}, coulomb));
   CHECK(backend->jk_hessian({P, {P}, 1.0, 1.0}, coulomb));
   CHECK(backend->jk_derivatives(P, true, true, coulomb));
-  CHECK(backend->seminumerical_exchange(points, weights, {P}, coulomb, false));
+  CHECK(backend->seminumerical_exchange(points, weights, {P}, coulomb, false,
+                                        0.0));
 
   const auto fitted =
       backend->fitted(occ::gto::AOBasis::load(atoms, "def2-universal-jkfit"));

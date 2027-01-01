@@ -829,7 +829,8 @@ std::vector<Mat> HartreeFock::compute_response_jk(
   if (kf == 0.0)
     return G;
   if (m_cosx_engine) {
-    const auto K = m_cosx_engine->compute_K_response(D1, omega);
+    const auto K =
+        m_cosx_engine->compute_K_response(D1, omega, m_response_tolerance);
     for (size_t k = 0; k < G.size(); k++)
       G[k] -= kf * K[k];
     return G;
@@ -978,7 +979,8 @@ std::vector<Mat> HartreeFock::response_occ(const MolecularOrbitals &mo,
     if (c == 0.0)
       continue;
     if (!approx && m_cosx_engine) {
-      const auto Kc = m_cosx_engine->compute_K_response(D1, omega);
+      const auto Kc =
+          m_cosx_engine->compute_K_response(D1, omega, m_response_tolerance);
       for (size_t k = 0; k < D1.size(); k++)
         Gao[k] -= c * Kc[k];
     } else if (kdf && (!m_cosx_engine || omega == 0.0)) {

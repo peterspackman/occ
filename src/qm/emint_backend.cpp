@@ -697,7 +697,8 @@ public:
   seminumerical_exchange(const Mat3N &points, const Vec &weights,
                          const MatList &P,
                          const TwoElectronOperator &o,
-                         bool change) const override {
+                         bool change,
+                         double response_tolerance) const override {
     if (!orbital())
       return std::nullopt;
     // The screen is absolute, so densities are scaled to unit size and K
@@ -711,7 +712,8 @@ public:
       unit.push_back(d / scale.back());
     }
     Packed p(unit), k(m_nbf, P.size());
-    const bool single_precision = change && large();
+    const bool single_precision =
+        large() && (change || single_precision_response(response_tolerance));
     auto call = [&](auto function, auto *engine) {
       check(function(engine, m_basis.get(), points.cols(), points.data(),
                      weights.data(), P.size(), p.data(), 1, o.omega,
@@ -769,8 +771,8 @@ public:
               p.weights.data(), p.atoms.data(), n3 / 3,
               p.weight_changes.data(), nocc, C.data(), Q.data(), N.data(),
               Q_changes.data(), o.omega, o.precision, large(),
-              out.hessian.data(), out.energies.data(), parts[0].data(), parts[1].data(),
-              parts[2].data()),
+              out.hessian.data(), out.energies.data(), parts[0].data(),
+              parts[1].data(), parts[2].data()),
           "derivatives of seminumerical exchange");
     for (Eigen::Index x = 0; x < n3; x++) {
       Mat &m = out.matrices.emplace_back(C.rows(), 3 * nocc);

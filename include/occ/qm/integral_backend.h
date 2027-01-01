@@ -187,12 +187,13 @@ public:
     return std::nullopt;
   }
 
-  /// Seminumerical K[P] on a grid, with overlap fitting. For a small `change`
-  /// of P, less accurate ways may be used.
+  /// Seminumerical K[P] on a grid, with overlap fitting. Less accurate ways
+  /// may be used for a small `change` of P, and as the tolerance allows if it
+  /// is for equations that are to be solved to `response_tolerance`.
   virtual std::optional<MatList>
   seminumerical_exchange(const Mat3N &points, const Vec &weights,
                          const MatList &P, const TwoElectronOperator &,
-                         bool change) const {
+                         bool change, double response_tolerance) const {
     return std::nullopt;
   }
 

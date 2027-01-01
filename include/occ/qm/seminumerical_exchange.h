@@ -154,7 +154,8 @@ public:
   /// K[D_k] for several densities in shared grid sweeps, in the convention
   /// of compute_K for a restricted mo.D = D_k (CPHF response densities).
   std::vector<Mat> compute_K_response(const std::vector<Mat> &D,
-                                      double omega = 0.0) const;
+                                      double omega = 0.0,
+                                      double response_tolerance = 0.0) const;
 
   Mat compute_overlap_matrix() const;
 
@@ -242,7 +243,8 @@ private:
   // K[P] for each density from the engine's backend, if it has one; for a
   // small `change` of a density perhaps less accurately.
   std::optional<MatList> backend_exchange(const MatList &P, double omega,
-                                          bool change = false) const;
+                                          bool change = false,
+                                          double response_tolerance = 0.0) const;
   std::optional<Mat> backend_exchange(const qm::MolecularOrbitals &mo,
                                       double omega) const;
 
