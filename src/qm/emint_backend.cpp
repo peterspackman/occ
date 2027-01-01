@@ -643,6 +643,43 @@ public:
     return g;
   }
 
+  std::optional<MatList>
+  seminumerical_exchange(const Mat3N &points, const Vec &weights,
+                         const MatList &P,
+                         const TwoElectronOperator &o,
+                         bool change) const override {
+    if (!orbital())
+      return std::nullopt;
+    // The screen is absolute, so densities are scaled to unit size and K
+    // scaled back: small ones, such as late CPHF search directions, would
+    // otherwise lose pairs and K stop being linear.
+    MatList unit;
+    std::vector<double> scale;
+    for (const Mat &d : P) {
+      const double m = d.cwiseAbs().maxCoeff();
+      scale.push_back(m > 0.0 ? m : 1.0);
+      unit.push_back(d / scale.back());
+    }
+    Packed p(unit), k(m_nbf, P.size());
+    const bool single_precision = change && large();
+    auto call = [&](auto function, auto *engine) {
+      check(function(engine, m_basis.get(), points.cols(), points.data(),
+                     weights.data(), P.size(), p.data(), 1, o.omega,
+                     o.precision, single_precision, k.data()),
+            "seminumerical exchange");
+    };
+    if (m_gpu) {
+      Gpu gpu;
+      call(emint_gpu_cosx_k, static_cast<EmintGpuEngine *>(gpu));
+    } else {
+      call(emint_cosx_k, cpu().get());
+    }
+    MatList K = k.unpack();
+    for (size_t i = 0; i < K.size(); i++)
+      K[i] *= scale[i];
+    return K;
+  }
+
   // emint has this only for GPUs. Single precision changes it by about 1e-8.
   std::optional<SeminumericalGradient>
   seminumerical_exchange_gradient(const Mat3N &points, const Vec &weights,

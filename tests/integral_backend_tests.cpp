@@ -103,6 +103,66 @@ TEST_CASE("Integral libraries by name", "[integral_backend]") {
 
 #ifdef OCC_HAVE_EMINT
 
+// What a backend lacks is silently left to OCC's own code, so results cannot
+// show that something went missing.
+TEST_CASE("The emint backend provides what it should", "[integral_backend]") {
+  const bool gpu = integral_library() == IntegralLibrary::EmintGPU;
+  const UsingLibrary use(gpu ? IntegralLibrary::EmintGPU
+                             : IntegralLibrary::Emint);
+  const std::vector<occ::core::Atom> atoms{
+      {8, -1.32695761, -0.10593856, 0.01878821},
+      {1, -1.93166418, 1.60017351, -0.02171049},
+      {1, 0.48664409, 0.07959806, 0.00986248}};
+  auto basis = occ::gto::AOBasis::load(atoms, "def2-qzvp");
+  basis.set_pure(true);
+  const IntegralEngine engine(basis);
+  const IntegralBackend *backend = engine.backend();
+  REQUIRE(backend);
+  const Eigen::Index n = basis.nbf();
+  const Mat C = Mat::Identity(n, 2), P = C * C.transpose();
+  const occ::Mat3N points = occ::Mat3N::Random(3, 50);
+  const occ::Vec weights = occ::Vec::Ones(50);
+  const TwoElectronOperator coulomb;
+
+  CHECK(backend->one_electron_gradient(P, P));
+  CHECK(backend->one_electron_hessian(P, P));
+  CHECK(backend->one_electron_derivatives());
+  CHECK(backend->coulomb_exchange({P}, true, true, coulomb));
+  CHECK(backend->jk_gradient({P, {P}, 1.0, 1.0}, coulomb));
+  CHECK(backend->jk_hessian({P, {P}, 1.0, 1.0}, coulomb));
+  CHECK(backend->jk_derivatives(P, true, true, coulomb));
+  CHECK(backend->seminumerical_exchange(points, weights, {P}, coulomb, false));
+
+  const auto fitted =
+      backend->fitted(occ::gto::AOBasis::load(atoms, "def2-universal-jkfit"));
+  REQUIRE(fitted);
+  CHECK(fitted->coulomb({P}, {}));
+  CHECK(fitted->exchange({C}, {}));
+  CHECK(fitted->exchange_response(C, {C}, true, {}));
+  CHECK(fitted->coulomb_gradient(P, {}));
+  CHECK(fitted->coulomb_hessian(P, {}));
+  CHECK(fitted->coulomb_derivatives(P, {}));
+  CHECK(fitted->exchange_gradient({C}, 1.0, {}));
+  CHECK(fitted->exchange_hessian({C}, 1.0, {}));
+  CHECK(fitted->exchange_derivatives(C, {}));
+
+  // emint has these only for GPUs
+  const Mat factors = Mat::Zero(50, 1), kernel = Mat::Zero(50, 1),
+            slopes = Mat::Zero(50, 9);
+  const double threshold = 1e-10;
+  CHECK(bool(backend->seminumerical_exchange_gradient(
+            points, weights, std::vector<int>(50, 0), {P}, coulomb)) == gpu);
+  CHECK(bool(backend->grid_density(points, P, 0, threshold, false)) == gpu);
+  CHECK(bool(backend->grid_potential(points, factors, threshold, false)) ==
+        gpu);
+  CHECK(bool(backend->grid_response(points, kernel, 0, 1, {P}, threshold,
+                                    0.0)) == gpu);
+  CHECK(bool(backend->grid_gradient(points, factors, P, threshold, true)) ==
+        gpu);
+  CHECK(bool(backend->grid_moving({points, 0, 0, factors, kernel, slopes}, C,
+                                  {2}, threshold, false)) == gpu);
+}
+
 TEST_CASE("Integral backends agree with the built-in kernels",
           "[integral_backend]") {
   auto library = IntegralLibrary::Emint;
