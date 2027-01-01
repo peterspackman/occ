@@ -453,6 +453,12 @@ Mat IntegralEngineDF::exchange_hessian(const MolecularOrbitals &mo) {
   occ::timing::start(occ::timing::category::df);
   // Unrestricted E_K = 1/2 sum_s tr(P^s K[P^s]), restricted tr(D K[D]).
   const double scale = C.size() == 1 ? 1.0 : 0.5;
+  if (auto H = fitted()
+                   ? fitted()->exchange_hessian(C, scale, fitted_options())
+                   : std::nullopt) {
+    occ::timing::stop(occ::timing::category::df);
+    return *std::move(H);
+  }
   const Eigen::Index n3 = 3 * m_ao_engine.aobasis().atoms().size();
   Mat H = Mat::Zero(n3, n3);
   for (const auto &c : C)
@@ -469,9 +475,12 @@ IntegralEngineDF::exchange_derivative_fock(const MolecularOrbitals &mo) {
   occ::timing::start(occ::timing::category::df);
   std::vector<Mat> F;
   for (size_t s = 0; s < C.size(); s++) {
-    const auto Fs =
-        rik_second_order(m_ao_engine, m_aux_engine, C[s], V_LLt, false, true)
-            .F;
+    auto dK = fitted() ? fitted()->exchange_derivatives(C[s], fitted_options())
+                       : std::nullopt;
+    const auto Fs = dK ? *std::move(dK)
+                       : rik_second_order(m_ao_engine, m_aux_engine, C[s],
+                                          V_LLt, false, true)
+                             .F;
     const Eigen::Index nbf = Fs[0].rows();
     F.resize(Fs.size(), Mat(C.size() * nbf, nbf));
     for (size_t k = 0; k < Fs.size(); k++)
@@ -516,9 +525,15 @@ IntegralEngineDF::exchange_derivative_fock_occ(const MolecularOrbitals &mo) {
   for (const auto &c : C)
     ncol += c.cols();
   for (const auto &c : C) {
-    const auto Fs = rik_second_order(m_ao_engine, m_aux_engine, c, V_LLt,
-                                     false, true, true)
-                        .F;
+    auto dK = fitted() ? fitted()->exchange_derivatives(c, fitted_options())
+                       : std::nullopt;
+    if (dK)
+      for (auto &k : *dK)
+        k = (k * c).eval();
+    const auto Fs = dK ? *std::move(dK)
+                       : rik_second_order(m_ao_engine, m_aux_engine, c, V_LLt,
+                                          false, true, true)
+                             .F;
     F.resize(Fs.size(), Mat(Fs[0].rows(), ncol));
     for (size_t k = 0; k < Fs.size(); k++)
       F[k].middleCols(col, c.cols()) = Fs[k];

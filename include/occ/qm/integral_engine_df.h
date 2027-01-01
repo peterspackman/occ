@@ -128,6 +128,13 @@ public:
                      Eigen::Ref<const Mat> C_right) const;
 
 private:
+  /// The backend's density fitting, unless it is missing or the metric is
+  /// singular, which backends do not handle.
+  const FittedBackend *fitted() const {
+    return V_LLt.uses_cholesky() ? m_fitted.get() : nullptr;
+  }
+  FittedBackend::Options fitted_options() const;
+
   /// Builds the packed store on first use: every pair under `Stored`, what
   /// fits the memory limit under `Choose`. False when nothing is stored.
   bool ensure_packed_store();
@@ -155,6 +162,7 @@ private:
 
   mutable IntegralEngine m_ao_engine;  // engine with ao basis & aux basis
   mutable IntegralEngine m_aux_engine; // engine with just aux basis
+  std::unique_ptr<FittedBackend> m_fitted;
   CoulombMetric V_LLt;        ///< metric factorization for the active omega
   CoulombMetric m_V_LLt_full; ///< cached omega = 0 factorization
   Vec m_V_diag_sqrt;          ///< sqrt(V_PP), omega = 0 (split RI-J screening)

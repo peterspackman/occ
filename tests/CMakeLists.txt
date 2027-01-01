@@ -109,6 +109,13 @@ target_link_libraries(qm_tests PRIVATE occ_qm occ_correlation Catch2::Catch2With
 target_compile_definitions(qm_tests PRIVATE OCC_DATA_DIR="${CMAKE_SOURCE_DIR}/share")
 occ_discover_tests(qm_tests)
 
+add_executable(integral_backend_tests "${CMAKE_CURRENT_SOURCE_DIR}/integral_backend_tests.cpp")
+target_link_libraries(integral_backend_tests PRIVATE occ_qm Catch2::Catch2WithMain Threads::Threads)
+if(OCC_USE_EMINT)
+    target_compile_definitions(integral_backend_tests PRIVATE OCC_HAVE_EMINT)
+endif()
+occ_discover_tests(integral_backend_tests)
+
 add_executable(qm_gradient_tests "${CMAKE_CURRENT_SOURCE_DIR}/qm_gradient_tests.cpp")
 target_link_libraries(qm_gradient_tests PRIVATE occ_qm Catch2::Catch2WithMain Threads::Threads)
 occ_discover_tests(qm_gradient_tests)

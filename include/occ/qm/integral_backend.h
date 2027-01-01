@@ -1,0 +1,215 @@
+#pragma once
+#include <memory>
+#include <occ/core/linear_algebra.h>
+#include <occ/gto/shell.h>
+#include <occ/qm/cint_interface.h>
+#include <occ/qm/mo.h>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+/// Integral libraries other than the built-in kernels.
+///
+/// `IntegralEngine`, `IntegralEngineDF` and `SemiNumericalExchange` decide what
+/// is computed; a backend may compute it. An engine asks for a backend for its
+/// basis when it is constructed, and offers it each build: a method that
+/// returns nothing leaves the work to the built-in kernels, so a backend only
+/// implements what it is good at. Failures throw.
+///
+/// Backends see matrices, never orbitals or spin: everything is linear or
+/// quadratic in plain symmetric density matrices P, with
+///   J[P](m,n) = sum P(k,l) (mn|kl),   K[P](m,n) = sum P(k,l) (mk|nl).
+/// `SpinDensities` translates between these and the scaled, stacked matrices
+/// used elsewhere.
+namespace occ::qm {
+
+using MatList = std::vector<Mat>;
+
+struct JKMatrices {
+  MatList J, K; ///< one per density; empty if not requested
+};
+
+/// The two-electron operator, 1/r or for omega > 0 erf(omega r)/r, and the
+/// integral contributions that may be neglected.
+struct TwoElectronOperator {
+  double omega{0.0};
+  double precision{1e-12};
+};
+
+/// Energy c_j (P|P) + c_k sum_s (P_s P_s|exchange) of a total density P and
+/// densities P_s, whose derivatives a backend returns.
+struct JKEnergy {
+  const Mat &total;
+  const MatList &spin;
+  double c_j{0.0}, c_k{0.0};
+};
+
+/// Density fitting in one auxiliary basis.
+class FittedBackend {
+public:
+  struct Options {
+    TwoElectronOperator op;
+    /// Added to the metric's diagonal, relative to its largest element.
+    double metric_ridge{0.0};
+    enum class Store { Choose, Direct, Stored } store{Store::Choose};
+    size_t max_store_bytes{0}; ///< for Store::Choose
+  };
+
+  virtual ~FittedBackend() = default;
+  /// J[P] for each density.
+  virtual std::optional<MatList> coulomb(const MatList &P,
+                                         const Options &) const {
+    return std::nullopt;
+  }
+  /// K[C C^T] for each set of occupied orbitals.
+  virtual std::optional<MatList> exchange(const MatList &C,
+                                          const Options &) const {
+    return std::nullopt;
+  }
+  /// Derivatives of 1/2 (P|P) and, for orbitals, of
+  /// c_k sum_s tr(P_s K[P_s]), P_s = C_s C_s^T, at fixed P. The derivative
+  /// matrices are dJ[P]/dR and dK[C C^T]/dR for each nuclear coordinate.
+  virtual std::optional<Mat3N> coulomb_gradient(const Mat &P,
+                                                const Options &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat> coulomb_hessian(const Mat &P,
+                                             const Options &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<MatList> coulomb_derivatives(const Mat &P,
+                                                     const Options &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat> exchange_hessian(const MatList &C, double c_k,
+                                              const Options &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<MatList> exchange_derivatives(const Mat &C,
+                                                      const Options &) const {
+    return std::nullopt;
+  }
+};
+
+/// Integrals over one orbital basis, which the backend keeps a copy of.
+class IntegralBackend {
+public:
+  using Op = cint::Operator;
+  virtual ~IntegralBackend() = default;
+
+  /// Density fitting of this basis in `aux`; null if unsupported.
+  virtual std::unique_ptr<FittedBackend>
+  fitted(const gto::AOBasis &aux) const {
+    return nullptr;
+  }
+
+  /// Overlap, kinetic, nuclear attraction (effective charges) or two-centre
+  /// Coulomb matrix; `omega` is for the last.
+  virtual std::optional<Mat> one_electron(Op, double omega) const {
+    return std::nullopt;
+  }
+  /// Derivatives of tr(P (T + V)) - tr(W S) at fixed P and W, without ECPs.
+  virtual std::optional<Mat3N> one_electron_gradient(const Mat &P,
+                                                     const Mat &W) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat> one_electron_hessian(const Mat &P,
+                                                  const Mat &W) const {
+    return std::nullopt;
+  }
+  /// dS/dR and d(T + V)/dR for each nuclear coordinate.
+  virtual std::optional<std::pair<MatList, MatList>>
+  one_electron_derivatives() const {
+    return std::nullopt;
+  }
+
+  virtual std::optional<Mat> ecp() const { return std::nullopt; }
+  virtual std::optional<Mat3N> ecp_gradient(const Mat &P) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat> ecp_hessian(const Mat &P) const {
+    return std::nullopt;
+  }
+  virtual std::optional<MatList> ecp_derivatives() const {
+    return std::nullopt;
+  }
+
+  virtual std::optional<JKMatrices>
+  coulomb_exchange(const MatList &P, bool coulomb, bool exchange,
+                   const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat3N> jk_gradient(const JKEnergy &,
+                                           const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat> jk_hessian(const JKEnergy &,
+                                        const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+  /// dJ[P]/dR and dK[P]/dR for each nuclear coordinate.
+  virtual std::optional<JKMatrices>
+  jk_derivatives(const Mat &P, bool coulomb, bool exchange,
+                 const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+
+  /// Seminumerical K[P] on a grid, with overlap fitting.
+  virtual std::optional<MatList>
+  seminumerical_exchange(const Mat3N &points, const Vec &weights,
+                         const MatList &P, const TwoElectronOperator &) const {
+    return std::nullopt;
+  }
+};
+
+/// The densities of restricted or unrestricted orbitals as backends take them,
+/// and their results in the form the engines return: J of the total density
+/// and K of each spin's, where restricted orbitals have the single "spin"
+/// D = C C^T, and unrestricted matrices are alpha rows over beta rows.
+class SpinDensities {
+public:
+  /// Nothing for general spinorbitals, whose K has off-diagonal spin blocks.
+  static std::optional<SpinDensities> from(const MolecularOrbitals &mo);
+
+  const Mat &total() const { return m_total; }
+  const MatList &spin() const { return m_spin; }
+  /// The energy jf * E_J + kf * E_K of IntegralEngine::jk_gradient.
+  JKEnergy energy(double jf, double kf) const {
+    return {m_total, m_spin, 0.5 * jf, restricted() ? -kf : -0.5 * kf};
+  }
+  /// J[total], from J of each of `spin()`.
+  Mat total_coulomb(const MatList &J) const;
+  /// One matrix for both spins.
+  Mat both(const Mat &J) const;
+  /// One matrix per spin.
+  Mat stacked(const MatList &K) const;
+
+  /// C_s with C_s C_s^T the densities of `spin()`, without empty columns.
+  static MatList occupied(const MolecularOrbitals &mo);
+
+private:
+  bool restricted() const { return m_spin.size() == 1; }
+  Mat m_total;
+  MatList m_spin;
+};
+
+enum class IntegralLibrary {
+  Libcint,  ///< the built-in kernels alone
+  Emint,    ///< emint on the CPU
+  EmintGPU, ///< emint, with two-electron matrices and gradients on the GPU
+};
+
+/// The library of engines constructed from now on. At first it is the one
+/// named by the OCC_INTEGRALS environment variable, or libcint.
+IntegralLibrary integral_library();
+/// Throws if this build of occ, or this computer, does not support it.
+void set_integral_library(IntegralLibrary);
+/// "libcint", "emint" or "emint-gpu"; throws on anything else.
+IntegralLibrary integral_library_from_name(const std::string &name);
+
+/// A backend of the current library for a basis, or null for libcint.
+std::unique_ptr<IntegralBackend>
+make_integral_backend(const gto::AOBasis &basis);
+
+} // namespace occ::qm

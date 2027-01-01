@@ -414,6 +414,9 @@ public:
   Mat3N nuclear_repulsion_gradient() const {
     return m_proc.nuclear_repulsion_gradient();
   }
+  Mat3N compute_one_electron_gradient(const MolecularOrbitals &mo) const {
+    return m_proc.compute_one_electron_gradient(mo);
+  }
   auto compute_overlap_gradient() const {
     return m_proc.compute_overlap_gradient();
   }

@@ -222,6 +222,13 @@ Mat3N IntegralEngineDF::coulomb_gradient(const MolecularOrbitals &mo) {
     throw std::runtime_error(
         "RI-J gradient: the active metric is the attenuated one");
   const Mat D = restricted_like_density(mo, "RI-J gradient");
+  if (fitted()) {
+    occ::timing::start(occ::timing::category::df);
+    auto g = fitted()->coulomb_gradient(2.0 * D, fitted_options());
+    occ::timing::stop(occ::timing::category::df);
+    if (g)
+      return *std::move(g);
+  }
   if (!SplitRIJ::supports(m_ao_engine.aobasis(), m_ao_engine.auxbasis())) {
     occ::timing::start(occ::timing::category::df);
     Mat3N grad = m_ao_engine.is_spherical()
@@ -433,6 +440,12 @@ Mat IntegralEngineDF::coulomb_hessian(const MolecularOrbitals &mo) {
     throw std::runtime_error("RI-J Hessian: the active metric is attenuated");
   const Mat D = restricted_like_density(mo, "RI-J Hessian");
   occ::timing::start(occ::timing::category::df);
+  if (auto H = fitted()
+                   ? fitted()->coulomb_hessian(2.0 * D, fitted_options())
+                   : std::nullopt) {
+    occ::timing::stop(occ::timing::category::df);
+    return *std::move(H);
+  }
   Mat H = m_ao_engine.is_spherical()
               ? rij_hessian_impl<ShellKind::Spherical>(m_ao_engine,
                                                        m_aux_engine, D, V_LLt)
@@ -449,6 +462,12 @@ IntegralEngineDF::coulomb_derivative_fock(const MolecularOrbitals &mo) {
         "RI-J derivative Fock: the active metric is attenuated");
   const Mat D = restricted_like_density(mo, "RI-J derivative Fock");
   occ::timing::start(occ::timing::category::df);
+  if (auto F = fitted()
+                   ? fitted()->coulomb_derivatives(2.0 * D, fitted_options())
+                   : std::nullopt) {
+    occ::timing::stop(occ::timing::category::df);
+    return *std::move(F);
+  }
   auto F = m_ao_engine.is_spherical()
                ? rij_derivative_fock_impl<ShellKind::Spherical>(
                      m_ao_engine, m_aux_engine, D, V_LLt)
@@ -463,6 +482,14 @@ IntegralEngineDF::coulomb_response(const std::vector<Mat> &D1) {
   if (m_omega != 0.0)
     throw std::runtime_error("RI-J response: the active metric is attenuated");
   occ::timing::start(occ::timing::category::df);
+  if (auto J = fitted() && !D1.empty()
+                   ? fitted()->coulomb(D1, fitted_options())
+                   : std::nullopt) {
+    for (auto &j : *J)
+      j *= 2.0;
+    occ::timing::stop(occ::timing::category::df);
+    return *std::move(J);
+  }
   auto J = m_ao_engine.is_spherical()
                ? rij_response_impl<ShellKind::Spherical>(m_ao_engine, D1,
                                                          V_LLt)

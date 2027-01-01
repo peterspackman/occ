@@ -30,24 +30,6 @@ std::pair<double, Mat3N> compute_d4_dispersion(
     int charge,
     const std::string &functional);
 
-inline double accumulate1(SpinorbitalKind sk, int r, Mat op, Mat D) {
-  double result = 0.0;
-  switch (sk) {
-  case SpinorbitalKind::Unrestricted: {
-    result += 2 * op.col(r).dot(block::a(D).col(r) + block::b(D).col(r));
-    break;
-  }
-  case SpinorbitalKind::General: {
-    result += 2 * op.col(r).dot(block::aa(D).col(r) + block::bb(D).col(r));
-    break;
-  }
-  case SpinorbitalKind::Restricted:
-    result += 4 * op.col(r).dot(D.col(r));
-    break;
-  }
-  return result;
-}
-
 inline double accumulate2(SpinorbitalKind sk, int r, Mat op, Mat D) {
   double result = 0.0;
   switch (sk) {
@@ -106,11 +88,6 @@ public:
   }
 
   inline Mat3N electronic(const MolecularOrbitals &mo) {
-    const auto &atoms = m_proc.atoms();
-    const auto &basis = m_proc.aobasis();
-    const auto &first_bf = basis.first_bf();
-    const auto &atom_to_shell = basis.atom_to_shell();
-    
     // Compute Schwarz matrix once and cache it
     if (!m_schwarz_computed) {
       occ::log::debug("Computing Schwarz screening matrix for gradients");
@@ -121,58 +98,12 @@ public:
     occ::log::info("computing atomic gradients");
 
     Mat3N result = m_proc.additional_atomic_gradients(mo);
-    auto ovlp = m_proc.compute_overlap_gradient();
-    auto en = m_proc.compute_nuclear_attraction_gradient();
-    auto kin = m_proc.compute_kinetic_gradient();
+    result += m_proc.compute_one_electron_gradient(mo);
     // Two-electron part, contracted inside the integral loop (no derivative
     // Fock matrices).
     result += m_proc.two_electron_gradient(mo, m_schwarz);
-    // ECP derivative; the factor of two matches the other one-electron terms
-    // below (E_1e = 2 Tr(D H)).
+    // mo.D is half the total density
     result += 2.0 * m_proc.compute_ecp_gradient(mo);
-    auto hcore = en + kin;
-
-    Mat Dweighted = mo.energy_weighted_density_matrix();
-    const auto &frozen = m_proc.frozen_electrons();
-
-    for (size_t atom = 0; atom < atoms.size(); atom++) {
-      auto grad_rinv = m_proc.compute_rinv_gradient_for_atom(atom);
-
-      // Effective, not bare, nuclear charge: the Hellmann-Feynman term carries
-      // the charge of the operator in V, Z - n_ecp with an ECP (as in
-      // nuclear_repulsion_gradient).
-      const double z_eff =
-          atoms[atom].atomic_number -
-          (atom < frozen.size() ? frozen[atom] : 0);
-      grad_rinv.scale_by(-1.0 * z_eff);
-
-      double x = 0.0, y = 0.0, z = 0.0;
-
-      for (int s : atom_to_shell[atom]) {
-        const auto &sh = basis[s];
-        for (int bf0 = first_bf[s]; bf0 < first_bf[s] + sh.size(); bf0++) {
-
-          grad_rinv.x.row(bf0) -= hcore.x.row(bf0);
-          grad_rinv.y.row(bf0) -= hcore.y.row(bf0);
-          grad_rinv.z.row(bf0) -= hcore.z.row(bf0);
-
-          x -= impl::accumulate1(mo.kind, bf0, ovlp.x, Dweighted);
-          y -= impl::accumulate1(mo.kind, bf0, ovlp.y, Dweighted);
-          z -= impl::accumulate1(mo.kind, bf0, ovlp.z, Dweighted);
-        }
-      }
-      // this term checked
-      grad_rinv.symmetrize();
-      grad_rinv.scale_by(2.0);
-
-      x += 2 * occ::qm::expectation(mo.kind, mo.D, grad_rinv.x);
-      y += 2 * occ::qm::expectation(mo.kind, mo.D, grad_rinv.y);
-      z += 2 * occ::qm::expectation(mo.kind, mo.D, grad_rinv.z);
-
-      result(0, atom) += x;
-      result(1, atom) += y;
-      result(2, atom) += z;
-    }
     return result;
   }
 

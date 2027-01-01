@@ -155,6 +155,7 @@ SemiNumericalExchange::compute_K_second_derivatives(
     throw std::runtime_error("COSX exchange Hessian: unrestricted orbitals are not supported");
   if (!m_use_esp)
     throw std::runtime_error("COSX exchange Hessian requires ESP mode");
+  ensure_overlap_fit();
   occ::timing::start(occ::timing::category::cosx);
   prepare_screening();
 

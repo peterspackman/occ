@@ -6,6 +6,7 @@
 #include <occ/ints/esp.h>
 #include <occ/qm/cint_interface.h>
 #include <occ/qm/expectation.h>
+#include <occ/qm/integral_backend.h>
 #include <occ/qm/mo.h>
 #include <occ/qm/shellblock_norm.h>
 #include <unsupported/Eigen/CXX11/Tensor>
@@ -56,6 +57,7 @@ public:
     } else {
       compute_shellpairs<ShellKind::Cartesian>();
     }
+    m_backend = make_integral_backend(m_aobasis);
   }
 
   IntegralEngine(const AtomList &at, const ShellList &sh, NoShellPairs)
@@ -69,6 +71,7 @@ public:
     } else {
       compute_shellpairs<ShellKind::Cartesian>();
     }
+    m_backend = make_integral_backend(m_aobasis);
 
     if (m_aobasis.have_ecps()) {
       set_effective_core_potentials(m_aobasis.ecp_shells(),
@@ -83,6 +86,11 @@ public:
                                     m_aobasis.ecp_electrons());
     }
   }
+
+  /// What computes integrals in place of the built-in kernels where it can
+  /// (null if nothing does): of the library current at construction, and
+  /// never for engines without shell pairs.
+  inline const IntegralBackend *backend() const { return m_backend.get(); }
 
   inline auto nbf() const noexcept { return m_aobasis.nbf(); }
   inline auto nbf_aux() const noexcept { return m_auxbasis.nbf(); }
@@ -216,6 +224,10 @@ public:
 
   JKTriple coulomb_exchange_grad(SpinorbitalKind, const MolecularOrbitals &mo,
                                  const Mat &Schwarz = Mat()) const;
+
+  /// Nuclear gradient (3 x natoms) of tr(P (T + V)) - tr(W S) for total
+  /// density P and total energy-weighted density W. No ECPs.
+  Mat3N one_electron_gradient(const Mat &P, const Mat &W) const;
 
   /// Skeleton one-electron Hessian (3N x 3N): sum P h^{xy} - sum Q S^{xy}
   /// for total density P and total energy-weighted density Q, including the
@@ -413,8 +425,20 @@ private:
   /// Initialize ESP evaluator with shell pairs (lazy initialization)
   void ensure_esp_initialized() const;
 
+  TwoElectronOperator two_electron_operator() const {
+    return {range_separated_omega(), m_precision};
+  }
+  /// J and K from the backend, each empty unless requested.
+  std::optional<JKPair> backend_coulomb_exchange(const MolecularOrbitals &mo,
+                                                 bool coulomb,
+                                                 bool exchange) const;
+  std::optional<MatList>
+  backend_jk_derivative_fock(const MolecularOrbitals &mo, double jf,
+                             double kf) const;
+
   double m_precision{1e-12};
   AOBasis m_aobasis, m_auxbasis;
+  std::unique_ptr<IntegralBackend> m_backend;
   ShellPairList m_shellpairs;
   // TODO remove mutable
   mutable IntEnv m_env;

@@ -62,6 +62,11 @@ else()
 endif()
 
 option(USE_SYSTEM_LIBCINT "Use libcint installed on system" OFF)
+# Integrals from emint, chosen at run time (--integrals emint). Needs cargo to
+# build and libLLVM to run; Linux on x86-64 only.
+option(OCC_USE_EMINT "Include the emint integral library" OFF)
+set(OCC_EMINT_DIR "" CACHE PATH "Local emint source tree, instead of fetching it")
+set(OCC_EMINT_GIT_TAG "36c2af0" CACHE STRING "emint commit to fetch")
 if(WITH_CCACHE)
     find_program(CCACHE_PROGRAM ccache)
     if(CCACHE_PROGRAM)
@@ -257,6 +262,19 @@ if(BUILD_UNIFIED_LIB)
     add_subdirectory(libocc)
 else()
     add_subdirectory(3rdparty EXCLUDE_FROM_ALL)
+endif()
+if(OCC_USE_EMINT)
+    set(EMINT_BUILD_STATIC ON CACHE BOOL "" FORCE)
+    if(OCC_EMINT_DIR)
+        add_subdirectory("${OCC_EMINT_DIR}" emint EXCLUDE_FROM_ALL)
+    else()
+        CPMAddPackage(
+            NAME emint
+            GITHUB_REPOSITORY "peterspackman/emint"
+            GIT_TAG "${OCC_EMINT_GIT_TAG}"
+            EXCLUDE_FROM_ALL YES
+        )
+    endif()
 endif()
 add_subdirectory(include)
 add_subdirectory(src)

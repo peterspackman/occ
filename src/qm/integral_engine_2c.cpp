@@ -17,6 +17,10 @@ using occ::core::PointCharge;
 
 Mat IntegralEngine::one_electron_operator(Op op,
                                           bool use_shellpair_list) const {
+  if (m_backend) {
+    if (auto M = m_backend->one_electron(op, range_separated_omega()))
+      return *std::move(M);
+  }
   bool spherical = is_spherical();
   constexpr auto Cart = ShellKind::Cartesian;
   constexpr auto Sph = ShellKind::Spherical;
@@ -107,7 +111,9 @@ Mat IntegralEngine::effective_core_potential(bool use_shellpair_list) const {
   ShellPairList empty_shellpairs = {};
   const auto &shellpairs = use_shellpair_list ? m_shellpairs : empty_shellpairs;
   Mat result;
-  if (is_spherical())
+  if (auto V = m_backend ? m_backend->ecp() : std::nullopt)
+    result = *std::move(V);
+  else if (is_spherical())
     result = detail::ecp_native_operator_kernel<Sph>(m_aobasis, *m_ecp_native,
                                                      shellpairs);
   else
@@ -121,6 +127,10 @@ Mat3N IntegralEngine::effective_core_potential_gradient(
     const Mat &D, bool use_shellpair_list) const {
   if (!have_effective_core_potentials())
     return Mat3N::Zero(3, m_aobasis.atoms().size());
+  if (m_backend) {
+    if (auto g = m_backend->ecp_gradient(D))
+      return *std::move(g);
+  }
 
   constexpr auto Cart = ShellKind::Cartesian;
   constexpr auto Sph = ShellKind::Spherical;
@@ -137,6 +147,10 @@ Mat IntegralEngine::effective_core_potential_hessian(const Mat &P) const {
   const int natom = static_cast<int>(m_aobasis.atoms().size());
   if (!have_effective_core_potentials())
     return Mat::Zero(3 * natom, 3 * natom);
+  if (m_backend) {
+    if (auto H = m_backend->ecp_hessian(P))
+      return *std::move(H);
+  }
   if (is_spherical())
     return detail::ecp_native_hessian_kernel<ShellKind::Spherical>(
         m_aobasis, *m_ecp_native, m_shellpairs, P);
@@ -148,6 +162,13 @@ void IntegralEngine::add_effective_core_potential_derivatives(
     std::vector<Mat> &H1) const {
   if (!have_effective_core_potentials())
     return;
+  if (m_backend) {
+    if (const auto dV = m_backend->ecp_derivatives()) {
+      for (size_t X = 0; X < H1.size(); X++)
+        H1[X] += (*dV)[X];
+      return;
+    }
+  }
   if (is_spherical())
     detail::ecp_native_derivative_matrices_kernel<ShellKind::Spherical>(
         m_aobasis, *m_ecp_native, m_shellpairs, H1);

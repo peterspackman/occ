@@ -428,6 +428,10 @@ public:
 
   MatTriple compute_rinv_gradient_for_atom(size_t atom_index) const;
 
+  /// Kinetic, nuclear attraction and overlap (Pulay) terms of the nuclear
+  /// gradient, without ECPs.
+  Mat3N compute_one_electron_gradient(const MolecularOrbitals &mo) const;
+
   Mat compute_effective_core_potential_matrix() const;
 
   /// Nuclear gradient of the ECP energy (3 x natoms), zero without ECPs.

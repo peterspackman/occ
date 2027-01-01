@@ -49,6 +49,7 @@ Mat3N SemiNumericalExchange::compute_K_gradient(const qm::MolecularOrbitals &mo,
         "COSX exchange gradient: general spinorbitals not supported");
   if (!m_use_esp)
     throw std::runtime_error("COSX exchange gradient requires ESP mode");
+  ensure_overlap_fit();
   occ::timing::start(occ::timing::category::cosx);
   prepare_screening();
 

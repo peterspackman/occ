@@ -601,8 +601,53 @@ MatTriple IntegralEngine::fock_operator_grad(SpinorbitalKind sk,
   }
 }
 
+Mat3N IntegralEngine::one_electron_gradient(const Mat &P, const Mat &W) const {
+  if (m_backend) {
+    if (auto g = m_backend->one_electron_gradient(P, W))
+      return *std::move(g);
+  }
+  // Each matrix has the gradient operator on its first function: moving that
+  // function's atom gives minus it, for both functions of the product.
+  const MatTriple S = one_electron_operator_grad(Op::overlap);
+  const MatTriple H = one_electron_operator_grad(Op::nuclear) +
+                      one_electron_operator_grad(Op::kinetic);
+  const auto &first_bf = m_aobasis.first_bf();
+  const auto &atom_to_shell = m_aobasis.atom_to_shell();
+  const size_t natom = m_aobasis.atoms().size();
+  Mat3N result(3, natom);
+  for (size_t atom = 0; atom < natom; atom++) {
+    // the operator's centre (Hellmann-Feynman)
+    const MatTriple rinv = rinv_operator_grad_atom(atom);
+    const double z = effective_nuclear_charge(atom);
+    for (int x = 0; x < 3; x++) {
+      double sum = -z * P.cwiseProduct(rinv[x]).sum();
+      for (int s : atom_to_shell[atom]) {
+        const int n = m_aobasis[s].size();
+        sum -= P.middleRows(first_bf[s], n)
+                   .cwiseProduct(H[x].middleRows(first_bf[s], n))
+                   .sum();
+        sum -= W.middleCols(first_bf[s], n)
+                   .cwiseProduct(S[x].middleCols(first_bf[s], n))
+                   .sum();
+      }
+      result(x, atom) = 2.0 * sum;
+    }
+  }
+  return result;
+}
+
 Mat3N IntegralEngine::jk_gradient(const MolecularOrbitals &mo, double jf,
                                   double kf, const Mat &Schwarz) const {
+  if (m_backend) {
+    if (const auto densities = SpinDensities::from(mo)) {
+      occ::timing::start(occ::timing::category::fock);
+      auto g = m_backend->jk_gradient(densities->energy(jf, kf),
+                                      two_electron_operator());
+      occ::timing::stop(occ::timing::category::fock);
+      if (g)
+        return *std::move(g);
+    }
+  }
   const SpinorbitalKind sk = mo.kind;
   constexpr auto R = SpinorbitalKind::Restricted;
   constexpr auto U = SpinorbitalKind::Unrestricted;

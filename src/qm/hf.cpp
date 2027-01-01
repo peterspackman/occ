@@ -515,9 +515,11 @@ void HartreeFock::ensure_long_range_engines(double omega) const {
     m_lr_df_engine = std::make_unique<IntegralEngineDF>(
         atoms(), m_engine.aobasis().shells(), m_df_aux_shells);
     m_lr_df_engine->set_precision(m_df_engine->precision());
-    // The store only ever serves the full Coulomb operator, so this engine
-    // recomputes regardless; saying so is clearer than relying on the default.
-    m_lr_df_engine->set_integral_policy(IntegralEngineDF::Policy::Direct);
+    // The packed store only ever serves the full Coulomb operator, so without
+    // a backend this engine recomputes whatever the policy.
+    m_lr_df_engine->set_integral_policy(m_df_engine->integral_policy());
+    m_lr_df_engine->set_integral_store_memory_limit(
+        m_df_engine->integral_store_memory_limit());
     // Builds the attenuated fitting metric (P|erf(omega r)/r|Q) once, here,
     // instead of on every Fock build.
     m_lr_df_engine->set_range_separated_omega(omega);
@@ -1105,6 +1107,25 @@ MatTriple HartreeFock::compute_overlap_gradient() const {
 MatTriple HartreeFock::compute_nuclear_attraction_gradient() const {
   using Op = occ::qm::cint::Operator;
   return m_engine.one_electron_operator_grad(Op::nuclear);
+}
+
+Mat3N HartreeFock::compute_one_electron_gradient(
+    const MolecularOrbitals &mo) const {
+  // This matrix has no factor of 1/2, unlike mo.D, for restricted orbitals
+  // only one spin's.
+  const Mat D = mo.energy_weighted_density_matrix();
+  Mat W;
+  switch (mo.kind) {
+  case SpinorbitalKind::Unrestricted:
+    W = block::a(D) + block::b(D);
+    break;
+  case SpinorbitalKind::General:
+    W = block::aa(D) + block::bb(D);
+    break;
+  default:
+    W = 2 * D;
+  }
+  return m_engine.one_electron_gradient(mo.total_density_matrix(), W);
 }
 
 MatTriple HartreeFock::compute_rinv_gradient_for_atom(size_t atom_index) const {

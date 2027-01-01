@@ -238,6 +238,16 @@ private:
   // with their parent atoms, partition weights).
   std::vector<Mat> numerical_overlap_derivatives(const Mat &Y) const;
 
+  // K[P] for each density from the engine's backend, if it has one.
+  std::optional<MatList> backend_exchange(const MatList &P,
+                                          double omega) const;
+  std::optional<Mat> backend_exchange(const qm::MolecularOrbitals &mo,
+                                      double omega) const;
+
+  // The numerical overlap and the projector fitted to it, which only the
+  // built-in kernels need, on first use.
+  void ensure_overlap_fit() const;
+
   // Precompute the significant shell-pair list and the per-pair geometry used
   // for per-batch geometric screening. Idempotent (only runs once).
   void prepare_screening() const;
@@ -251,8 +261,8 @@ private:
   mutable occ::qm::IntegralEngine m_engine;
 
   std::vector<occ::numint::AtomGrid> m_atom_grids;
-  Mat m_overlap;
-  Mat m_numerical_overlap, m_overlap_projector;
+  mutable Mat m_numerical_overlap, m_overlap_projector;
+  mutable std::once_flag m_overlap_fit_once;
 
   // ESP-based approach members
   bool m_use_esp = false;

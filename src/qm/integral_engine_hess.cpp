@@ -42,6 +42,11 @@ using detail::quartet_centres;
 
 Mat IntegralEngine::one_electron_hessian(const Mat &P, const Mat &Q) const {
   occ::timing::start(occ::timing::category::ints1e);
+  if (auto H = m_backend ? m_backend->one_electron_hessian(P, Q)
+                         : std::nullopt) {
+    occ::timing::stop(occ::timing::category::ints1e);
+    return *H + effective_core_potential_hessian(P);
+  }
   const bool sph = is_spherical();
   const auto &basis = m_aobasis;
   const auto &atoms = basis.atoms();
@@ -143,6 +148,13 @@ Mat IntegralEngine::one_electron_hessian(const Mat &P, const Mat &Q) const {
 
 void IntegralEngine::one_electron_derivative_matrices(
     std::vector<Mat> &S1, std::vector<Mat> &H1) const {
+  if (m_backend) {
+    if (auto d = m_backend->one_electron_derivatives()) {
+      std::tie(S1, H1) = *std::move(d);
+      add_effective_core_potential_derivatives(H1);
+      return;
+    }
+  }
   const auto &basis = m_aobasis;
   const auto &atoms = basis.atoms();
   const size_t natom = atoms.size();
@@ -321,6 +333,14 @@ Mat IntegralEngine::jk_hessian(const MolecularOrbitals &mo, double jf,
   if (mo.kind == SpinorbitalKind::General)
     throw std::runtime_error("jk_hessian: general spinorbitals not supported");
   occ::timing::start(occ::timing::category::fock);
+  if (m_backend) {
+    if (auto H =
+            m_backend->jk_hessian(SpinDensities::from(mo)->energy(jf, kf),
+                                  two_electron_operator())) {
+      occ::timing::stop(occ::timing::category::fock);
+      return *std::move(H);
+    }
+  }
   Mat H = is_spherical()
               ? jk_hessian_kernel<ShellKind::Spherical>(
                     m_env, m_aobasis, m_shellpairs, mo, jf, kf, m_precision,
@@ -522,6 +542,39 @@ jk_derivative_fock_kernel(IntEnv &env, const AOBasis &basis,
   return result;
 }
 
+std::optional<MatList>
+IntegralEngine::backend_jk_derivative_fock(const MolecularOrbitals &mo,
+                                           double jf, double kf) const {
+  if (!m_backend)
+    return std::nullopt;
+  const auto densities = *SpinDensities::from(mo);
+  const bool coulomb = jf != 0.0, exchange = kf != 0.0;
+  const auto op = two_electron_operator();
+  std::vector<JKMatrices> spins;
+  for (const Mat &P : exchange ? densities.spin() : MatList{densities.total()}) {
+    auto d = m_backend->jk_derivatives(P, coulomb, exchange, op);
+    if (!d)
+      return std::nullopt;
+    spins.push_back(*std::move(d));
+  }
+  MatList F(3 * m_aobasis.atoms().size());
+  for (size_t X = 0; X < F.size(); X++) {
+    MatList J, K;
+    for (auto &s : spins) {
+      if (coulomb)
+        J.push_back(std::move(s.J[X]));
+      if (exchange)
+        K.push_back(std::move(s.K[X]));
+    }
+    F[X] = Mat::Zero(mo.D.rows(), mo.D.cols());
+    if (coulomb)
+      F[X] += jf * densities.both(exchange ? densities.total_coulomb(J) : J[0]);
+    if (exchange)
+      F[X] -= kf * densities.stacked(K);
+  }
+  return F;
+}
+
 std::vector<Mat> IntegralEngine::jk_derivative_fock(const MolecularOrbitals &mo,
                                                     double jf, double kf,
                                                     const Mat &Schwarz) const {
@@ -529,6 +582,10 @@ std::vector<Mat> IntegralEngine::jk_derivative_fock(const MolecularOrbitals &mo,
     throw std::runtime_error(
         "jk_derivative_fock: general spinorbitals not supported");
   occ::timing::start(occ::timing::category::fock);
+  if (auto F = backend_jk_derivative_fock(mo, jf, kf)) {
+    occ::timing::stop(occ::timing::category::fock);
+    return *std::move(F);
+  }
   auto result =
       is_spherical()
           ? jk_derivative_fock_kernel<ShellKind::Spherical>(

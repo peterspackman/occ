@@ -54,6 +54,22 @@ IntegralEngineDF::IntegralEngineDF(const AtomList &atoms, const ShellList &ao,
   }
   m_V_LLt_full = V_LLt;
   occ::timing::stop(occ::timing::category::la);
+  if (const auto *backend = m_ao_engine.backend())
+    m_fitted = backend->fitted(m_aux_engine.aobasis());
+}
+
+// Added to the diagonal of the attenuated metric, relative to its largest
+// element (see set_range_separated_omega).
+constexpr double long_range_metric_ridge = 1e-7;
+
+FittedBackend::Options IntegralEngineDF::fitted_options() const {
+  using Store = FittedBackend::Options::Store;
+  return {{m_omega, m_precision},
+          m_omega == 0.0 ? 0.0 : long_range_metric_ridge,
+          m_policy == Policy::Direct   ? Store::Direct
+          : m_policy == Policy::Stored ? Store::Stored
+                                       : Store::Choose,
+          m_integral_store_memory_limit};
 }
 
 void IntegralEngineDF::set_coulomb_method(CoulombMethod method) {
@@ -118,6 +134,15 @@ Mat IntegralEngineDF::build_b_direct(Eigen::Ref<const Mat> C_left,
 }
 
 Mat IntegralEngineDF::exchange(const MolecularOrbitals &mo) {
+  const auto densities = fitted() ? SpinDensities::from(mo) : std::nullopt;
+  if (densities) {
+    occ::timing::start(occ::timing::category::df);
+    const auto K =
+        fitted()->exchange(SpinDensities::occupied(mo), fitted_options());
+    occ::timing::stop(occ::timing::category::df);
+    if (K)
+      return densities->stacked(*K);
+  }
   constexpr auto U = SpinorbitalKind::Unrestricted;
   constexpr auto G = SpinorbitalKind::General;
   // Exchange contracts every pair with every occupied orbital, so a partial
@@ -155,6 +180,14 @@ Mat IntegralEngineDF::exchange(const MolecularOrbitals &mo) {
 }
 
 Mat IntegralEngineDF::coulomb(const MolecularOrbitals &mo) {
+  const auto densities = fitted() ? SpinDensities::from(mo) : std::nullopt;
+  if (densities) {
+    occ::timing::start(occ::timing::category::df);
+    const auto J = fitted()->coulomb({densities->total()}, fitted_options());
+    occ::timing::stop(occ::timing::category::df);
+    if (J)
+      return densities->both((*J)[0]);
+  }
   // Split-RI-J when asked for, and under `Choose` whenever the complete
   // 3-centre store would not fit: its Hermite-space contraction is about
   // twice as fast as the direct 3-centre build, and a partial store leaves
@@ -217,6 +250,8 @@ Mat IntegralEngineDF::coulomb(const MolecularOrbitals &mo) {
 }
 
 JKPair IntegralEngineDF::coulomb_and_exchange(const MolecularOrbitals &mo) {
+  if (fitted() && mo.kind != SpinorbitalKind::General)
+    return {coulomb(mo), exchange(mo)};
   constexpr auto U = SpinorbitalKind::Unrestricted;
   constexpr auto G = SpinorbitalKind::General;
   // A partial store only helps J; K would then recompute every integral
@@ -507,8 +542,7 @@ void IntegralEngineDF::set_range_separated_omega(double omega) {
     // over a truncated eigenspace rotates with the geometry. lambda = 1e-7 of
     // the largest diagonal moves the wB97X/def2-SVP water energy by
     // 8e-7 Eh, well inside the fitting error.
-    constexpr double ridge = 1e-7;
-    V.diagonal().array() += ridge * V.diagonal().maxCoeff();
+    V.diagonal().array() += long_range_metric_ridge * V.diagonal().maxCoeff();
     V_LLt.compute(V);
     occ::timing::stop(occ::timing::category::la);
     if (!V_LLt.uses_cholesky())

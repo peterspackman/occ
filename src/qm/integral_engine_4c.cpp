@@ -11,9 +11,35 @@ using ShellKind = Shell::Kind;
 using Op = cint::Operator;
 using occ::core::PointCharge;
 
+std::optional<JKPair>
+IntegralEngine::backend_coulomb_exchange(const MolecularOrbitals &mo,
+                                         bool coulomb, bool exchange) const {
+  const auto densities =
+      m_backend ? SpinDensities::from(mo) : std::nullopt;
+  if (!densities)
+    return std::nullopt;
+  // J alone needs only the total density
+  const auto jk =
+      exchange ? m_backend->coulomb_exchange(densities->spin(), coulomb, true,
+                                             two_electron_operator())
+               : m_backend->coulomb_exchange({densities->total()}, true, false,
+                                             two_electron_operator());
+  if (!jk)
+    return std::nullopt;
+  JKPair result;
+  if (coulomb)
+    result.J = densities->both(exchange ? densities->total_coulomb(jk->J)
+                                        : jk->J[0]);
+  if (exchange)
+    result.K = densities->stacked(jk->K);
+  return result;
+}
+
 Mat IntegralEngine::fock_operator(SpinorbitalKind sk,
                                   const MolecularOrbitals &mo,
                                   const Mat &Schwarz) const {
+  if (auto jk = backend_coulomb_exchange(mo, true, true))
+    return jk->J - jk->K;
   constexpr auto R = SpinorbitalKind::Restricted;
   constexpr auto U = SpinorbitalKind::Unrestricted;
   constexpr auto G = SpinorbitalKind::General;
@@ -53,6 +79,8 @@ Mat IntegralEngine::fock_operator(SpinorbitalKind sk,
 
 Mat IntegralEngine::coulomb(SpinorbitalKind sk, const MolecularOrbitals &mo,
                             const Mat &Schwarz) const {
+  if (auto jk = backend_coulomb_exchange(mo, true, false))
+    return std::move(jk->J);
   constexpr auto R = SpinorbitalKind::Restricted;
   constexpr auto U = SpinorbitalKind::Unrestricted;
   constexpr auto G = SpinorbitalKind::General;
@@ -93,6 +121,8 @@ Mat IntegralEngine::coulomb(SpinorbitalKind sk, const MolecularOrbitals &mo,
 JKPair IntegralEngine::coulomb_and_exchange(SpinorbitalKind sk,
                                             const MolecularOrbitals &mo,
                                             const Mat &Schwarz) const {
+  if (auto jk = backend_coulomb_exchange(mo, true, true))
+    return *std::move(jk);
   constexpr auto R = SpinorbitalKind::Restricted;
   constexpr auto U = SpinorbitalKind::Unrestricted;
   constexpr auto G = SpinorbitalKind::General;

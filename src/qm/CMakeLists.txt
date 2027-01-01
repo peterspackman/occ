@@ -15,6 +15,7 @@ add_library(occ_qm_obj
     "${CMAKE_CURRENT_SOURCE_DIR}/initial_guess.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/hf.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/cphf.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/integral_backend.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/integral_engine_2c.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/integral_engine_3c.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/integral_engine_4c.cpp"
@@ -86,6 +87,13 @@ target_include_directories(
 )
 
 target_compile_features(occ_qm PUBLIC cxx_std_20)
+
+if(OCC_USE_EMINT)
+    target_sources(occ_qm_obj PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/emint_backend.cpp")
+    target_compile_definitions(occ_qm_obj PRIVATE OCC_HAVE_EMINT)
+    target_link_libraries(occ_qm_obj PRIVATE emint::ffi)
+    target_link_libraries(occ_qm PUBLIC emint::ffi)
+endif()
 
 # The split RI-J kernels pass vector types between always-inlined helpers, so
 # GCC's note that their ABI differs between targets does not apply.

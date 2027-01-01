@@ -720,6 +720,10 @@ public:
   /**
    * Calculate gradients for specific DFT components
    */
+  Mat3N compute_one_electron_gradient(const MolecularOrbitals &mo) const {
+    return m_hf.compute_one_electron_gradient(mo);
+  }
+
   MatTriple compute_overlap_gradient() const {
     return m_hf.compute_overlap_gradient();
   }

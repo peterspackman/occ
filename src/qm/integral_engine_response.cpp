@@ -204,6 +204,21 @@ IntegralEngine::coulomb_exchange_response(const std::vector<Mat> &D, double jf,
                           D.begin() + std::min(D.size(), start + chunk));
     const int nj = static_cast<int>(
         std::min(part.size(), ncoulomb - std::min(ncoulomb, start)));
+    const bool coulomb = jf != 0.0 && nj > 0, exchange = kf != 0.0;
+    if (m_backend && (coulomb || exchange)) {
+      if (const auto jk = m_backend->coulomb_exchange(
+              part, coulomb, exchange, two_electron_operator())) {
+        for (size_t k = 0; k < part.size(); k++) {
+          Mat g = Mat::Zero(nbf, nbf);
+          if (coulomb && k < static_cast<size_t>(nj))
+            g += 2.0 * jf * jk->J[k];
+          if (exchange)
+            g -= kf * jk->K[k];
+          result.push_back(std::move(g));
+        }
+        continue;
+      }
+    }
     auto G = is_spherical()
                  ? response_kernel<ShellKind::Spherical>(
                        m_env, m_aobasis, m_shellpairs, part, nj, jf, kf,

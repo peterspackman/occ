@@ -28,6 +28,7 @@
 #include <occ/main/occ_surface_cuts.h>
 #include <occ/main/occ_tb.h>
 #include <occ/main/occ_view.h>
+#include <occ/qm/integral_backend.h>
 
 int main(int argc, char *argv[]) {
   occ::timing::start(occ::timing::category::global);
@@ -52,6 +53,16 @@ int main(int argc, char *argv[]) {
   threads_option->default_val(1);
   threads_option->run_callback_for_default();
   threads_option->force_callback();
+
+  app.add_option_function<std::string>(
+         "--integrals",
+         [](const std::string &name) {
+           occ::qm::set_integral_library(
+               occ::qm::integral_library_from_name(name));
+         },
+         "integral library (if occ was built with it): libcint (default), "
+         "emint or emint-gpu")
+      ->option_text("libcint|emint|emint-gpu");
 
   // logging verbosity
   auto *verbosity_option = app.add_flag_function(

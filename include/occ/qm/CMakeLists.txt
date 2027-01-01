@@ -8,6 +8,7 @@ set(OCC_QM_INCLUDE_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/hf.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/hf_fwd.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/initial_guess.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/integral_backend.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/integral_engine.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/integral_engine_df.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/localization.h"

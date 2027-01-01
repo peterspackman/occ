@@ -232,12 +232,6 @@ SemiNumericalExchange::SemiNumericalExchange(const gto::AOBasis &basis,
   for (size_t i = 0; i < m_atoms.size(); i++) {
     m_atom_grids.push_back(m_grid.get_partitioned_atom_grid(i));
   }
-  m_overlap = m_engine.one_electron_operator(qm::IntegralEngine::Op::overlap);
-  m_numerical_overlap = compute_overlap_matrix();
-  fmt::print("Max error |Sn - S|: {:12.8f}\n",
-             (m_numerical_overlap - m_overlap).array().cwiseAbs().maxCoeff());
-  m_overlap_projector = m_numerical_overlap.ldlt().solve(m_overlap);
-
   // Initialize ESP evaluator (will be populated with shell pairs when used)
   m_esp_evaluator = std::make_unique<occ::ints::ESPEvaluator<double>>(
       occ::ints::boys().table());
@@ -252,6 +246,43 @@ SemiNumericalExchange::SemiNumericalExchange(const gto::AOBasis &basis,
                  m_screening_extents.minCoeff(),
                  m_screening_extents.maxCoeff(),
                  m_screening_extents.mean());
+}
+
+void SemiNumericalExchange::ensure_overlap_fit() const {
+  std::call_once(m_overlap_fit_once, [this] {
+    const Mat S =
+        m_engine.one_electron_operator(qm::IntegralEngine::Op::overlap);
+    m_numerical_overlap = compute_overlap_matrix();
+    fmt::print("Max error |Sn - S|: {:12.8f}\n",
+               (m_numerical_overlap - S).array().cwiseAbs().maxCoeff());
+    m_overlap_projector = m_numerical_overlap.ldlt().solve(S);
+  });
+}
+
+std::optional<MatList>
+SemiNumericalExchange::backend_exchange(const MatList &P, double omega) const {
+  const auto *backend = m_engine.backend();
+  if (!backend || !m_use_esp)
+    return std::nullopt;
+  occ::timing::start(occ::timing::category::cosx);
+  const auto &grid = grid_batches();
+  auto K = backend->seminumerical_exchange(grid.points, grid.weights, P,
+                                           {omega, m_settings.f_threshold});
+  occ::timing::stop(occ::timing::category::cosx);
+  return K;
+}
+
+std::optional<Mat>
+SemiNumericalExchange::backend_exchange(const qm::MolecularOrbitals &mo,
+                                        double omega) const {
+  if (!m_engine.backend())
+    return std::nullopt;
+  const auto densities = SpinDensities::from(mo);
+  const auto K =
+      densities ? backend_exchange(densities->spin(), omega) : std::nullopt;
+  if (!K)
+    return std::nullopt;
+  return densities->stacked(*K);
 }
 
 void SemiNumericalExchange::set_settings(const Settings &settings) {
@@ -482,6 +513,8 @@ void SemiNumericalExchange::prepare_screening() const {
 Mat SemiNumericalExchange::compute_K(const qm::MolecularOrbitals &mo,
                                      double precision, const Mat &Schwarz,
                                      double omega) const {
+  if (auto K = backend_exchange(mo, omega))
+    return *std::move(K);
   // Range separation is only wired through the ESP integral path. The legacy
   // (non-ESP) path computes full-Coulomb integrals only, so honour the request
   // by failing fast rather than silently returning the wrong operator.
@@ -491,6 +524,7 @@ Mat SemiNumericalExchange::compute_K(const qm::MolecularOrbitals &mo,
         "set_use_esp(true)");
   }
 
+  ensure_overlap_fit();
   occ::timing::start(occ::timing::category::cosx);
 
   Mat K;
@@ -986,6 +1020,11 @@ SemiNumericalExchange::compute_K_response(const std::vector<Mat> &D,
                                           double omega) const {
   if (!m_use_esp)
     throw std::runtime_error("COSX response exchange requires ESP mode");
+  if (!D.empty()) {
+    if (auto K = backend_exchange(D, omega))
+      return *std::move(K);
+  }
+  ensure_overlap_fit();
   occ::timing::start(occ::timing::category::cosx);
   std::vector<Mat> D2q;
   D2q.reserve(D.size());
@@ -1007,6 +1046,12 @@ Mat SemiNumericalExchange::compute_K_range_separated(
         "COSX fused range-separated exchange requires ESP mode");
   }
 
+  if (auto K = backend_exchange(mo, 0.0)) {
+    if (const auto K_lr = backend_exchange(mo, omega))
+      return (alpha + beta) * *K - beta * *K_lr;
+  }
+
+  ensure_overlap_fit();
   occ::timing::start(occ::timing::category::cosx);
 
   prepare_screening();

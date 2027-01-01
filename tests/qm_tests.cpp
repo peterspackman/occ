@@ -2518,8 +2518,12 @@ std::vector<occ::core::Atom> methyl() {
 
 std::unique_ptr<occ::qm::IntegralEngineDF>
 df_store_engine(const DFStoreCase &c, DFPolicy p, size_t limit = 0) {
+  // these tests are of the built-in store, which other libraries do not fill
+  const auto library = occ::qm::integral_library();
+  occ::qm::set_integral_library(occ::qm::IntegralLibrary::Libcint);
   auto df = std::make_unique<occ::qm::IntegralEngineDF>(
       c.atoms, c.basis.shells(), c.aux.shells());
+  occ::qm::set_integral_library(library);
   df->set_integral_policy(p);
   if (limit)
     df->set_integral_store_memory_limit(limit);
