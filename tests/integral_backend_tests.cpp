@@ -206,6 +206,19 @@ TEST_CASE("Integral backends agree with the built-in kernels",
          reference.exchange_derivative_fock(mo), 1e-7);
     same("dK C", other.exchange_derivative_fock_occ(mo),
          reference.exchange_derivative_fock_occ(mo), 1e-7);
+    if (mo.kind == R) {
+      const Mat C = mo.Cocc;
+      MatList X;
+      for (const auto &d : perturbed(mo, basis.nbf()))
+        X.push_back(d * C);
+      for (auto policy : {IntegralEngineDF::Direct, IntegralEngineDF::Stored}) {
+        other.set_integral_policy(policy);
+        same("K response", other.exchange_response(C, X),
+             reference.exchange_response(C, X), 1e-7);
+        same("K C response", other.exchange_response_occ(C, X),
+             reference.exchange_response_occ(C, X), 1e-7);
+      }
+    }
     same("K gradient", other.exchange_gradient(mo),
          reference.exchange_gradient(mo), 1e-8);
     if (omega == 0.0) {

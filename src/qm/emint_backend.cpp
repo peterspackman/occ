@@ -6,6 +6,7 @@
 #include <limits>
 #include <mutex>
 #include <occ/core/constants.h>
+#include <occ/core/log.h>
 #include <occ/core/parallel.h>
 #include <stdexcept>
 
@@ -229,6 +230,38 @@ public:
     return dj.unpack();
   }
 
+  std::optional<MatList> exchange_response(const Mat &C, const MatList &X,
+                                           bool on_orbitals,
+                                           const Options &o) const override {
+    const Eigen::Index n = C.cols(), width = on_orbitals ? n : C.rows();
+    Mat x(m_nbf, n * X.size()), k(m_nbf, width * X.size());
+    for (size_t i = 0; i < X.size(); i++)
+      x.middleCols(i * n, n) = X[i];
+    on_cpu("fitted K response", o, [&](const EmintEngine *engine) {
+      return emint_ri_k_response(engine, m_ao.get(), m_aux.get(), C.data(), n,
+                                 X.size(), x.data(), on_orbitals, op,
+                                 o.op.omega, o.op.precision, o.metric_ridge,
+                                 k.data());
+    });
+    MatList result;
+    for (size_t i = 0; i < X.size(); i++)
+      result.push_back(k.middleCols(i * width, width));
+    return result;
+  }
+
+  std::optional<Mat3N> exchange_gradient(const MatList &C, double c_k,
+                                         const Options &o) const override {
+    const Orbitals c(C);
+    Mat3N g(3, m_natoms);
+    on_cpu("fitted K gradient", o, [&](const EmintEngine *engine) {
+      return emint_grad_ri_k(engine, m_ao.get(), m_aux.get(), C.size(),
+                             c.data.data(), c.count.data(), c_k, m_natoms, op,
+                             o.op.omega, o.op.precision, o.metric_ridge,
+                             g.data());
+    });
+    return g;
+  }
+
   std::optional<Mat> exchange_hessian(const MatList &C, double c_k,
                                       const Options &o) const override {
     const Orbitals c(C);
@@ -259,29 +292,42 @@ private:
       return cpu_call;
   }
 
-  template <typename F, typename C, typename G>
-  void run(const char *what, const Options &o, F &&call, C cpu_call,
-           G gpu_call) const {
-    int32_t mode = EMINT_DF_AUTO;
-    size_t bytes = o.max_store_bytes;
-    if (o.store == Options::Store::Direct)
-      mode = EMINT_DF_DIRECT;
-    if (o.store == Options::Store::Stored) {
-      mode = EMINT_DF_STORED;
-      bytes = std::numeric_limits<size_t>::max();
+  static int32_t mode(const Options &o) {
+    switch (o.store) {
+    case Options::Store::Direct:
+      return EMINT_DF_DIRECT;
+    case Options::Store::Stored:
+      return EMINT_DF_STORED;
+    default:
+      return EMINT_DF_AUTO;
     }
-    if (m_gpu) {
-      Gpu gpu;
-      // the limit is for main memory
-      check(emint_gpu_engine_set_df_mode(gpu, mode, 0), what);
-      check(call(static_cast<EmintGpuEngine *>(gpu), cpu_call, gpu_call), what);
-      return;
-    }
+  }
+
+  template <typename F>
+  static void on_cpu(const char *what, const Options &o, F &&call) {
+    const size_t bytes = o.store == Options::Store::Stored
+                             ? std::numeric_limits<size_t>::max()
+                             : o.max_store_bytes;
     // the mode belongs to the engine, which all fitted bases share
     std::lock_guard lock(s_mode);
     const auto engine = cpu();
-    check(emint_engine_set_df_mode(engine.get(), mode, bytes), what);
-    check(call(engine.get(), cpu_call, gpu_call), what);
+    check(emint_engine_set_df_mode(engine.get(), mode(o), bytes), what);
+    check(call(engine.get()), what);
+  }
+
+  template <typename F, typename C, typename G>
+  void run(const char *what, const Options &o, F &&call, C cpu_call,
+           G gpu_call) const {
+    if (m_gpu) {
+      Gpu gpu;
+      // the limit is for main memory
+      check(emint_gpu_engine_set_df_mode(gpu, mode(o), 0), what);
+      check(call(static_cast<EmintGpuEngine *>(gpu), cpu_call, gpu_call), what);
+    } else {
+      on_cpu(what, o, [&](const EmintEngine *engine) {
+        return call(engine, cpu_call, gpu_call);
+      });
+    }
   }
 
   inline static std::mutex s_mode;
@@ -537,6 +583,18 @@ private:
 } // namespace
 
 void require_gpu() { Gpu gpu; }
+
+std::optional<core::SymmetricEigenResult> gpu_eigh(const Mat &A) {
+  const Eigen::Index n = A.rows();
+  core::SymmetricEigenResult result{Vec(n), Mat(n, n)};
+  Gpu gpu;
+  if (emint_gpu_dsyevd(gpu, n, A.data(), result.eigenvalues.data(),
+                       result.eigenvectors.data()) != 0) {
+    occ::log::warn("GPU eigensolver failed; using the CPU");
+    return std::nullopt;
+  }
+  return result;
+}
 
 std::unique_ptr<IntegralBackend> make_backend(const gto::AOBasis &basis,
                                               bool gpu) {

@@ -493,6 +493,12 @@ IntegralEngineDF::exchange_derivative_fock(const MolecularOrbitals &mo) {
 std::vector<Mat> IntegralEngineDF::exchange_response(const Mat &C,
                                                      const std::vector<Mat> &Cx) {
   occ::timing::start(occ::timing::category::df);
+  if (auto K = fitted() && !Cx.empty()
+                   ? fitted()->exchange_response(C, Cx, false, fitted_options())
+                   : std::nullopt) {
+    occ::timing::stop(occ::timing::category::df);
+    return *std::move(K);
+  }
   auto K = m_ao_engine.is_spherical()
                ? rik_response_impl<ShellKind::Spherical>(m_ao_engine, C, Cx,
                                                          V_LLt)
@@ -506,6 +512,12 @@ std::vector<Mat>
 IntegralEngineDF::exchange_response_occ(const Mat &C,
                                         const std::vector<Mat> &Cx) {
   occ::timing::start(occ::timing::category::df);
+  if (auto K = fitted() && !Cx.empty()
+                   ? fitted()->exchange_response(C, Cx, true, fitted_options())
+                   : std::nullopt) {
+    occ::timing::stop(occ::timing::category::df);
+    return *std::move(K);
+  }
   auto K = m_ao_engine.is_spherical()
                ? rik_response_occ_impl<ShellKind::Spherical>(m_ao_engine, C,
                                                              Cx, V_LLt)

@@ -3,6 +3,7 @@
 #include <occ/core/eigh.h>
 #include <occ/core/log.h>
 #include <occ/core/parallel.h>
+#include <shared_mutex>
 #include <stdexcept>
 #include <vector>
 
@@ -77,12 +78,38 @@ SymmetricEigenResult lapack_eigh(Eigen::Ref<const Mat> A) {
 
 } // namespace
 
+namespace {
+struct Registered {
+  std::shared_mutex mutex;
+  Eigensolver solver;
+  Eigen::Index min_size{0};
+};
+Registered &registered() {
+  static Registered r;
+  return r;
+}
+} // namespace
+
+void set_eigensolver(Eigensolver solver, Eigen::Index min_size) {
+  auto &r = registered();
+  std::unique_lock lock(r.mutex);
+  r.solver = std::move(solver);
+  r.min_size = min_size;
+}
+
 SymmetricEigenResult eigh(Eigen::Ref<const Mat> A) {
   if (A.rows() != A.cols())
     throw std::invalid_argument(fmt::format(
         "eigh: matrix is {}x{}, not square", A.rows(), A.cols()));
   if (A.rows() == 0)
     return {Vec(0), Mat(0, 0)};
+  {
+    auto &r = registered();
+    std::shared_lock lock(r.mutex);
+    if (r.solver && A.rows() >= r.min_size)
+      if (auto result = r.solver(A))
+        return *std::move(result);
+  }
 #ifdef OCC_HAVE_LAPACK
   return lapack_eigh(A);
 #else

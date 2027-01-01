@@ -67,6 +67,13 @@ public:
                                           const Options &) const {
     return std::nullopt;
   }
+  /// K[P] of the response densities P = X C^T + C X^T of occupied orbitals C,
+  /// for each X; or, `on_orbitals`, K[P] C.
+  virtual std::optional<MatList>
+  exchange_response(const Mat &C, const MatList &X, bool on_orbitals,
+                    const Options &) const {
+    return std::nullopt;
+  }
   /// Derivatives of 1/2 (P|P) and, for orbitals, of
   /// c_k sum_s tr(P_s K[P_s]), P_s = C_s C_s^T, at fixed P. The derivative
   /// matrices are dJ[P]/dR and dK[C C^T]/dR for each nuclear coordinate.
@@ -80,6 +87,10 @@ public:
   }
   virtual std::optional<MatList> coulomb_derivatives(const Mat &P,
                                                      const Options &) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat3N> exchange_gradient(const MatList &C, double c_k,
+                                                 const Options &) const {
     return std::nullopt;
   }
   virtual std::optional<Mat> exchange_hessian(const MatList &C, double c_k,

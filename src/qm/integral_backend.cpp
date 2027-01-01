@@ -81,12 +81,23 @@ void require_available(IntegralLibrary library) {
 #endif
 }
 
+/// What goes with a library besides its integrals.
+void install(IntegralLibrary library) {
+  require_available(library);
+#ifdef OCC_HAVE_EMINT
+  if (library == IntegralLibrary::EmintGPU)
+    core::set_eigensolver(emint::gpu_eigh, emint::gpu_eigh_min_size);
+  else
+    core::set_eigensolver({});
+#endif
+}
+
 std::atomic<IntegralLibrary> &current_library() {
   static std::atomic<IntegralLibrary> library = [] {
     const char *name = std::getenv("OCC_INTEGRALS");
     const auto initial = name && *name ? integral_library_from_name(name)
                                        : IntegralLibrary::Libcint;
-    require_available(initial);
+    install(initial);
     return initial;
   }();
   return library;
@@ -97,8 +108,9 @@ std::atomic<IntegralLibrary> &current_library() {
 IntegralLibrary integral_library() { return current_library(); }
 
 void set_integral_library(IntegralLibrary library) {
-  require_available(library);
-  current_library() = library;
+  auto &current = current_library();
+  install(library);
+  current = library;
 }
 
 std::unique_ptr<IntegralBackend>

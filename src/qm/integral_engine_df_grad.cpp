@@ -503,6 +503,14 @@ Mat3N IntegralEngineDF::exchange_gradient(const MolecularOrbitals &mo) {
   // With omega set, the 3-centre integrals, their derivatives and the metric
   // are all for erf(omega r)/r, so the same expression applies.
   occ::timing::start(occ::timing::category::df);
+  if (fitted() && mo.kind != SpinorbitalKind::General) {
+    const auto C = SpinDensities::occupied(mo);
+    if (auto g = fitted()->exchange_gradient(C, C.size() == 1 ? 1.0 : 0.5,
+                                             fitted_options())) {
+      occ::timing::stop(occ::timing::category::df);
+      return *std::move(g);
+    }
+  }
   auto run = [&](const Mat &C) {
     return m_ao_engine.is_spherical()
                ? exchange_gradient_spin<ShellKind::Spherical>(
