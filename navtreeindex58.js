@@ -1,5 +1,6 @@
 var NAVTREEINDEX58 =
 {
+"structocc_1_1elastic__fit_1_1MonkhorstPack.html#a335ece164df2ae85f7f7c158ee97a044":[7,0,2,13,6,0],
 "structocc_1_1elastic__fit_1_1MonkhorstPack.html#a3ba857d2b09932f65ab56bd3dc80284e":[5,0,2,17,6,9],
 "structocc_1_1elastic__fit_1_1MonkhorstPack.html#a3ba857d2b09932f65ab56bd3dc80284e":[7,0,2,13,6,9],
 "structocc_1_1elastic__fit_1_1MonkhorstPack.html#a5ceeb7875ca795a738829ae1533bd111":[5,0,2,17,6,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX58 =
 "structocc_1_1gto_1_1GTOValues.html#a13d88d741a57c1f639681c1117f3b1aa":[7,0,2,15,1,5],
 "structocc_1_1gto_1_1GTOValues.html#a1416abfdbe621a813b51dbb40159c3aa":[5,0,2,20,2,7],
 "structocc_1_1gto_1_1GTOValues.html#a1416abfdbe621a813b51dbb40159c3aa":[7,0,2,15,1,7],
-"structocc_1_1gto_1_1GTOValues.html#a1c93a136722ef5aa987078066588f7d3":[5,0,2,20,2,4],
-"structocc_1_1gto_1_1GTOValues.html#a1c93a136722ef5aa987078066588f7d3":[7,0,2,15,1,4]
+"structocc_1_1gto_1_1GTOValues.html#a1c93a136722ef5aa987078066588f7d3":[5,0,2,20,2,4]
 };

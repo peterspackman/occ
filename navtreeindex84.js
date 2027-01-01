@@ -1,5 +1,6 @@
 var NAVTREEINDEX84 =
 {
+"structocc_1_1xtb_1_1EwaldGammaData.html#ac85f2c51610741f74c906fdb701852df":[7,0,2,12,22,8],
 "structocc_1_1xtb_1_1EwaldGammaData.html#ad1daf989a4bdd7af802459fedae11a61":[5,0,2,16,22,4],
 "structocc_1_1xtb_1_1EwaldGammaData.html#ad1daf989a4bdd7af802459fedae11a61":[7,0,2,12,22,4],
 "structocc_1_1xtb_1_1EwaldGammaData.html#af91f840fd99c1aac4abf5d5ebcdaeec8":[5,0,2,16,22,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX84 =
 "structocc_1_1xtb_1_1ShellTable.html#afd91b7a9cd2723bbf81d06ed9645a7a8":[7,0,2,12,7,0],
 "structocc_1_1xtb_1_1StoNgFit.html":[5,0,2,16,33],
 "structocc_1_1xtb_1_1StoNgFit.html":[7,0,2,12,33],
-"structocc_1_1xtb_1_1StoNgFit.html#a0f83d944b82b611f5e1581cf072a7573":[5,0,2,16,33,0],
-"structocc_1_1xtb_1_1StoNgFit.html#a0f83d944b82b611f5e1581cf072a7573":[7,0,2,12,33,0]
+"structocc_1_1xtb_1_1StoNgFit.html#a0f83d944b82b611f5e1581cf072a7573":[5,0,2,16,33,0]
 };

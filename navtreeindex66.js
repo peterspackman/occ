@@ -1,5 +1,6 @@
 var NAVTREEINDEX66 =
 {
+"structocc_1_1isosurface_1_1OrbitalIndex.html":[7,0,2,18,22],
 "structocc_1_1isosurface_1_1OrbitalIndex.html#a2c76c9137006af4cd1964d0186827944":[5,0,2,23,24,1],
 "structocc_1_1isosurface_1_1OrbitalIndex.html#a2c76c9137006af4cd1964d0186827944":[7,0,2,18,22,1],
 "structocc_1_1isosurface_1_1OrbitalIndex.html#a44ae53dc7fe070f2b3501f8b23691bc2":[5,0,2,23,24,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX66 =
 "structocc_1_1isosurface_1_1Wavefunction.html#ac8c58f857497fa46557d6812aec31346":[7,0,2,18,34,59],
 "structocc_1_1isosurface_1_1Wavefunction.html#accd795481115e410d038f02030905adf":[5,0,2,23,36,31],
 "structocc_1_1isosurface_1_1Wavefunction.html#accd795481115e410d038f02030905adf":[7,0,2,18,34,31],
-"structocc_1_1isosurface_1_1Wavefunction.html#acd967e4564012f817046f9a9c08e6bf0":[5,0,2,23,36,13],
-"structocc_1_1isosurface_1_1Wavefunction.html#acd967e4564012f817046f9a9c08e6bf0":[7,0,2,18,34,13]
+"structocc_1_1isosurface_1_1Wavefunction.html#acd967e4564012f817046f9a9c08e6bf0":[5,0,2,23,36,13]
 };

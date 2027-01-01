@@ -1,5 +1,6 @@
 var NAVTREEINDEX52 =
 {
+"structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a6b51518e57c1eb49d81a96f2ca7c10a5":[7,0,2,7,1,0,0,8],
 "structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a74c5389c3f5b14349c2c518bb4fed04f":[5,0,2,11,1,0,0,5],
 "structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a74c5389c3f5b14349c2c518bb4fed04f":[7,0,2,7,1,0,0,5],
 "structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a95fb5fdb34c777019ec6d1665ae56e9e":[5,0,2,11,1,0,0,7],
@@ -248,6 +249,5 @@ var NAVTREEINDEX52 =
 "structocc_1_1dma_1_1Mult.html#a2f94b0491ec80eece583d245c1a374b5":[7,0,2,10,8,167],
 "structocc_1_1dma_1_1Mult.html#a2f9999b508d10ed51bb4f9e7e5d76bad":[5,0,2,14,8,226],
 "structocc_1_1dma_1_1Mult.html#a2f9999b508d10ed51bb4f9e7e5d76bad":[7,0,2,10,8,226],
-"structocc_1_1dma_1_1Mult.html#a2fccc78622e8047c0b47e2f791f4b544":[5,0,2,14,8,98],
-"structocc_1_1dma_1_1Mult.html#a2fccc78622e8047c0b47e2f791f4b544":[7,0,2,10,8,98]
+"structocc_1_1dma_1_1Mult.html#a2fccc78622e8047c0b47e2f791f4b544":[5,0,2,14,8,98]
 };

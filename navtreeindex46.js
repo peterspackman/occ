@@ -1,5 +1,6 @@
 var NAVTREEINDEX46 =
 {
+"occ__lua_8h.html":[8,0,1,0,15,13],
 "occ__mainpage_8h.html":[8,0,0,0],
 "occ__pair_8h.html":[8,0,1,0,15,14],
 "occ__ropt_8h.html":[8,0,1,0,15,15],
@@ -248,6 +249,5 @@ var NAVTREEINDEX46 =
 "structocc_1_1cg_1_1DimerResult.html#af54275be3887d1ccd87175a278cbfed9":[7,0,2,0,12,1],
 "structocc_1_1cg_1_1DimerResult.html#af7bbee2d6f2afe13bc1fb107850500e8":[5,0,2,0,13,0],
 "structocc_1_1cg_1_1DimerResult.html#af7bbee2d6f2afe13bc1fb107850500e8":[7,0,2,0,12,0],
-"structocc_1_1cg_1_1DimerSolventTerm.html":[5,0,2,0,11],
-"structocc_1_1cg_1_1DimerSolventTerm.html":[7,0,2,0,10]
+"structocc_1_1cg_1_1DimerSolventTerm.html":[5,0,2,0,11]
 };

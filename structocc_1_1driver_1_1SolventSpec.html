@@ -112,7 +112,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a3b92e2731c9930bc815c4f5401c7df0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The single component name; throws for a mixture.  <br /></td></tr>
 <tr class="memitem:a4a3e74765ee305d04e8c00e782f98da9" id="r_a4a3e74765ee305d04e8c00e782f98da9"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a3e74765ee305d04e8c00e782f98da9">to_string</a> () const</td></tr>
 <tr class="memitem:a9c8ba7071f9aad9d2e7067a49ea98c9e" id="r_a9c8ba7071f9aad9d2e7067a49ea98c9e"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c8ba7071f9aad9d2e7067a49ea98c9e">filename_tag</a> () const</td></tr>
-<tr class="memdesc:a9c8ba7071f9aad9d2e7067a49ea98c9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Filesystem-safe label for output filenames: <span class="tt">water</span>, or <span class="tt">water0.75-ethanol0.25</span> for a mixture.  <br /></td></tr>
+<tr class="memdesc:a9c8ba7071f9aad9d2e7067a49ea98c9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Filesystem-safe label for output filenames: <span class="tt">water</span>, <span class="tt">1_4-dioxane</span>, or <span class="tt">water0.75-ethanol0.25</span> for a mixture.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -152,7 +152,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Filesystem-safe label for output filenames: <span class="tt">water</span>, or <span class="tt">water0.75-ethanol0.25</span> for a mixture. </p>
+<p>Filesystem-safe label for output filenames: <span class="tt">water</span>, <span class="tt">1_4-dioxane</span>, or <span class="tt">water0.75-ethanol0.25</span> for a mixture. </p>
 <p>Colons and commas are not portable in filenames. </p>
 
 </div>
@@ -206,7 +206,7 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p><span class="tt">water</span> or <span class="tt">water:0.7,ethanol:0.3</span>. </p>
-<p>Fractions are normalised; omitting them for a multi-component spec is an error. </p>
+<p>Fractions are normalised; omitting them for a multi-component spec is an error. Names may contain commas: <span class="tt">1,4-dioxane</span>, <span class="tt">1,4-dioxane:0.3,water:0.7</span>. </p>
 
 </div>
 </div>

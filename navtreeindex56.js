@@ -1,5 +1,6 @@
 var NAVTREEINDEX56 =
 {
+"structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html":[7,0,2,11,26,0],
 "structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html#a05fa3d620ae16b02509a78128b79d3b7":[5,0,2,15,27,0,7],
 "structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html#a05fa3d620ae16b02509a78128b79d3b7":[7,0,2,11,26,0,7],
 "structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html#a0c767a70d6dc2325805a3a9911a62efd":[5,0,2,15,27,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX56 =
 "structocc_1_1driver_1_1Wavefunction.html#a2b4175573369c8e98696a18796e214e3":[7,0,2,11,31,11],
 "structocc_1_1driver_1_1Wavefunction.html#a2ee57edb4a1cd3640c1ab22bea6efa87":[5,0,2,15,32,67],
 "structocc_1_1driver_1_1Wavefunction.html#a2ee57edb4a1cd3640c1ab22bea6efa87":[7,0,2,11,31,67],
-"structocc_1_1driver_1_1Wavefunction.html#a3adceb03c27c7d8ef4538239b30e32f7":[5,0,2,15,32,10],
-"structocc_1_1driver_1_1Wavefunction.html#a3adceb03c27c7d8ef4538239b30e32f7":[7,0,2,11,31,10]
+"structocc_1_1driver_1_1Wavefunction.html#a3adceb03c27c7d8ef4538239b30e32f7":[5,0,2,15,32,10]
 };

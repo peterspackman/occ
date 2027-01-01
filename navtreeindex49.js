@@ -1,5 +1,6 @@
 var NAVTREEINDEX49 =
 {
+"structocc_1_1crystal_1_1AsymmetricUnit.html#a0974d9e5f645c80c1d544f0b3b080cb7":[7,0,2,5,0,8],
 "structocc_1_1crystal_1_1AsymmetricUnit.html#a18f8c4c71c41153be89d8cffebc7fd7b":[5,0,2,9,2,14],
 "structocc_1_1crystal_1_1AsymmetricUnit.html#a18f8c4c71c41153be89d8cffebc7fd7b":[7,0,2,5,0,14],
 "structocc_1_1crystal_1_1AsymmetricUnit.html#a21de815a002b91f6862934391ff0bae5":[5,0,2,9,2,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX49 =
 "structocc_1_1crystal_1_1SubgroupTransform.html#a151247c7a8edffdb6bbeb9cba4090024":[7,0,2,5,25,1],
 "structocc_1_1crystal_1_1SubgroupTransform.html#a4047e8c0c9659d2d8bcdaa623669d4d4":[5,0,2,9,27,4],
 "structocc_1_1crystal_1_1SubgroupTransform.html#a4047e8c0c9659d2d8bcdaa623669d4d4":[7,0,2,5,25,4],
-"structocc_1_1crystal_1_1SubgroupTransform.html#aa2060149aff484a08bb87079dfde9a2e":[5,0,2,9,27,3],
-"structocc_1_1crystal_1_1SubgroupTransform.html#aa2060149aff484a08bb87079dfde9a2e":[7,0,2,5,25,3]
+"structocc_1_1crystal_1_1SubgroupTransform.html#aa2060149aff484a08bb87079dfde9a2e":[5,0,2,9,27,3]
 };

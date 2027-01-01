@@ -1,5 +1,6 @@
 var NAVTREEINDEX60 =
 {
+"structocc_1_1interaction_1_1CEParameterizedModel.html#a29735892afe0896c7514f34e9804c387":[7,0,2,16,15,5],
 "structocc_1_1interaction_1_1CEParameterizedModel.html#a44d7e9c5334e1eaaaf9764a1378299f3":[5,0,2,21,15,2],
 "structocc_1_1interaction_1_1CEParameterizedModel.html#a44d7e9c5334e1eaaaf9764a1378299f3":[7,0,2,16,15,2],
 "structocc_1_1interaction_1_1CEParameterizedModel.html#a6c00ff6f5fb25f84a0fe9affbf0c08aa":[5,0,2,21,15,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX60 =
 "structocc_1_1interaction_1_1Wavefunction.html#ae0e86b57bfc8db325210a2b3df6add26":[7,0,2,16,25,56],
 "structocc_1_1interaction_1_1Wavefunction.html#ae35e51e1af138bb7ddcea5091abb6b50":[5,0,2,21,25,21],
 "structocc_1_1interaction_1_1Wavefunction.html#ae35e51e1af138bb7ddcea5091abb6b50":[7,0,2,16,25,21],
-"structocc_1_1interaction_1_1Wavefunction.html#aef9f81811cece20ad92bbd43fba23eba":[5,0,2,21,25,68],
-"structocc_1_1interaction_1_1Wavefunction.html#aef9f81811cece20ad92bbd43fba23eba":[7,0,2,16,25,68]
+"structocc_1_1interaction_1_1Wavefunction.html#aef9f81811cece20ad92bbd43fba23eba":[5,0,2,21,25,68]
 };

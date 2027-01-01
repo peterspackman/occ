@@ -1,5 +1,6 @@
 var NAVTREEINDEX50 =
 {
+"structocc_1_1crystal_1_1SubgroupTransform.html#aa2060149aff484a08bb87079dfde9a2e":[7,0,2,5,25,3],
 "structocc_1_1crystal_1_1SubgroupTransform.html#ac22709dffeaf18341eee08506991c332":[5,0,2,9,27,0],
 "structocc_1_1crystal_1_1SubgroupTransform.html#ac22709dffeaf18341eee08506991c332":[7,0,2,5,25,0],
 "structocc_1_1crystal_1_1SubgroupTransform.html#aeb023d834c9015befef769a2c64b90ec":[5,0,2,9,27,5],
@@ -248,6 +249,5 @@ var NAVTREEINDEX50 =
 "structocc_1_1descriptors_1_1RinseParams.html#aea640ffd037a2f186e70a968d7b81020":[7,0,2,6,13,11],
 "structocc_1_1descriptors_1_1RinseParams.html#af7d6cacfc1a959cee0fc7cde30e158d5":[5,0,2,10,14,5],
 "structocc_1_1descriptors_1_1RinseParams.html#af7d6cacfc1a959cee0fc7cde30e158d5":[7,0,2,6,13,5],
-"structocc_1_1descriptors_1_1RinseParams.html#afa52d130a27dff3d08a60308d5b56afa":[5,0,2,10,14,7],
-"structocc_1_1descriptors_1_1RinseParams.html#afa52d130a27dff3d08a60308d5b56afa":[7,0,2,6,13,7]
+"structocc_1_1descriptors_1_1RinseParams.html#afa52d130a27dff3d08a60308d5b56afa":[5,0,2,10,14,7]
 };

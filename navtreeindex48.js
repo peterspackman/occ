@@ -1,5 +1,6 @@
 var NAVTREEINDEX48 =
 {
+"structocc_1_1core_1_1GenSqrtInvResult.html#aceb2f5f77d2f8889d03e1b1e0eb85b33":[7,0,2,1,15,3],
 "structocc_1_1core_1_1KalmanEstimator.html":[5,0,2,1,20],
 "structocc_1_1core_1_1KalmanEstimator.html":[7,0,2,1,18],
 "structocc_1_1core_1_1KalmanEstimator.html#a1374aaf509b1d2fd1b00e9b21895d361":[5,0,2,1,20,11],
@@ -248,6 +249,5 @@ var NAVTREEINDEX48 =
 "structocc_1_1crystal_1_1AsymmetricUnit.html":[7,0,2,5,0],
 "structocc_1_1crystal_1_1AsymmetricUnit.html#a016c61ec1684c8b9f147f28b3bc8cf66":[5,0,2,9,2,12],
 "structocc_1_1crystal_1_1AsymmetricUnit.html#a016c61ec1684c8b9f147f28b3bc8cf66":[7,0,2,5,0,12],
-"structocc_1_1crystal_1_1AsymmetricUnit.html#a0974d9e5f645c80c1d544f0b3b080cb7":[5,0,2,9,2,8],
-"structocc_1_1crystal_1_1AsymmetricUnit.html#a0974d9e5f645c80c1d544f0b3b080cb7":[7,0,2,5,0,8]
+"structocc_1_1crystal_1_1AsymmetricUnit.html#a0974d9e5f645c80c1d544f0b3b080cb7":[5,0,2,9,2,8]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX72 =
 {
+"structocc_1_1mults_1_1EwaldParams.html#aa9fa9c5ca5c42ea59aba6416831e099a":[7,0,2,20,39,0],
 "structocc_1_1mults_1_1EwaldParams.html#ab6e1c418af31382d6c1db965864749ef":[5,0,2,25,42,2],
 "structocc_1_1mults_1_1EwaldParams.html#ab6e1c418af31382d6c1db965864749ef":[7,0,2,20,39,2],
 "structocc_1_1mults_1_1EwaldResult.html":[5,0,2,25,44],
@@ -248,6 +249,5 @@ var NAVTREEINDEX72 =
 "structocc_1_1mults_1_1OrientSite.html#a4793f23d38e331fcea2e9a955d3ab2ba":[7,0,2,20,57,2],
 "structocc_1_1mults_1_1OrientSite.html#ae93c1e1f6a39e3ee3f37a04396d836f1":[5,0,2,25,60,0],
 "structocc_1_1mults_1_1OrientSite.html#ae93c1e1f6a39e3ee3f37a04396d836f1":[7,0,2,20,57,0],
-"structocc_1_1mults_1_1PairEnergyDebug.html":[5,0,2,25,21],
-"structocc_1_1mults_1_1PairEnergyDebug.html":[7,0,2,20,18]
+"structocc_1_1mults_1_1PairEnergyDebug.html":[5,0,2,25,21]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX70 =
 {
+"structocc_1_1main_1_1Wavefunction.html#a8ab310ef1bbe8a13512d38d2419a11d0":[7,0,2,19,26,19],
 "structocc_1_1main_1_1Wavefunction.html#a8daf27a97832b5c52c0a0585bdb422df":[5,0,2,24,27,23],
 "structocc_1_1main_1_1Wavefunction.html#a8daf27a97832b5c52c0a0585bdb422df":[7,0,2,19,26,23],
 "structocc_1_1main_1_1Wavefunction.html#a9001d6c21cef7d1b62976cab5c69a4cf":[5,0,2,24,27,47],
@@ -248,6 +249,5 @@ var NAVTREEINDEX70 =
 "structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#a6ad181e61d36505e52f7422b19962f5c":[7,0,2,20,17,1],
 "structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#a7843e224fbfa722b108ae1535bd4febf":[5,0,2,25,20,4],
 "structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#a7843e224fbfa722b108ae1535bd4febf":[7,0,2,20,17,4],
-"structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#aa7ceaeda7865ba9ccdf8ca6f7e5e6ca2":[5,0,2,25,20,0],
-"structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#aa7ceaeda7865ba9ccdf8ca6f7e5e6ca2":[7,0,2,20,17,0]
+"structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#aa7ceaeda7865ba9ccdf8ca6f7e5e6ca2":[5,0,2,25,20,0]
 };

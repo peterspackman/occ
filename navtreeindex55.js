@@ -1,5 +1,6 @@
 var NAVTREEINDEX55 =
 {
+"structocc_1_1driver_1_1CGSolvationSettings.html#a4a4d9e66b9d96c52eb2ab31d3307367d":[7,0,2,11,7,3],
 "structocc_1_1driver_1_1CGSolvationSettings.html#a80ef95eb8a7ffa3a36fe2da15c2a5999":[5,0,2,15,8,4],
 "structocc_1_1driver_1_1CGSolvationSettings.html#a80ef95eb8a7ffa3a36fe2da15c2a5999":[7,0,2,11,7,4],
 "structocc_1_1driver_1_1CGSolvationSettings.html#a92057e7b902164fcc82ea5e5f1419239":[5,0,2,15,8,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX55 =
 "structocc_1_1driver_1_1DMAConfig.html#ae1ec823ff936deb67e854ff007627f44":[7,0,2,11,25,13],
 "structocc_1_1driver_1_1DMAConfig.html#af66e7a9fd4044c848f0d148128899d1e":[5,0,2,15,26,4],
 "structocc_1_1driver_1_1DMAConfig.html#af66e7a9fd4044c848f0d148128899d1e":[7,0,2,11,25,4],
-"structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html":[5,0,2,15,27,0],
-"structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html":[7,0,2,11,26,0]
+"structocc_1_1driver_1_1DMADriver_1_1DMAOutput.html":[5,0,2,15,27,0]
 };

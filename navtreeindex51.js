@@ -1,5 +1,6 @@
 var NAVTREEINDEX51 =
 {
+"structocc_1_1descriptors_1_1RinseParams.html#afa52d130a27dff3d08a60308d5b56afa":[7,0,2,6,13,7],
 "structocc_1_1descriptors_1_1RinseParams.html#afd7b2a2b1897aaecb0e8edb82cfbde9f":[5,0,2,10,14,4],
 "structocc_1_1descriptors_1_1RinseParams.html#afd7b2a2b1897aaecb0e8edb82cfbde9f":[7,0,2,6,13,4],
 "structocc_1_1descriptors_1_1rigid_1_1BodyPlacement.html":[5,0,2,10,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX51 =
 "structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a68b7e62e47d58a6398c5fca0bd53195e":[7,0,2,7,1,0,0,9],
 "structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a6b1d9dbd65f2e378ca90b3d2469ed8bd":[5,0,2,11,1,0,0,1],
 "structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a6b1d9dbd65f2e378ca90b3d2469ed8bd":[7,0,2,7,1,0,0,1],
-"structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a6b51518e57c1eb49d81a96f2ca7c10a5":[5,0,2,11,1,0,0,8],
-"structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a6b51518e57c1eb49d81a96f2ca7c10a5":[7,0,2,7,1,0,0,8]
+"structocc_1_1dft_1_1impl_1_1DensityFunctional_1_1Result.html#a6b51518e57c1eb49d81a96f2ca7c10a5":[5,0,2,11,1,0,0,8]
 };

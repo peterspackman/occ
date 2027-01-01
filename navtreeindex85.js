@@ -1,5 +1,6 @@
 var NAVTREEINDEX85 =
 {
+"structocc_1_1xtb_1_1StoNgFit.html#a0f83d944b82b611f5e1581cf072a7573":[7,0,2,12,33,0],
 "structocc_1_1xtb_1_1StoNgFit.html#ada8ea8097b68a94b3991557db5f7e378":[5,0,2,16,33,1],
 "structocc_1_1xtb_1_1StoNgFit.html#ada8ea8097b68a94b3991557db5f7e378":[7,0,2,12,33,1],
 "structocc_1_1xtb_1_1XtbResult.html":[5,0,2,16,36],
@@ -248,6 +249,5 @@ var NAVTREEINDEX85 =
 "xdm_8h.html":[8,0,1,0,25,1],
 "xdm__parameters_8h.html":[8,0,1,0,25,2],
 "xray__form__factors_8h.html":[8,0,1,0,2,15],
-"xtb__calculator_8h.html":[8,0,1,0,26,28],
-"xtb__energy__model_8h.html":[8,0,1,0,11,16]
+"xtb__calculator_8h.html":[8,0,1,0,26,28]
 };

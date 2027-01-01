@@ -1,5 +1,6 @@
 var NAVTREEINDEX81 =
 {
+"structocc_1_1qm_1_1cosx_1_1SemiNumericalExchange_1_1SecondDerivatives.html#ad00a3815bbf2217a9d83a73901a27e61":[7,0,2,8,4,5,0,0],
 "structocc_1_1qm_1_1cosx_1_1Settings.html":[5,0,2,12,7,0],
 "structocc_1_1qm_1_1cosx_1_1Settings.html":[7,0,2,8,4,0],
 "structocc_1_1qm_1_1cosx_1_1Settings.html#a9d3a8ce4db23e407ace2b82b37ae8dd9":[5,0,2,12,7,0,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX81 =
 "structocc_1_1solvent_1_1MolecularOrbitals.html#ac6b75eb89b5812e0cc4e55ca896d6b75":[7,0,2,26,6,30],
 "structocc_1_1solvent_1_1MolecularOrbitals.html#ac721f8d8807d3a5e2490e94a1f8b4cb0":[5,0,2,31,9,16],
 "structocc_1_1solvent_1_1MolecularOrbitals.html#ac721f8d8807d3a5e2490e94a1f8b4cb0":[7,0,2,26,6,16],
-"structocc_1_1solvent_1_1MolecularOrbitals.html#aceac60326b4eebca0dbe7a6b43a7766c":[5,0,2,31,9,6],
-"structocc_1_1solvent_1_1MolecularOrbitals.html#aceac60326b4eebca0dbe7a6b43a7766c":[7,0,2,26,6,6]
+"structocc_1_1solvent_1_1MolecularOrbitals.html#aceac60326b4eebca0dbe7a6b43a7766c":[5,0,2,31,9,6]
 };

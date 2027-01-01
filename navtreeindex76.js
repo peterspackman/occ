@@ -1,5 +1,6 @@
 var NAVTREEINDEX76 =
 {
+"structocc_1_1qm_1_1FchkReader_1_1FchkBasis.html#ae6716713649ab7dffb9e7c74bcbd0dff":[7,0,2,8,45,0,6],
 "structocc_1_1qm_1_1FchkReader_1_1FchkBasis.html#aead91e444f5d5283aaea8f61fec0cca2":[5,0,2,12,49,0,0],
 "structocc_1_1qm_1_1FchkReader_1_1FchkBasis.html#aead91e444f5d5283aaea8f61fec0cca2":[7,0,2,8,45,0,0],
 "structocc_1_1qm_1_1FockBuildProperties.html":[5,0,2,12,42],
@@ -248,6 +249,5 @@ var NAVTREEINDEX76 =
 "structocc_1_1qm_1_1SCF.html#a0c93e72dadabe41cce552caa62f209c8":[7,0,2,8,36,28],
 "structocc_1_1qm_1_1SCF.html#a10cf77346f1ce0b3b17d336eef3e776e":[5,0,2,12,40,5],
 "structocc_1_1qm_1_1SCF.html#a10cf77346f1ce0b3b17d336eef3e776e":[7,0,2,8,36,5],
-"structocc_1_1qm_1_1SCF.html#a1a094bcbca4c3028994918ec31a6f26c":[5,0,2,12,40,23],
-"structocc_1_1qm_1_1SCF.html#a1a094bcbca4c3028994918ec31a6f26c":[7,0,2,8,36,23]
+"structocc_1_1qm_1_1SCF.html#a1a094bcbca4c3028994918ec31a6f26c":[5,0,2,12,40,23]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX65 =
 {
+"structocc_1_1io_1_1RuntimeInput.html#aefcc04e815ddcd2a75a3d495dd27809a":[7,0,2,3,30,0],
 "structocc_1_1io_1_1Settings.html":[5,0,2,5,49],
 "structocc_1_1io_1_1Settings.html":[7,0,2,3,47],
 "structocc_1_1io_1_1Settings.html#a0104e27dffb349ce4827334424886a1e":[5,0,2,5,49,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX65 =
 "structocc_1_1isosurface_1_1IsosurfaceProperties.html#aadff33d7af25a999015359e4b24b6ba6":[7,0,2,18,16,5],
 "structocc_1_1isosurface_1_1IsosurfaceProperties.html#ae26609f43ae1e1e94fc0db49e94b5486":[5,0,2,23,18,3],
 "structocc_1_1isosurface_1_1IsosurfaceProperties.html#ae26609f43ae1e1e94fc0db49e94b5486":[7,0,2,18,16,3],
-"structocc_1_1isosurface_1_1OrbitalIndex.html":[5,0,2,23,24],
-"structocc_1_1isosurface_1_1OrbitalIndex.html":[7,0,2,18,22]
+"structocc_1_1isosurface_1_1OrbitalIndex.html":[5,0,2,23,24]
 };

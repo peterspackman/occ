@@ -1,5 +1,6 @@
 var NAVTREEINDEX82 =
 {
+"structocc_1_1solvent_1_1MolecularOrbitals.html#aceac60326b4eebca0dbe7a6b43a7766c":[7,0,2,26,6,6],
 "structocc_1_1solvent_1_1MolecularOrbitals.html#ad6b3bbf1cea784720981d1ec00adbf32":[5,0,2,31,9,3],
 "structocc_1_1solvent_1_1MolecularOrbitals.html#ad6b3bbf1cea784720981d1ec00adbf32":[7,0,2,26,6,3],
 "structocc_1_1solvent_1_1MolecularOrbitals.html#add93919459e859112a7ee63fbddb9269":[5,0,2,31,9,10],
@@ -248,6 +249,5 @@ var NAVTREEINDEX82 =
 "structocc_1_1tui_1_1RenderOptions.html#a39f48dbbbc4ba52f1f30771bfc4800a5":[7,0,2,27,14,6],
 "structocc_1_1tui_1_1RenderOptions.html#a72513fd177200e3632557f03eb31ed44":[5,0,2,32,14,5],
 "structocc_1_1tui_1_1RenderOptions.html#a72513fd177200e3632557f03eb31ed44":[7,0,2,27,14,5],
-"structocc_1_1tui_1_1RenderOptions.html#a7e24840ad147988cfa25b16edf7f6dc3":[5,0,2,32,14,1],
-"structocc_1_1tui_1_1RenderOptions.html#a7e24840ad147988cfa25b16edf7f6dc3":[7,0,2,27,14,1]
+"structocc_1_1tui_1_1RenderOptions.html#a7e24840ad147988cfa25b16edf7f6dc3":[5,0,2,32,14,1]
 };

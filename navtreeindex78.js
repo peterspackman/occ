@@ -1,5 +1,6 @@
 var NAVTREEINDEX78 =
 {
+"structocc_1_1qm_1_1Wavefunction.html#a4c4b4d69aba922b6fc12893d8f6f809d":[7,0,2,8,42,44],
 "structocc_1_1qm_1_1Wavefunction.html#a4d848ec48354a4905c7c80d491445f0b":[5,0,2,12,46,58],
 "structocc_1_1qm_1_1Wavefunction.html#a4d848ec48354a4905c7c80d491445f0b":[7,0,2,8,42,58],
 "structocc_1_1qm_1_1Wavefunction.html#a4fa282437c5da86e074c9b69baf7d730":[5,0,2,12,46,35],
@@ -248,6 +249,5 @@ var NAVTREEINDEX78 =
 "structocc_1_1qm_1_1cc_1_1CorrelatedDensityOptions.html#ab08c8ba4b6a146f09562538054f0ff7a":[7,0,2,8,0,4,9],
 "structocc_1_1qm_1_1cc_1_1CorrelatedDensityOptions.html#abbfbbff02c761a08557339faafc22395":[5,0,2,12,0,5,5],
 "structocc_1_1qm_1_1cc_1_1CorrelatedDensityOptions.html#abbfbbff02c761a08557339faafc22395":[7,0,2,8,0,4,5],
-"structocc_1_1qm_1_1cc_1_1IntegralEngine_1_1IntegralResult.html":[5,0,2,12,0,19,0],
-"structocc_1_1qm_1_1cc_1_1IntegralEngine_1_1IntegralResult.html":[7,0,2,8,0,18,0]
+"structocc_1_1qm_1_1cc_1_1IntegralEngine_1_1IntegralResult.html":[5,0,2,12,0,19,0]
 };

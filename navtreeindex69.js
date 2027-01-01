@@ -1,5 +1,6 @@
 var NAVTREEINDEX69 =
 {
+"structocc_1_1main_1_1OccInput.html#a376ccf0ea82ab03e97682fb1cee74b61":[7,0,2,19,25,14],
 "structocc_1_1main_1_1OccInput.html#a4da29e603126b14bb3301e3a950d7eb2":[5,0,2,24,26,2],
 "structocc_1_1main_1_1OccInput.html#a4da29e603126b14bb3301e3a950d7eb2":[7,0,2,19,25,2],
 "structocc_1_1main_1_1OccInput.html#a6ad30b951f1df0206af8ea7932b05d73":[5,0,2,24,26,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX69 =
 "structocc_1_1main_1_1Wavefunction.html#a75cd83c4bed82d79d403bf6e5520faa9":[7,0,2,19,26,51],
 "structocc_1_1main_1_1Wavefunction.html#a75fe338f7494dfdbc765f3230106cab8":[5,0,2,24,27,30],
 "structocc_1_1main_1_1Wavefunction.html#a75fe338f7494dfdbc765f3230106cab8":[7,0,2,19,26,30],
-"structocc_1_1main_1_1Wavefunction.html#a8ab310ef1bbe8a13512d38d2419a11d0":[5,0,2,24,27,19],
-"structocc_1_1main_1_1Wavefunction.html#a8ab310ef1bbe8a13512d38d2419a11d0":[7,0,2,19,26,19]
+"structocc_1_1main_1_1Wavefunction.html#a8ab310ef1bbe8a13512d38d2419a11d0":[5,0,2,24,27,19]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX57 =
 {
+"structocc_1_1driver_1_1Wavefunction.html#a3adceb03c27c7d8ef4538239b30e32f7":[7,0,2,11,31,10],
 "structocc_1_1driver_1_1Wavefunction.html#a3bf373b971cdcf5ca14c713095dfcd38":[5,0,2,15,32,46],
 "structocc_1_1driver_1_1Wavefunction.html#a3bf373b971cdcf5ca14c713095dfcd38":[7,0,2,11,31,46],
 "structocc_1_1driver_1_1Wavefunction.html#a47a0adcbc6f6cf52b701cbcc4ddf105b":[5,0,2,15,32,18],
@@ -248,6 +249,5 @@ var NAVTREEINDEX57 =
 "structocc_1_1elastic__fit_1_1MonkhorstPack.html#a0828017f15e0e14e28f0ea75b8c7fd15":[7,0,2,13,6,5],
 "structocc_1_1elastic__fit_1_1MonkhorstPack.html#a2f6ac570e15cf3b1808ebed881a23736":[5,0,2,17,6,2],
 "structocc_1_1elastic__fit_1_1MonkhorstPack.html#a2f6ac570e15cf3b1808ebed881a23736":[7,0,2,13,6,2],
-"structocc_1_1elastic__fit_1_1MonkhorstPack.html#a335ece164df2ae85f7f7c158ee97a044":[5,0,2,17,6,0],
-"structocc_1_1elastic__fit_1_1MonkhorstPack.html#a335ece164df2ae85f7f7c158ee97a044":[7,0,2,13,6,0]
+"structocc_1_1elastic__fit_1_1MonkhorstPack.html#a335ece164df2ae85f7f7c158ee97a044":[5,0,2,17,6,0]
 };

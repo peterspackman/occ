@@ -1,5 +1,6 @@
 var NAVTREEINDEX71 =
 {
+"structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#aa7ceaeda7865ba9ccdf8ca6f7e5e6ca2":[7,0,2,20,17,0],
 "structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#aad3265790d6784e5343b77d8713dee7e":[5,0,2,25,20,5],
 "structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#aad3265790d6784e5343b77d8713dee7e":[7,0,2,20,17,5],
 "structocc_1_1mults_1_1CrystalEnergyResultWithHessian.html#af79295458de18c8ad1dbd537bdc0c7b8":[5,0,2,25,20,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX71 =
 "structocc_1_1mults_1_1EwaldParams.html":[7,0,2,20,39],
 "structocc_1_1mults_1_1EwaldParams.html#a40fde5141323ea29039974bb366b1b02":[5,0,2,25,42,1],
 "structocc_1_1mults_1_1EwaldParams.html#a40fde5141323ea29039974bb366b1b02":[7,0,2,20,39,1],
-"structocc_1_1mults_1_1EwaldParams.html#aa9fa9c5ca5c42ea59aba6416831e099a":[5,0,2,25,42,0],
-"structocc_1_1mults_1_1EwaldParams.html#aa9fa9c5ca5c42ea59aba6416831e099a":[7,0,2,20,39,0]
+"structocc_1_1mults_1_1EwaldParams.html#aa9fa9c5ca5c42ea59aba6416831e099a":[5,0,2,25,42,0]
 };

@@ -32,6 +32,7 @@ var namespaceocc_1_1solvent =
     [ "from_json", "namespaceocc_1_1solvent.html#a8bdc2d131165da54fed389c3aa96ee51", null ],
     [ "get_dielectric", "namespaceocc_1_1solvent.html#a2ec60ec6ae249db4d19306e670c03649", null ],
     [ "get_smd_parameters", "namespaceocc_1_1solvent.html#aeb9911f245379dfd8e6b17ce52ed2f86", null ],
+    [ "has_smd_parameters", "namespaceocc_1_1solvent.html#af95e0463398ae057094e4df37fac1d13", null ],
     [ "list_available_solvents", "namespaceocc_1_1solvent.html#a044a8b7a97364d93a956602f7e7c220b", null ],
     [ "load_draco_parameters", "namespaceocc_1_1solvent.html#a6f1f7d0599fb7191b010e196091d473b", null ],
     [ "override_data_path_directory", "namespaceocc_1_1solvent.html#a5ec25626d041364ce3924e9a39ebf621", null ],
