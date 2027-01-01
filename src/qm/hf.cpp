@@ -894,6 +894,36 @@ IntegralEngineDF *HartreeFock::approximate_coulomb_engine() const {
   return m_approx_df.get();
 }
 
+IntegralEngineDF *HartreeFock::approximate_exchange_engine() const {
+  if (!m_cosx_engine)
+    return m_df_engine && m_df_engine->has_fast_exchange_response()
+               ? m_df_engine.get()
+               : nullptr;
+  if (!m_approx_exchange_tried) {
+    m_approx_exchange_tried = true;
+    // Only worth it if a GPU can store all integrals
+    constexpr double max_bytes = 4e9;
+    const auto *jdf = approximate_coulomb_engine();
+    if (!jdf || !jdf->has_fast_exchange_response())
+      return nullptr;
+    try {
+      const auto &basis = m_engine.aobasis();
+      auto aux = occ::gto::AOBasis::load(
+          basis.atoms(),
+          resolve_fitting_basis(basis.name(), occ::qm::FittingKind::JK));
+      aux.set_kind(basis.kind());
+      const double n = basis.nbf();
+      if (4.0 * n * (n + 1.0) * aux.nbf() < max_bytes)
+        m_approx_exchange = std::make_unique<IntegralEngineDF>(
+            basis.atoms(), basis.shells(), aux.shells());
+    } catch (const std::exception &e) {
+      occ::log::debug("Approximate response: four-centre exchange ({})",
+                      e.what());
+    }
+  }
+  return m_approx_exchange.get();
+}
+
 std::vector<Mat> HartreeFock::response_occ(const MolecularOrbitals &mo,
                                            const std::vector<Mat> &Cx,
                                            double jf,
@@ -935,6 +965,8 @@ std::vector<Mat> HartreeFock::response_occ(const MolecularOrbitals &mo,
 
   IntegralEngineDF *jdf =
       approx ? approximate_coulomb_engine() : m_df_engine.get();
+  IntegralEngineDF *kdf =
+      approx ? approximate_exchange_engine() : m_df_engine.get();
   bool coulomb_pending = jf != 0.0;
   if (coulomb_pending && jdf) {
     const auto J = jdf->coulomb_response(Dt);
@@ -949,16 +981,15 @@ std::vector<Mat> HartreeFock::response_occ(const MolecularOrbitals &mo,
       const auto Kc = m_cosx_engine->compute_K_response(D1, omega);
       for (size_t k = 0; k < D1.size(); k++)
         Gao[k] -= c * Kc[k];
-    } else if (!m_cosx_engine && m_df_engine &&
-               (!approx || m_df_engine->has_fast_exchange_response())) {
+    } else if (kdf && (!m_cosx_engine || omega == 0.0)) {
       for (size_t s = 0; s < nspin; s++) {
         const auto &Co = channels[s].Co;
         std::vector<Mat> Cxs(n);
         for (size_t k = 0; k < n; k++)
           Cxs[k] = Cx[k].middleCols(col[s], Co.cols());
         const auto Kc =
-            exchange_df_engine(omega)->exchange_response_occ(
-                Co, Cxs, m_response_tolerance);
+            (omega == 0.0 ? kdf : exchange_df_engine(omega))
+                ->exchange_response_occ(Co, Cxs, m_response_tolerance);
         for (size_t k = 0; k < n; k++)
           Gocc[k].middleCols(col[s], Co.cols()) -= c * Kc[k];
       }

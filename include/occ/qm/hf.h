@@ -157,6 +157,9 @@ public:
   /// RI-J engine for approximate responses: the SCF's own when it fits J,
   /// else one built on def2-universal-jkfit (null if unavailable).
   IntegralEngineDF *approximate_coulomb_engine() const;
+  /// RI-K engine for them where a GPU makes that faster than four-centre
+  /// exchange: the SCF's own when it fits K, else one built for it; or null.
+  IntegralEngineDF *approximate_exchange_engine() const;
   /// The density-fitting engine for exchange with operator omega (the
   /// attenuated twin for omega != 0).
   IntegralEngineDF *exchange_df_engine(double omega) const;
@@ -290,7 +293,7 @@ public:
 
   /// Operators for a CPHF response: the SCF's own (Exact), or a cheaper
   /// stand-in to precondition with (Approximate: RI-J and four-centre
-  /// exchange, or the SCF's own if fitted on a GPU; a DFT procedure also
+  /// exchange, or fitted exchange on a GPU; a DFT procedure also
   /// coarsens its XC grid).
   enum class ResponseMode { Exact, Approximate };
 
@@ -574,6 +577,8 @@ private:
   std::vector<occ::gto::Shell> m_df_aux_shells;
   mutable std::unique_ptr<IntegralEngineDF> m_approx_df;
   mutable bool m_approx_df_tried{false};
+  mutable std::unique_ptr<IntegralEngineDF> m_approx_exchange;
+  mutable bool m_approx_exchange_tried{false};
   std::string m_df_basis_name;
   double m_df_auto_threshold{0.0};
 
