@@ -623,6 +623,16 @@ Mat cartesian_to_spherical_transformation_matrix(int l) {
   default:
     throw "not implemented";
   }
+  if (l > 4) {
+    // The tables above l = 4 are for Cartesian functions normalised one by
+    // one; bring them to the convention of the lower ones.
+    size_t idx = 0;
+    iterate_over_shell<true>(
+        [&](int i, int j, int k, int) {
+          result.col(idx++) *= cartesian_normalization_factor(i, j, k);
+        },
+        l);
+  }
   return result;
 }
 

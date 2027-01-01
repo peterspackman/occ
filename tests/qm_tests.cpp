@@ -2662,3 +2662,20 @@ TEST_CASE("Correlated DF integrals share the packed store",
     REQUIRE(same_b(df.build_b_tilde(C_occ, C_virt)));
   }
 }
+
+TEST_CASE("Split RI-J with h fitting functions", "[df][rij]") {
+  const std::vector<occ::core::Atom> atoms{{35, 0.0, 0.1, 0.0},
+                                           {1, 0.2, 0.0, 2.7}};
+  DFStoreCase c{atoms, occ::gto::AOBasis::load(atoms, "def2-svp"),
+                occ::gto::AOBasis::load(atoms, "def2-universal-jkfit"), {}};
+  c.basis.set_pure(true);
+  c.aux.set_pure(true);
+  REQUIRE(c.aux.l_max() == 5);
+  HartreeFock hf(c.basis);
+  occ::qm::SCF<HartreeFock> scf(hf);
+  scf.compute_scf_energy();
+  c.mo = scf.molecular_orbitals();
+  const Mat J = df_store_engine(c, DFPolicy::Direct)->coulomb(c.mo);
+  const Mat split = df_store_engine(c, DFPolicy::Choose, 1)->coulomb(c.mo);
+  REQUIRE(max_abs(split - J) < 1e-9);
+}
