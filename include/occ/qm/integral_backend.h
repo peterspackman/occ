@@ -103,6 +103,15 @@ public:
   }
 };
 
+/// Whether a change of the density matrix, by its largest element, since the
+/// last full build is a small `change` for an IntegralBackend. Single precision
+/// adds errors of up to about 1e-6 of it: nothing that matters for the first
+/// limit, and far less than the density still changes from build to build for
+/// the second.
+inline bool is_small_change(double since_full, double since_last) {
+  return since_full < 1e-4 || since_full < 100 * since_last;
+}
+
 /// Integrals over one orbital basis, which the backend keeps a copy of.
 class IntegralBackend {
 public:
@@ -166,10 +175,30 @@ public:
     return std::nullopt;
   }
 
-  /// Seminumerical K[P] on a grid, with overlap fitting.
+  /// Seminumerical K[P] on a grid, with overlap fitting. For a small `change`
+  /// of P, less accurate ways may be used.
   virtual std::optional<MatList>
   seminumerical_exchange(const Mat3N &points, const Vec &weights,
-                         const MatList &P, const TwoElectronOperator &) const {
+                         const MatList &P, const TwoElectronOperator &,
+                         bool change) const {
+    return std::nullopt;
+  }
+
+  /// For density functionals of derivative order 0 (LDA), 1 (GGA) or 2
+  /// (meta-GGA), on points where neighbours follow each other: the density of
+  /// P, then its gradient, then the kinetic energy density, by columns; and
+  /// the potential matrix for the factors of dft::potential_factors. Both are
+  /// linear, and for a small `change` of P or the factors less accurate ways
+  /// may be used. Functions are negligible below `threshold`.
+  virtual std::optional<Mat> grid_density(const Mat3N &points, const Mat &P,
+                                          int order, double threshold,
+                                          bool change) const {
+    return std::nullopt;
+  }
+  virtual std::optional<Mat> grid_potential(const Mat3N &points,
+                                            const Mat &factors,
+                                            double threshold,
+                                            bool change) const {
     return std::nullopt;
   }
 };

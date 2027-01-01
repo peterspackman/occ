@@ -260,14 +260,16 @@ void SemiNumericalExchange::ensure_overlap_fit() const {
 }
 
 std::optional<MatList>
-SemiNumericalExchange::backend_exchange(const MatList &P, double omega) const {
+SemiNumericalExchange::backend_exchange(const MatList &P, double omega,
+                                        bool change) const {
   const auto *backend = m_engine.backend();
   if (!backend || !m_use_esp)
     return std::nullopt;
   occ::timing::start(occ::timing::category::cosx);
   const auto &grid = grid_batches();
   auto K = backend->seminumerical_exchange(grid.points, grid.weights, P,
-                                           {omega, m_settings.f_threshold});
+                                           {omega, m_settings.f_threshold},
+                                           change);
   occ::timing::stop(occ::timing::category::cosx);
   return K;
 }
@@ -278,10 +280,34 @@ SemiNumericalExchange::backend_exchange(const qm::MolecularOrbitals &mo,
   if (!m_engine.backend())
     return std::nullopt;
   const auto densities = SpinDensities::from(mo);
-  const auto K =
-      densities ? backend_exchange(densities->spin(), omega) : std::nullopt;
+  if (!densities)
+    return std::nullopt;
+  // K is linear: add that of the change since the last full build, if small
+  const MatList &P = densities->spin();
+  auto largest_change = [&P](const MatList &from) {
+    double largest = 0.0;
+    for (size_t s = 0; s < P.size(); s++)
+      largest = std::max(largest, (P[s] - from[s]).cwiseAbs().maxCoeff());
+    return largest;
+  };
+  std::lock_guard<std::mutex> lock(m_reference_mutex);
+  auto &reference = m_references[{omega, m_settings.f_threshold}];
+  const bool change = reference.P.size() == P.size() &&
+                      is_small_change(largest_change(reference.P),
+                                      largest_change(reference.last_P));
+  MatList from = P;
+  for (size_t s = 0; change && s < P.size(); s++)
+    from[s] -= reference.P[s];
+  auto K = backend_exchange(from, omega, change);
   if (!K)
     return std::nullopt;
+  for (size_t s = 0; change && s < P.size(); s++)
+    (*K)[s] += reference.K[s];
+  if (!change) {
+    reference.P = P;
+    reference.K = *K;
+  }
+  reference.last_P = P;
   return densities->stacked(*K);
 }
 

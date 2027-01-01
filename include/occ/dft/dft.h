@@ -270,6 +270,12 @@ public:
 
     const auto &molecular_grid = m_grid.get_molecular_grid_points();
 
+    if (auto V = vxc_on_backend<derivative_order, spinorbital_kind>(
+            D2, molecular_grid, funcs)) {
+      occ::timing::stop(occ::timing::category::dft_xc);
+      return *std::move(V);
+    }
+
     // Consolidated thread-local storage with better alignment
     struct ThreadLocalData {
       Mat K_local;
@@ -999,6 +1005,22 @@ private:
 
     return gradient;
   }
+
+  /// compute_K_dft with the densities and the potential matrix from the
+  /// integral backend, if it has them; sets the energy.
+  template <int derivative_order, SpinorbitalKind spinorbital_kind>
+  std::optional<Mat>
+  vxc_on_backend(const Mat &P, const occ::numint::MolecularGridPoints &grid,
+                 const std::vector<DensityFunctional> &funcs);
+
+  /// The last build on the backend in full precision: later ones add only
+  /// the changes since.
+  struct BackendReference {
+    Mat3N points;
+    Mat P, rho, factors, V;
+  };
+  std::shared_ptr<const BackendReference> m_backend_reference;
+  Mat m_backend_last_density;
 
   std::string m_method_string{"svwn5"};
   occ::qm::HartreeFock m_hf;

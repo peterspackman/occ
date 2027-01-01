@@ -88,6 +88,33 @@ template void spin_density<2>(const BatchDensity &, int, const GTOValues &,
                               Mat &, Mat *, MatRef);
 
 template <int derivative_order, occ::qm::SpinorbitalKind spinorbital_kind>
+bool evaluate_points(const Mat &rho, const Vec &weights,
+                     const std::vector<DensityFunctional> &funcs,
+                     double density_threshold, Mat &factors, double &energy,
+                     double &total_density_a, double &total_density_b) {
+  const size_t npt = weights.rows();
+  if constexpr (spinorbital_kind == SpinorbitalKind::Restricted) {
+    total_density_a += rho.col(0).dot(weights);
+  } else {
+    total_density_a += rho.col(0).head(npt).dot(weights);
+    total_density_b += rho.col(0).tail(npt).dot(weights);
+  }
+  if (rho.col(0).maxCoeff() < density_threshold)
+    return false;
+
+  const auto family = impl::family_for(derivative_order);
+  DensityFunctional::Params params(npt, family, spinorbital_kind);
+  impl::set_params<spinorbital_kind, derivative_order>(params, rho);
+  DensityFunctional::Result res(npt, family, spinorbital_kind);
+  for (const auto &func : funcs)
+    res += func.evaluate(params);
+  res.weight_by(weights);
+  factors = potential_factors<spinorbital_kind, derivative_order>(res, rho,
+                                                                  energy);
+  return true;
+}
+
+template <int derivative_order, occ::qm::SpinorbitalKind spinorbital_kind>
 bool process_grid_block(const BatchDensity &D,
                         const occ::gto::GTOValues &gto_vals,
                         Eigen::Ref<const Mat3N> points_block,
@@ -95,59 +122,37 @@ bool process_grid_block(const BatchDensity &D,
                         const std::vector<DensityFunctional> &funcs, Mat &K,
                         double &energy, double &total_density_a,
                         double &total_density_b, double density_threshold) {
-
-  const size_t npt = points_block.cols();
-  size_t num_rows_factor =
-      (spinorbital_kind == SpinorbitalKind::Unrestricted) ? 2 : 1;
-
-  Mat rho(num_rows_factor * npt,
-          occ::density::num_components(derivative_order));
-
-  // Evaluate density at grid points
-  {
-    Mat Dphi;
-    for (size_t sp = 0; sp < num_rows_factor; sp++)
-      spin_density<derivative_order>(D, static_cast<int>(sp), gto_vals, Dphi,
-                                     nullptr, rho.middleRows(sp * npt, npt));
-  }
-
-  // Calculate local total density for this block
-  if constexpr (spinorbital_kind == SpinorbitalKind::Restricted) {
-    total_density_a += rho.col(0).dot(weights_block);
-  } else if constexpr (spinorbital_kind == SpinorbitalKind::Unrestricted) {
-    Vec rho_a_tmp = qm::block::a(rho.col(0));
-    Vec rho_b_tmp = qm::block::b(rho.col(0));
-    total_density_a += rho_a_tmp.dot(weights_block);
-    total_density_b += rho_b_tmp.dot(weights_block);
-  }
-
-  // Skip computation if density is too small
-  double max_density_block = rho.col(0).maxCoeff();
-  if (max_density_block < density_threshold)
+  constexpr int nspin =
+      spinorbital_kind == SpinorbitalKind::Unrestricted ? 2 : 1;
+  const Eigen::Index npt = points_block.cols(), nbf = gto_vals.phi.cols();
+  Mat rho(nspin * npt, occ::density::num_components(derivative_order));
+  Mat Dphi, factors;
+  for (int s = 0; s < nspin; s++)
+    spin_density<derivative_order>(D, s, gto_vals, Dphi, nullptr,
+                                   rho.middleRows(s * npt, npt));
+  if (!evaluate_points<derivative_order, spinorbital_kind>(
+          rho, weights_block, funcs, density_threshold, factors, energy,
+          total_density_a, total_density_b))
     return false;
-
-  // Set up functional parameters
-  const auto family = impl::family_for(derivative_order);
-  DensityFunctional::Params params(npt, family, spinorbital_kind);
-  impl::set_params<spinorbital_kind, derivative_order>(params, rho);
-
-  // Evaluate functional
-  DensityFunctional::Result res(npt, family, spinorbital_kind);
-  for (const auto &func : funcs) {
-    res += func.evaluate(params);
-  }
-
-  // Apply weights and compute potential matrix
-  res.weight_by(weights_block);
-
-  double block_energy = 0.0;
-  xc_potential_matrix<spinorbital_kind, derivative_order>(res, rho, gto_vals, K,
-                                                          block_energy);
-  energy += block_energy;
+  for (int s = 0; s < nspin; s++)
+    potential_half<derivative_order>(gto_vals, factors.middleRows(s * npt, npt),
+                                     K.middleRows(s * nbf, nbf));
   return true;
 }
 
 // Explicit template instantiations
+#define INSTANTIATE(order, kind)                                               \
+  template bool evaluate_points<order, SpinorbitalKind::kind>(                 \
+      const Mat &, const Vec &, const std::vector<DensityFunctional> &,        \
+      double, Mat &, double &, double &, double &);
+INSTANTIATE(0, Restricted)
+INSTANTIATE(1, Restricted)
+INSTANTIATE(2, Restricted)
+INSTANTIATE(0, Unrestricted)
+INSTANTIATE(1, Unrestricted)
+INSTANTIATE(2, Unrestricted)
+#undef INSTANTIATE
+
 template bool process_grid_block<0, occ::qm::SpinorbitalKind::Restricted>(
     const BatchDensity &, const occ::gto::GTOValues &, Eigen::Ref<const Mat3N>,
     const Vec &, const std::vector<DensityFunctional> &, Mat &, double &,

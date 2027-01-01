@@ -533,10 +533,53 @@ public:
     return JKMatrices{j.unpack(), k.unpack()};
   }
 
+  // The CPU's own code is as fast as emint's
+  std::optional<Mat> grid_density(const Mat3N &points, const Mat &P, int order,
+                                  double threshold,
+                                  bool change) const override {
+    if (!grid_on_gpu())
+      return std::nullopt;
+    Mat rho = Mat::Zero(points.cols(), order == 0 ? 1 : order == 1 ? 4 : 5);
+    auto column = [&](int i) {
+      return i < rho.cols() ? rho.col(i).data() : nullptr;
+    };
+    Gpu gpu;
+    check(emint_gpu_grid_rho_from_d(
+              gpu, m_basis.get(), points.cols(), points.data(), P.data(),
+              order > 0, order > 1, threshold, change, column(0), column(1),
+              column(2), column(3), column(4)),
+          "density on a grid");
+    return rho;
+  }
+
+  std::optional<Mat> grid_potential(const Mat3N &points, const Mat &c,
+                                    double threshold,
+                                    bool change) const override {
+    if (!grid_on_gpu())
+      return std::nullopt;
+    // emint's are weight * v_rho / 2, 2 weight * v_sigma * gradient and
+    // weight * v_tau / 4
+    const Eigen::Index n = points.cols();
+    const Vec ones = Vec::Ones(n), halves = Vec::Constant(n, 0.5),
+              v_rho = 2 * c.col(0), v_tau = c.cols() > 4 ? Vec(4 * c.col(4)) : Vec();
+    const bool gradient = c.cols() > 1;
+    auto column = [&](int i) { return gradient ? c.col(i).data() : nullptr; };
+    Mat V(m_nbf, m_nbf);
+    Gpu gpu;
+    check(emint_gpu_grid_vxc(gpu, m_basis.get(), n, points.data(), ones.data(),
+                             v_rho.data(), gradient ? halves.data() : nullptr,
+                             column(1), column(2), column(3),
+                             v_tau.size() ? v_tau.data() : nullptr, threshold,
+                             change, V.data()),
+          "potential on a grid");
+    return V;
+  }
+
   std::optional<MatList>
   seminumerical_exchange(const Mat3N &points, const Vec &weights,
                          const MatList &P,
-                         const TwoElectronOperator &o) const override {
+                         const TwoElectronOperator &o,
+                         bool change) const override {
     if (!orbital())
       return std::nullopt;
     // The screen is absolute, so densities are scaled to unit size and K
@@ -550,10 +593,11 @@ public:
       unit.push_back(d / scale.back());
     }
     Packed p(unit), k(m_nbf, P.size());
+    const bool single_precision = change && large();
     auto call = [&](auto function, auto *engine) {
       check(function(engine, m_basis.get(), points.cols(), points.data(),
                      weights.data(), P.size(), p.data(), 1, o.omega,
-                     o.precision, 0, k.data()),
+                     o.precision, single_precision, k.data()),
             "seminumerical exchange");
     };
     if (m_gpu) {
@@ -570,6 +614,10 @@ public:
 
 private:
   bool orbital() const { return m_l_max <= max_orbital_l; }
+  /// For few functions, loading the kernels of densities and potentials on
+  /// grids takes longer than the CPU does, and single precision gains nothing.
+  bool large() const { return m_gpu && m_nbf >= 100; }
+  bool grid_on_gpu() const { return large() && orbital(); }
 
   Basis m_basis;
   Ecp m_ecp;

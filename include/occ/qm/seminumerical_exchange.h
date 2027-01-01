@@ -9,6 +9,7 @@
 #include <occ/ints/esp.h>
 #include <ankerl/unordered_dense.h>
 #include <vector>
+#include <map>
 #include <memory>
 #include <mutex>
 
@@ -238,11 +239,20 @@ private:
   // with their parent atoms, partition weights).
   std::vector<Mat> numerical_overlap_derivatives(const Mat &Y) const;
 
-  // K[P] for each density from the engine's backend, if it has one.
-  std::optional<MatList> backend_exchange(const MatList &P,
-                                          double omega) const;
+  // K[P] for each density from the engine's backend, if it has one; for a
+  // small `change` of a density perhaps less accurately.
+  std::optional<MatList> backend_exchange(const MatList &P, double omega,
+                                          bool change = false) const;
   std::optional<Mat> backend_exchange(const qm::MolecularOrbitals &mo,
                                       double omega) const;
+
+  // The last full build of the backend for an omega and a threshold, and the
+  // densities of the build after it.
+  struct BackendReference {
+    MatList P, K, last_P;
+  };
+  mutable std::map<std::pair<double, double>, BackendReference> m_references;
+  mutable std::mutex m_reference_mutex;
 
   // The numerical overlap and the projector fitted to it, which only the
   // built-in kernels need, on first use.

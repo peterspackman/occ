@@ -25,6 +25,7 @@
 #include <occ/gto/gto.h>
 #include <occ/qm/gradients.h>
 #include <occ/qm/hf.h>
+#include <occ/qm/integral_backend.h>
 #include <occ/qm/scf.h>
 #include <occ/gto/shell.h>
 #include <occ/qm/wavefunction.h>
@@ -1978,4 +1979,80 @@ TEST_CASE("ECPs survive an fchk write/read round trip", "[dft][ecp][fchk]") {
   REQUIRE(wfn2.basis.ecp_electrons() == wfn.basis.ecp_electrons());
   REQUIRE(occ::util::all_close(wfn2.mulliken_charges(), wfn.mulliken_charges(),
                                1e-6, 1e-6));
+}
+
+// Runs with OCC_INTEGRALS=emint-gpu: later builds add changes in single
+// precision to the first, so they are checked as well.
+TEST_CASE("V_xc from the integral backend", "[dft][integral_backend]") {
+  using namespace occ::qm;
+  const auto library = integral_library();
+  if (library != IntegralLibrary::EmintGPU)
+    return;
+  const std::vector<occ::core::Atom> atoms{
+      {8, -1.32695761, -0.10593856, 0.01878821},
+      {1, -1.93166418, 1.60017351, -0.02171049},
+      {1, 0.48664409, 0.07959806, 0.00986248}};
+  auto basis = occ::gto::AOBasis::load(atoms, "def2-qzvp");
+  basis.set_pure(true);
+  const Eigen::Index n = basis.nbf();
+  REQUIRE(n >= 100); // fewer stay on the CPU
+
+  for (const auto kind :
+       {SpinorbitalKind::Restricted, SpinorbitalKind::Unrestricted}) {
+    const bool restricted = kind == SpinorbitalKind::Restricted;
+    set_integral_library(IntegralLibrary::Libcint);
+    HartreeFock hf(basis);
+    SCF<HartreeFock> scf(hf, kind);
+    scf.set_charge_multiplicity(restricted ? 0 : 1, restricted ? 1 : 2);
+    scf.compute_scf_energy();
+    for (const char *method : {"svwn5", "pbe", "r2scan"}) {
+      INFO(method << (restricted ? " restricted" : " unrestricted"));
+      set_integral_library(IntegralLibrary::Libcint);
+      occ::dft::DFT reference(method, basis);
+      set_integral_library(library);
+      occ::dft::DFT backend(method, basis);
+      auto mo = scf.ctx.mo;
+      for (const double change : {0.0, 1e-3, 1e-2, 0.5}) {
+        INFO("change " << change);
+        mo.D = (1 + change) * scf.ctx.mo.D;
+        const Mat V = reference.compute_vxc(mo), W = backend.compute_vxc(mo);
+        CHECK((V - W).cwiseAbs().maxCoeff() < 1e-9 + 1e-6 * change);
+        CHECK(std::abs(reference.exchange_correlation_energy() -
+                       backend.exchange_correlation_energy()) <
+              1e-9 + 1e-6 * change);
+      }
+    }
+  }
+  set_integral_library(library);
+}
+
+// Changes in single precision must not keep an SCF from converging tightly.
+TEST_CASE("Tight SCF convergence on the integral backend",
+          "[dft][integral_backend]") {
+  using namespace occ::qm;
+  const auto library = integral_library();
+  if (library != IntegralLibrary::EmintGPU)
+    return;
+  const std::vector<occ::core::Atom> atoms{
+      {8, -1.32695761, -0.10593856, 0.01878821},
+      {1, -1.93166418, 1.60017351, -0.02171049},
+      {1, 0.48664409, 0.07959806, 0.00986248}};
+  auto basis = occ::gto::AOBasis::load(atoms, "def2-qzvp");
+  auto energy = [&](IntegralLibrary l) {
+    set_integral_library(l);
+    occ::dft::DFT dft("b3lyp", basis);
+    dft.set_cosx_exchange();
+    SCF<occ::dft::DFT> scf(dft, SpinorbitalKind::Restricted);
+    scf.convergence_settings.energy_threshold = 1e-10;
+    scf.convergence_settings.commutator_threshold = 1e-8;
+    const double e = scf.compute_scf_energy();
+    CHECK(scf.ctx.converged);
+    fmt::print("converged {} iterations {} E {:.12f}\n", scf.ctx.converged,
+               scf.iter, e);
+    return e;
+  };
+  const double reference = energy(IntegralLibrary::Emint),
+               other = energy(library);
+  set_integral_library(library);
+  CHECK(std::abs(reference - other) < 1e-8);
 }

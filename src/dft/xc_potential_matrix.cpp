@@ -1,135 +1,74 @@
 #include <occ/dft/xc_potential_matrix.h>
 
 namespace occ::dft {
-using occ::qm::SpinorbitalKind::Restricted;
-using occ::qm::SpinorbitalKind::Unrestricted;
+using occ::qm::SpinorbitalKind;
 namespace block = occ::qm::block;
 
-// Each of these writes (assigns) H with V_xc = H + H^T for the batch, so that
-// the caller can accumulate H over batches and symmetrize once at the end.
+template <SpinorbitalKind kind, int derivative_order>
+Mat potential_factors(const DensityFunctional::Result &res, MatConstRef rho,
+                      double &energy) {
+  constexpr int nspin = kind == SpinorbitalKind::Unrestricted ? 2 : 1;
+  const Eigen::Index npt = res.npts;
+  auto spin = [npt](auto &&m, int s) { return m.middleRows(s * npt, npt); };
+  Mat c(nspin * npt, num_potential_factors(derivative_order));
+  for (int s = 0; s < nspin; s++) {
+    auto cs = spin(c, s);
+    energy += res.exc.dot(spin(rho, s).col(0));
+    cs.col(0) = 0.5 * res.vrho.col(s);
+    if constexpr (derivative_order > 0) {
+      // vsigma is for aa, ab and bb: 2 for equal spins, 1 for different ones
+      cs.template middleCols<3>(1) =
+          spin(rho, s).template middleCols<3>(1).array().colwise() *
+          (2 * res.vsigma.col(2 * s).array());
+      if constexpr (nspin == 2)
+        cs.template middleCols<3>(1).array() +=
+            spin(rho, 1 - s).template middleCols<3>(1).array().colwise() *
+            res.vsigma.col(1).array();
+    }
+    // half of the symmetric term with vtau / 2
+    if constexpr (derivative_order > 1)
+      cs.col(4) = 0.25 * res.vtau.col(s);
+  }
+  return c;
+}
 
-namespace {
-
-// H = phi^T X for the GGA combination
-//   X = phi vrho / 2 + phi_x g_x + phi_y g_y + phi_z g_z
-// (g = 2 vsigma grad rho for a closed shell), built column by column.
-void gga_half(const occ::gto::GTOValues &gv, const double *vr,
-              const double *gx, const double *gy, const double *gz, MatRef H,
-              Mat &X) {
+template <int derivative_order>
+void potential_half(const occ::gto::GTOValues &gv, MatConstRef c, MatRef H) {
   const Eigen::Index npt = gv.phi.rows(), nbf = gv.phi.cols();
-  X.resize(npt, nbf);
+  Mat X(npt, nbf);
   for (Eigen::Index mu = 0; mu < nbf; mu++) {
-    const double *p = gv.phi.col(mu).data();
-    const double *px = gv.phi_x.col(mu).data();
-    const double *py = gv.phi_y.col(mu).data();
-    const double *pz = gv.phi_z.col(mu).data();
     double *x = X.col(mu).data();
-    for (Eigen::Index g = 0; g < npt; g++)
-      x[g] = p[g] * vr[g] + px[g] * gx[g] + py[g] * gy[g] + pz[g] * gz[g];
+    const double *p = gv.phi.col(mu).data(), *c0 = c.col(0).data();
+    if constexpr (derivative_order == 0) {
+      for (Eigen::Index g = 0; g < npt; g++)
+        x[g] = p[g] * c0[g];
+    } else {
+      const double *px = gv.phi_x.col(mu).data(), *cx = c.col(1).data();
+      const double *py = gv.phi_y.col(mu).data(), *cy = c.col(2).data();
+      const double *pz = gv.phi_z.col(mu).data(), *cz = c.col(3).data();
+      for (Eigen::Index g = 0; g < npt; g++)
+        x[g] = p[g] * c0[g] + px[g] * cx[g] + py[g] * cy[g] + pz[g] * cz[g];
+    }
   }
   H.noalias() = gv.phi.transpose() * X;
+  if constexpr (derivative_order > 1) {
+    for (const Mat *phi : {&gv.phi_x, &gv.phi_y, &gv.phi_z}) {
+      X = phi->array().colwise() * c.col(4).array();
+      H.noalias() += phi->transpose() * X;
+    }
+  }
 }
 
-// H += (phi_x^T (phi_x t) + phi_y^T (phi_y t) + phi_z^T (phi_z t)) for the
-// meta-GGA tau term (t = vtau / 4: half of the symmetric vtau / 2 term).
-void tau_half(const occ::gto::GTOValues &gv, const Array &t, MatRef H, Mat &X) {
-  X = gv.phi_x.array().colwise() * t;
-  H.noalias() += gv.phi_x.transpose() * X;
-  X = gv.phi_y.array().colwise() * t;
-  H.noalias() += gv.phi_y.transpose() * X;
-  X = gv.phi_z.array().colwise() * t;
-  H.noalias() += gv.phi_z.transpose() * X;
-}
-
-// E_xc of the batch for an unrestricted density (exc per unit total density).
-double unrestricted_energy(const DensityFunctional::Result &res,
-                           MatConstRef rho) {
-  return res.exc.dot(block::a(rho).col(0)) + res.exc.dot(block::b(rho).col(0));
-}
-
-} // namespace
-
-template <>
-void xc_potential_matrix<Restricted, 0>(const DensityFunctional::Result &res,
-                                        MatConstRef rho,
-                                        const occ::gto::GTOValues &gto_vals,
-                                        MatRef Vxc, double &energy) {
-  energy += rho.col(0).dot(res.exc);
-  const Array vr = 0.5 * res.vrho.col(0).array();
-  Mat X = gto_vals.phi.array().colwise() * vr;
-  Vxc.noalias() = gto_vals.phi.transpose() * X;
-}
-
-template <>
-void xc_potential_matrix<Restricted, 1>(const DensityFunctional::Result &res,
-                                        MatConstRef rho,
-                                        const occ::gto::GTOValues &gto_vals,
-                                        MatRef Vxc, double &energy) {
-  energy += rho.col(0).dot(res.exc);
-  const Array vr = 0.5 * res.vrho.col(0).array();
-  const auto vsigma = res.vsigma.col(0).array();
-  const Array gx = 2 * (rho.col(1).array() * vsigma);
-  const Array gy = 2 * (rho.col(2).array() * vsigma);
-  const Array gz = 2 * (rho.col(3).array() * vsigma);
-  Mat X;
-  gga_half(gto_vals, vr.data(), gx.data(), gy.data(), gz.data(), Vxc, X);
-}
-
-template <>
-void xc_potential_matrix<Restricted, 2>(const DensityFunctional::Result &res,
-                                        MatConstRef rho,
-                                        const occ::gto::GTOValues &gto_vals,
-                                        MatRef Vxc, double &energy) {
-  xc_potential_matrix<Restricted, 1>(res, rho, gto_vals, Vxc, energy);
-  Mat X;
-  tau_half(gto_vals, 0.25 * res.vtau.col(0).array(), Vxc, X);
-}
-
-template <>
-void xc_potential_matrix<Unrestricted, 0>(const DensityFunctional::Result &res,
-                                          MatConstRef rho,
-                                          const occ::gto::GTOValues &gto_vals,
-                                          MatRef Vxc, double &energy) {
-  energy += unrestricted_energy(res, rho);
-  Mat X = gto_vals.phi.array().colwise() * (0.5 * res.vrho.col(0).array());
-  block::a(Vxc).noalias() = gto_vals.phi.transpose() * X;
-  X = gto_vals.phi.array().colwise() * (0.5 * res.vrho.col(1).array());
-  block::b(Vxc).noalias() = gto_vals.phi.transpose() * X;
-}
-
-template <>
-void xc_potential_matrix<Unrestricted, 1>(const DensityFunctional::Result &res,
-                                          MatConstRef rho,
-                                          const occ::gto::GTOValues &gto_vals,
-                                          MatRef Vxc, double &energy) {
-  const Eigen::Index npt = res.npts;
-  energy += unrestricted_energy(res, rho);
-
-  // factor of 2 for vsigma up up, 1 for up down
-  const auto ra = block::a(rho).block(0, 1, npt, 3).array();
-  const auto rb = block::b(rho).block(0, 1, npt, 3).array();
-  const Eigen::ArrayXXd ga = ra.colwise() * (2 * res.vsigma.col(0).array()) +
-                             rb.colwise() * res.vsigma.col(1).array();
-  const Eigen::ArrayXXd gb = rb.colwise() * (2 * res.vsigma.col(2).array()) +
-                             ra.colwise() * res.vsigma.col(1).array();
-  const Array vra = 0.5 * res.vrho.col(0).array();
-  const Array vrb = 0.5 * res.vrho.col(1).array();
-  Mat X;
-  gga_half(gto_vals, vra.data(), ga.col(0).data(), ga.col(1).data(),
-           ga.col(2).data(), block::a(Vxc), X);
-  gga_half(gto_vals, vrb.data(), gb.col(0).data(), gb.col(1).data(),
-           gb.col(2).data(), block::b(Vxc), X);
-}
-
-template <>
-void xc_potential_matrix<Unrestricted, 2>(const DensityFunctional::Result &res,
-                                          MatConstRef rho,
-                                          const occ::gto::GTOValues &gto_vals,
-                                          MatRef Vxc, double &energy) {
-  xc_potential_matrix<Unrestricted, 1>(res, rho, gto_vals, Vxc, energy);
-  Mat X;
-  tau_half(gto_vals, 0.25 * res.vtau.col(0).array(), block::a(Vxc), X);
-  tau_half(gto_vals, 0.25 * res.vtau.col(1).array(), block::b(Vxc), X);
-}
+#define INSTANTIATE(order)                                                     \
+  template Mat potential_factors<SpinorbitalKind::Restricted, order>(          \
+      const DensityFunctional::Result &, MatConstRef, double &);               \
+  template Mat potential_factors<SpinorbitalKind::Unrestricted, order>(        \
+      const DensityFunctional::Result &, MatConstRef, double &);               \
+  template void potential_half<order>(const occ::gto::GTOValues &,             \
+                                      MatConstRef, MatRef);
+INSTANTIATE(0)
+INSTANTIATE(1)
+INSTANTIATE(2)
+#undef INSTANTIATE
 
 } // namespace occ::dft

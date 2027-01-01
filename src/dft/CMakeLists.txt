@@ -1,6 +1,7 @@
 add_library(occ_dft_obj
     OBJECT
     "${CMAKE_CURRENT_SOURCE_DIR}/dft.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/dft_backend.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/dft_kernels.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/dft_gradient_kernels.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/dft_gradients.cpp"
