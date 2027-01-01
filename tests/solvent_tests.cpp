@@ -987,9 +987,34 @@ TEST_CASE("Solvent specs parse names and mixtures", "[solvent][cosmors]") {
     REQUIRE(spec.components[1] == "ethanol");
   }
 
+  SECTION("Names may contain commas") {
+    for (const std::string name :
+         {"1,4-dioxane", "1,1,2-trichloroethane", "N,N-dimethylformamide",
+          "tetrahydrothiophene-S,S-dioxide"}) {
+      CAPTURE(name);
+      auto spec = SolventSpec::parse(name);
+      REQUIRE(spec.single() == name);
+      REQUIRE(spec.to_string() == name);
+      REQUIRE(spec.filename_tag().find(',') == std::string::npos);
+
+      auto mixture = SolventSpec::parse("water:0.7, " + name + ":0.3");
+      REQUIRE(mixture.components == std::vector<std::string>{"water", name});
+      REQUIRE(mixture.mole_fractions(1) == Catch::Approx(0.3));
+      // what it prints parses back
+      REQUIRE(SolventSpec::parse(mixture.to_string()).components ==
+              mixture.components);
+      REQUIRE(SolventSpec::parse(name + ":0.3,water:0.7").components ==
+              std::vector<std::string>{name, "water"});
+    }
+    REQUIRE(SolventSpec::parse("1,4-dioxane").filename_tag() == "1_4-dioxane");
+  }
+
   SECTION("A mixture without fractions is rejected") {
-    REQUIRE_THROWS_WITH(SolventSpec::parse("water,ethanol"),
-                        Catch::Matchers::ContainsSubstring("mole fraction"));
+    for (const char *text : {"water,ethanol", "water,ethanol:0.3",
+                             "water:0.7,ethanol", "1,4-dioxane,water",
+                             "water:0.7,1,4-dioxane"})
+      REQUIRE_THROWS_WITH(SolventSpec::parse(text),
+                          Catch::Matchers::ContainsSubstring("mole fraction"));
   }
 }
 

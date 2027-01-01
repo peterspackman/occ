@@ -13,6 +13,7 @@ void override_data_path_directory(const std::string &);
 
 double get_dielectric(const std::string &name);
 SMDSolventParameters get_smd_parameters(const std::string &name);
+bool has_smd_parameters(const std::string &name);
 
 void list_available_solvents();
 

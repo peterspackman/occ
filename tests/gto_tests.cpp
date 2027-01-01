@@ -304,3 +304,37 @@ TEST_CASE("Density matrix transformation preserves population", "[gto][density][
   REQUIRE(D_cart.cols() == basis_cart.nbf());
   REQUIRE(basis_cart.nbf() > basis_sph.nbf());  // Cartesian should have more functions
 }
+
+TEST_CASE("Cartesian to spherical matrices give orthonormal harmonics",
+          "[gto][transformation]") {
+  auto odd_factorial = [](int n) { // (n - 1)!!, for even n
+    double f = 1.0;
+    for (int i = n - 1; i > 1; i -= 2)
+      f *= i;
+    return f;
+  };
+  for (int l = 2; l <= 7; l++) {
+    CAPTURE(l);
+    std::vector<std::array<int, 3>> powers;
+    for (int i = l; i >= 0; i--)
+      for (int j = l - i; j >= 0; j--)
+        powers.push_back({i, j, l - i - j});
+    // overlaps of the monomials over the unit sphere
+    const int n = powers.size();
+    occ::Mat S = occ::Mat::Zero(n, n);
+    for (int p = 0; p < n; p++)
+      for (int q = 0; q < n; q++) {
+        double s = 4 * std::numbers::pi / odd_factorial(2 * l + 2);
+        for (int x = 0; x < 3; x++) {
+          const int e = powers[p][x] + powers[q][x];
+          s *= e % 2 ? 0.0 : odd_factorial(e);
+        }
+        S(p, q) = s;
+      }
+    const occ::Mat c =
+        occ::gto::cartesian_to_spherical_transformation_matrix(l);
+    const occ::Mat error =
+        c * S * c.transpose() - occ::Mat::Identity(2 * l + 1, 2 * l + 1);
+    REQUIRE(error.cwiseAbs().maxCoeff() < 1e-12);
+  }
+}
