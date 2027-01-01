@@ -3942,7 +3942,7 @@ void gg_collocation_L4_deriv3(
             phi_tmp[224 + i] += 2.0 * yc[i] * zc[i] * SZ;
             phi_tmp[224 + i] += yc_pow[i] * SY;
             phi_tmp[224 + i] += 2.0 * xc[i] * yc[i] * SX;
-            phi_tmp[224 + i] += 4.0 * yc[i] * S0[i];
+            phi_tmp[224 + i] += 2.0 * yc[i] * S0[i];
 
             phi_tmp[256 + i] = xc[i] * yc[i] * zc_pow[i] * SXYZ;
             phi_tmp[256 + i] += yc[i] * zc_pow[i] * SYZ;
@@ -3951,7 +3951,7 @@ void gg_collocation_L4_deriv3(
             phi_tmp[256 + i] += zc_pow[i] * SZ;
             phi_tmp[256 + i] += 2.0 * yc[i] * zc[i] * SY;
             phi_tmp[256 + i] += 2.0 * xc[i] * zc[i] * SX;
-            phi_tmp[256 + i] += zc[i] * S0[i];
+            phi_tmp[256 + i] += 2.0 * zc[i] * S0[i];
 
             phi_tmp[288 + i] = xc[i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[288 + i] += zc_pow[32 + i] * SYZ;
@@ -5863,7 +5863,7 @@ void gg_collocation_L5_deriv3(
             phi_tmp[224 + i] += 4.0 * xc[i] * yc[i] * zc[i] * SZ;
             phi_tmp[224 + i] += 2.0 * xc[i] * yc_pow[i] * SY;
             phi_tmp[224 + i] += 2.0 * xc_pow[i] * yc[i] * SX;
-            phi_tmp[224 + i] += 8.0 * xc[i] * yc[i] * S0[i];
+            phi_tmp[224 + i] += 4.0 * xc[i] * yc[i] * S0[i];
 
             phi_tmp[256 + i] = xc_pow[i] * yc[i] * zc_pow[i] * SXYZ;
             phi_tmp[256 + i] += 2.0 * xc[i] * yc[i] * zc_pow[i] * SYZ;
@@ -5872,7 +5872,7 @@ void gg_collocation_L5_deriv3(
             phi_tmp[256 + i] += 2.0 * xc[i] * zc_pow[i] * SZ;
             phi_tmp[256 + i] += 4.0 * xc[i] * yc[i] * zc[i] * SY;
             phi_tmp[256 + i] += 2.0 * xc_pow[i] * zc[i] * SX;
-            phi_tmp[256 + i] += 2.0 * xc[i] * zc[i] * S0[i];
+            phi_tmp[256 + i] += 4.0 * xc[i] * zc[i] * S0[i];
 
             phi_tmp[288 + i] = xc_pow[i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[288 + i] += 2.0 * xc[i] * zc_pow[32 + i] * SYZ;
@@ -5891,7 +5891,7 @@ void gg_collocation_L5_deriv3(
             phi_tmp[352 + i] += 3.0 * yc_pow[i] * zc[i] * SZ;
             phi_tmp[352 + i] += yc_pow[32 + i] * SY;
             phi_tmp[352 + i] += 3.0 * xc[i] * yc_pow[i] * SX;
-            phi_tmp[352 + i] += 9.0 * yc_pow[i] * S0[i];
+            phi_tmp[352 + i] += 3.0 * yc_pow[i] * S0[i];
 
             phi_tmp[384 + i] = xc[i] * yc_pow[i] * zc_pow[i] * SXYZ;
             phi_tmp[384 + i] += yc_pow[i] * zc_pow[i] * SYZ;
@@ -5909,7 +5909,7 @@ void gg_collocation_L5_deriv3(
             phi_tmp[416 + i] += zc_pow[32 + i] * SZ;
             phi_tmp[416 + i] += 3.0 * yc[i] * zc_pow[i] * SY;
             phi_tmp[416 + i] += 3.0 * xc[i] * zc_pow[i] * SX;
-            phi_tmp[416 + i] += zc_pow[i] * S0[i];
+            phi_tmp[416 + i] += 3.0 * zc_pow[i] * S0[i];
 
             phi_tmp[448 + i] = xc[i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[448 + i] += zc_pow[64 + i] * SYZ;
@@ -8360,7 +8360,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[224 + i] += 6.0 * xc_pow[i] * yc[i] * zc[i] * SZ;
             phi_tmp[224 + i] += 3.0 * xc_pow[i] * yc_pow[i] * SY;
             phi_tmp[224 + i] += 2.0 * xc_pow[32 + i] * yc[i] * SX;
-            phi_tmp[224 + i] += 12.0 * xc_pow[i] * yc[i] * S0[i];
+            phi_tmp[224 + i] += 6.0 * xc_pow[i] * yc[i] * S0[i];
 
             phi_tmp[256 + i] = xc_pow[32 + i] * yc[i] * zc_pow[i] * SXYZ;
             phi_tmp[256 + i] += 3.0 * xc_pow[i] * yc[i] * zc_pow[i] * SYZ;
@@ -8369,7 +8369,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[256 + i] += 3.0 * xc_pow[i] * zc_pow[i] * SZ;
             phi_tmp[256 + i] += 6.0 * xc_pow[i] * yc[i] * zc[i] * SY;
             phi_tmp[256 + i] += 2.0 * xc_pow[32 + i] * zc[i] * SX;
-            phi_tmp[256 + i] += 3.0 * xc_pow[i] * zc[i] * S0[i];
+            phi_tmp[256 + i] += 6.0 * xc_pow[i] * zc[i] * S0[i];
 
             phi_tmp[288 + i] = xc_pow[32 + i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[288 + i] += 3.0 * xc_pow[i] * zc_pow[32 + i] * SYZ;
@@ -8388,7 +8388,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[352 + i] += 6.0 * xc[i] * yc_pow[i] * zc[i] * SZ;
             phi_tmp[352 + i] += 2.0 * xc[i] * yc_pow[32 + i] * SY;
             phi_tmp[352 + i] += 3.0 * xc_pow[i] * yc_pow[i] * SX;
-            phi_tmp[352 + i] += 18.0 * xc[i] * yc_pow[i] * S0[i];
+            phi_tmp[352 + i] += 6.0 * xc[i] * yc_pow[i] * S0[i];
 
             phi_tmp[384 + i] = xc_pow[i] * yc_pow[i] * zc_pow[i] * SXYZ;
             phi_tmp[384 + i] += 2.0 * xc[i] * yc_pow[i] * zc_pow[i] * SYZ;
@@ -8406,7 +8406,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[416 + i] += 2.0 * xc[i] * zc_pow[32 + i] * SZ;
             phi_tmp[416 + i] += 6.0 * xc[i] * yc[i] * zc_pow[i] * SY;
             phi_tmp[416 + i] += 3.0 * xc_pow[i] * zc_pow[i] * SX;
-            phi_tmp[416 + i] += 2.0 * xc[i] * zc_pow[i] * S0[i];
+            phi_tmp[416 + i] += 6.0 * xc[i] * zc_pow[i] * S0[i];
 
             phi_tmp[448 + i] = xc_pow[i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[448 + i] += 2.0 * xc[i] * zc_pow[64 + i] * SYZ;
@@ -8425,7 +8425,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[512 + i] += 4.0 * yc_pow[32 + i] * zc[i] * SZ;
             phi_tmp[512 + i] += yc_pow[64 + i] * SY;
             phi_tmp[512 + i] += 4.0 * xc[i] * yc_pow[32 + i] * SX;
-            phi_tmp[512 + i] += 16.0 * yc_pow[32 + i] * S0[i];
+            phi_tmp[512 + i] += 4.0 * yc_pow[32 + i] * S0[i];
 
             phi_tmp[544 + i] = xc[i] * yc_pow[32 + i] * zc_pow[i] * SXYZ;
             phi_tmp[544 + i] += yc_pow[32 + i] * zc_pow[i] * SYZ;
@@ -8434,7 +8434,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[544 + i] += 3.0 * yc_pow[i] * zc_pow[i] * SZ;
             phi_tmp[544 + i] += 2.0 * yc_pow[32 + i] * zc[i] * SY;
             phi_tmp[544 + i] += 6.0 * xc[i] * yc_pow[i] * zc[i] * SX;
-            phi_tmp[544 + i] += 9.0 * yc_pow[i] * zc[i] * S0[i];
+            phi_tmp[544 + i] += 6.0 * yc_pow[i] * zc[i] * S0[i];
 
             phi_tmp[576 + i] = xc[i] * yc_pow[i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[576 + i] += yc_pow[i] * zc_pow[32 + i] * SYZ;
@@ -8443,7 +8443,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[576 + i] += 2.0 * yc[i] * zc_pow[32 + i] * SZ;
             phi_tmp[576 + i] += 3.0 * yc_pow[i] * zc_pow[i] * SY;
             phi_tmp[576 + i] += 6.0 * xc[i] * yc[i] * zc_pow[i] * SX;
-            phi_tmp[576 + i] += 4.0 * yc[i] * zc_pow[i] * S0[i];
+            phi_tmp[576 + i] += 6.0 * yc[i] * zc_pow[i] * S0[i];
 
             phi_tmp[608 + i] = xc[i] * yc[i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[608 + i] += yc[i] * zc_pow[64 + i] * SYZ;
@@ -8452,7 +8452,7 @@ void gg_collocation_L6_deriv3(
             phi_tmp[608 + i] += zc_pow[64 + i] * SZ;
             phi_tmp[608 + i] += 4.0 * yc[i] * zc_pow[32 + i] * SY;
             phi_tmp[608 + i] += 4.0 * xc[i] * zc_pow[32 + i] * SX;
-            phi_tmp[608 + i] += zc_pow[32 + i] * S0[i];
+            phi_tmp[608 + i] += 4.0 * zc_pow[32 + i] * S0[i];
 
             phi_tmp[640 + i] = xc[i] * zc_pow[96 + i] * SXYZ;
             phi_tmp[640 + i] += zc_pow[96 + i] * SYZ;
@@ -11536,7 +11536,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[224 + i] += 8.0 * xc_pow[32 + i] * yc[i] * zc[i] * SZ;
             phi_tmp[224 + i] += 4.0 * xc_pow[32 + i] * yc_pow[i] * SY;
             phi_tmp[224 + i] += 2.0 * xc_pow[64 + i] * yc[i] * SX;
-            phi_tmp[224 + i] += 16.0 * xc_pow[32 + i] * yc[i] * S0[i];
+            phi_tmp[224 + i] += 8.0 * xc_pow[32 + i] * yc[i] * S0[i];
 
             phi_tmp[256 + i] = xc_pow[64 + i] * yc[i] * zc_pow[i] * SXYZ;
             phi_tmp[256 + i] += 4.0 * xc_pow[32 + i] * yc[i] * zc_pow[i] * SYZ;
@@ -11545,7 +11545,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[256 + i] += 4.0 * xc_pow[32 + i] * zc_pow[i] * SZ;
             phi_tmp[256 + i] += 8.0 * xc_pow[32 + i] * yc[i] * zc[i] * SY;
             phi_tmp[256 + i] += 2.0 * xc_pow[64 + i] * zc[i] * SX;
-            phi_tmp[256 + i] += 4.0 * xc_pow[32 + i] * zc[i] * S0[i];
+            phi_tmp[256 + i] += 8.0 * xc_pow[32 + i] * zc[i] * S0[i];
 
             phi_tmp[288 + i] = xc_pow[64 + i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[288 + i] += 4.0 * xc_pow[32 + i] * zc_pow[32 + i] * SYZ;
@@ -11564,7 +11564,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[352 + i] += 9.0 * xc_pow[i] * yc_pow[i] * zc[i] * SZ;
             phi_tmp[352 + i] += 3.0 * xc_pow[i] * yc_pow[32 + i] * SY;
             phi_tmp[352 + i] += 3.0 * xc_pow[32 + i] * yc_pow[i] * SX;
-            phi_tmp[352 + i] += 27.0 * xc_pow[i] * yc_pow[i] * S0[i];
+            phi_tmp[352 + i] += 9.0 * xc_pow[i] * yc_pow[i] * S0[i];
 
             phi_tmp[384 + i] = xc_pow[32 + i] * yc_pow[i] * zc_pow[i] * SXYZ;
             phi_tmp[384 + i] += 3.0 * xc_pow[i] * yc_pow[i] * zc_pow[i] * SYZ;
@@ -11582,7 +11582,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[416 + i] += 3.0 * xc_pow[i] * zc_pow[32 + i] * SZ;
             phi_tmp[416 + i] += 9.0 * xc_pow[i] * yc[i] * zc_pow[i] * SY;
             phi_tmp[416 + i] += 3.0 * xc_pow[32 + i] * zc_pow[i] * SX;
-            phi_tmp[416 + i] += 3.0 * xc_pow[i] * zc_pow[i] * S0[i];
+            phi_tmp[416 + i] += 9.0 * xc_pow[i] * zc_pow[i] * S0[i];
 
             phi_tmp[448 + i] = xc_pow[32 + i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[448 + i] += 3.0 * xc_pow[i] * zc_pow[64 + i] * SYZ;
@@ -11601,7 +11601,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[512 + i] += 8.0 * xc[i] * yc_pow[32 + i] * zc[i] * SZ;
             phi_tmp[512 + i] += 2.0 * xc[i] * yc_pow[64 + i] * SY;
             phi_tmp[512 + i] += 4.0 * xc_pow[i] * yc_pow[32 + i] * SX;
-            phi_tmp[512 + i] += 32.0 * xc[i] * yc_pow[32 + i] * S0[i];
+            phi_tmp[512 + i] += 8.0 * xc[i] * yc_pow[32 + i] * S0[i];
 
             phi_tmp[544 + i] = xc_pow[i] * yc_pow[32 + i] * zc_pow[i] * SXYZ;
             phi_tmp[544 + i] += 2.0 * xc[i] * yc_pow[32 + i] * zc_pow[i] * SYZ;
@@ -11610,7 +11610,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[544 + i] += 6.0 * xc[i] * yc_pow[i] * zc_pow[i] * SZ;
             phi_tmp[544 + i] += 4.0 * xc[i] * yc_pow[32 + i] * zc[i] * SY;
             phi_tmp[544 + i] += 6.0 * xc_pow[i] * yc_pow[i] * zc[i] * SX;
-            phi_tmp[544 + i] += 18.0 * xc[i] * yc_pow[i] * zc[i] * S0[i];
+            phi_tmp[544 + i] += 12.0 * xc[i] * yc_pow[i] * zc[i] * S0[i];
 
             phi_tmp[576 + i] = xc_pow[i] * yc_pow[i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[576 + i] += 2.0 * xc[i] * yc_pow[i] * zc_pow[32 + i] * SYZ;
@@ -11619,7 +11619,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[576 + i] += 4.0 * xc[i] * yc[i] * zc_pow[32 + i] * SZ;
             phi_tmp[576 + i] += 6.0 * xc[i] * yc_pow[i] * zc_pow[i] * SY;
             phi_tmp[576 + i] += 6.0 * xc_pow[i] * yc[i] * zc_pow[i] * SX;
-            phi_tmp[576 + i] += 8.0 * xc[i] * yc[i] * zc_pow[i] * S0[i];
+            phi_tmp[576 + i] += 12.0 * xc[i] * yc[i] * zc_pow[i] * S0[i];
 
             phi_tmp[608 + i] = xc_pow[i] * yc[i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[608 + i] += 2.0 * xc[i] * yc[i] * zc_pow[64 + i] * SYZ;
@@ -11628,7 +11628,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[608 + i] += 2.0 * xc[i] * zc_pow[64 + i] * SZ;
             phi_tmp[608 + i] += 8.0 * xc[i] * yc[i] * zc_pow[32 + i] * SY;
             phi_tmp[608 + i] += 4.0 * xc_pow[i] * zc_pow[32 + i] * SX;
-            phi_tmp[608 + i] += 2.0 * xc[i] * zc_pow[32 + i] * S0[i];
+            phi_tmp[608 + i] += 8.0 * xc[i] * zc_pow[32 + i] * S0[i];
 
             phi_tmp[640 + i] = xc_pow[i] * zc_pow[96 + i] * SXYZ;
             phi_tmp[640 + i] += 2.0 * xc[i] * zc_pow[96 + i] * SYZ;
@@ -11647,7 +11647,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[704 + i] += 5.0 * yc_pow[64 + i] * zc[i] * SZ;
             phi_tmp[704 + i] += yc_pow[96 + i] * SY;
             phi_tmp[704 + i] += 5.0 * xc[i] * yc_pow[64 + i] * SX;
-            phi_tmp[704 + i] += 25.0 * yc_pow[64 + i] * S0[i];
+            phi_tmp[704 + i] += 5.0 * yc_pow[64 + i] * S0[i];
 
             phi_tmp[736 + i] = xc[i] * yc_pow[64 + i] * zc_pow[i] * SXYZ;
             phi_tmp[736 + i] += yc_pow[64 + i] * zc_pow[i] * SYZ;
@@ -11656,7 +11656,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[736 + i] += 4.0 * yc_pow[32 + i] * zc_pow[i] * SZ;
             phi_tmp[736 + i] += 2.0 * yc_pow[64 + i] * zc[i] * SY;
             phi_tmp[736 + i] += 8.0 * xc[i] * yc_pow[32 + i] * zc[i] * SX;
-            phi_tmp[736 + i] += 16.0 * yc_pow[32 + i] * zc[i] * S0[i];
+            phi_tmp[736 + i] += 8.0 * yc_pow[32 + i] * zc[i] * S0[i];
 
             phi_tmp[768 + i] = xc[i] * yc_pow[32 + i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[768 + i] += yc_pow[32 + i] * zc_pow[32 + i] * SYZ;
@@ -11674,7 +11674,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[800 + i] += 2.0 * yc[i] * zc_pow[64 + i] * SZ;
             phi_tmp[800 + i] += 4.0 * yc_pow[i] * zc_pow[32 + i] * SY;
             phi_tmp[800 + i] += 8.0 * xc[i] * yc[i] * zc_pow[32 + i] * SX;
-            phi_tmp[800 + i] += 4.0 * yc[i] * zc_pow[32 + i] * S0[i];
+            phi_tmp[800 + i] += 8.0 * yc[i] * zc_pow[32 + i] * S0[i];
 
             phi_tmp[832 + i] = xc[i] * yc[i] * zc_pow[96 + i] * SXYZ;
             phi_tmp[832 + i] += yc[i] * zc_pow[96 + i] * SYZ;
@@ -11683,7 +11683,7 @@ void gg_collocation_L7_deriv3(
             phi_tmp[832 + i] += zc_pow[96 + i] * SZ;
             phi_tmp[832 + i] += 5.0 * yc[i] * zc_pow[64 + i] * SY;
             phi_tmp[832 + i] += 5.0 * xc[i] * zc_pow[64 + i] * SX;
-            phi_tmp[832 + i] += zc_pow[64 + i] * S0[i];
+            phi_tmp[832 + i] += 5.0 * zc_pow[64 + i] * S0[i];
 
             phi_tmp[864 + i] = xc[i] * zc_pow[128 + i] * SXYZ;
             phi_tmp[864 + i] += zc_pow[128 + i] * SYZ;
@@ -15494,7 +15494,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[224 + i] += 10.0 * xc_pow[64 + i] * yc[i] * zc[i] * SZ;
             phi_tmp[224 + i] += 5.0 * xc_pow[64 + i] * yc_pow[i] * SY;
             phi_tmp[224 + i] += 2.0 * xc_pow[96 + i] * yc[i] * SX;
-            phi_tmp[224 + i] += 20.0 * xc_pow[64 + i] * yc[i] * S0[i];
+            phi_tmp[224 + i] += 10.0 * xc_pow[64 + i] * yc[i] * S0[i];
 
             phi_tmp[256 + i] = xc_pow[96 + i] * yc[i] * zc_pow[i] * SXYZ;
             phi_tmp[256 + i] += 5.0 * xc_pow[64 + i] * yc[i] * zc_pow[i] * SYZ;
@@ -15503,7 +15503,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[256 + i] += 5.0 * xc_pow[64 + i] * zc_pow[i] * SZ;
             phi_tmp[256 + i] += 10.0 * xc_pow[64 + i] * yc[i] * zc[i] * SY;
             phi_tmp[256 + i] += 2.0 * xc_pow[96 + i] * zc[i] * SX;
-            phi_tmp[256 + i] += 5.0 * xc_pow[64 + i] * zc[i] * S0[i];
+            phi_tmp[256 + i] += 10.0 * xc_pow[64 + i] * zc[i] * S0[i];
 
             phi_tmp[288 + i] = xc_pow[96 + i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[288 + i] += 5.0 * xc_pow[64 + i] * zc_pow[32 + i] * SYZ;
@@ -15522,7 +15522,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[352 + i] += 12.0 * xc_pow[32 + i] * yc_pow[i] * zc[i] * SZ;
             phi_tmp[352 + i] += 4.0 * xc_pow[32 + i] * yc_pow[32 + i] * SY;
             phi_tmp[352 + i] += 3.0 * xc_pow[64 + i] * yc_pow[i] * SX;
-            phi_tmp[352 + i] += 36.0 * xc_pow[32 + i] * yc_pow[i] * S0[i];
+            phi_tmp[352 + i] += 12.0 * xc_pow[32 + i] * yc_pow[i] * S0[i];
 
             phi_tmp[384 + i] = xc_pow[64 + i] * yc_pow[i] * zc_pow[i] * SXYZ;
             phi_tmp[384 + i] += 4.0 * xc_pow[32 + i] * yc_pow[i] * zc_pow[i] * SYZ;
@@ -15540,7 +15540,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[416 + i] += 4.0 * xc_pow[32 + i] * zc_pow[32 + i] * SZ;
             phi_tmp[416 + i] += 12.0 * xc_pow[32 + i] * yc[i] * zc_pow[i] * SY;
             phi_tmp[416 + i] += 3.0 * xc_pow[64 + i] * zc_pow[i] * SX;
-            phi_tmp[416 + i] += 4.0 * xc_pow[32 + i] * zc_pow[i] * S0[i];
+            phi_tmp[416 + i] += 12.0 * xc_pow[32 + i] * zc_pow[i] * S0[i];
 
             phi_tmp[448 + i] = xc_pow[64 + i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[448 + i] += 4.0 * xc_pow[32 + i] * zc_pow[64 + i] * SYZ;
@@ -15559,7 +15559,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[512 + i] += 12.0 * xc_pow[i] * yc_pow[32 + i] * zc[i] * SZ;
             phi_tmp[512 + i] += 3.0 * xc_pow[i] * yc_pow[64 + i] * SY;
             phi_tmp[512 + i] += 4.0 * xc_pow[32 + i] * yc_pow[32 + i] * SX;
-            phi_tmp[512 + i] += 48.0 * xc_pow[i] * yc_pow[32 + i] * S0[i];
+            phi_tmp[512 + i] += 12.0 * xc_pow[i] * yc_pow[32 + i] * S0[i];
 
             phi_tmp[544 + i] = xc_pow[32 + i] * yc_pow[32 + i] * zc_pow[i] * SXYZ;
             phi_tmp[544 + i] += 3.0 * xc_pow[i] * yc_pow[32 + i] * zc_pow[i] * SYZ;
@@ -15568,7 +15568,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[544 + i] += 9.0 * xc_pow[i] * yc_pow[i] * zc_pow[i] * SZ;
             phi_tmp[544 + i] += 6.0 * xc_pow[i] * yc_pow[32 + i] * zc[i] * SY;
             phi_tmp[544 + i] += 6.0 * xc_pow[32 + i] * yc_pow[i] * zc[i] * SX;
-            phi_tmp[544 + i] += 27.0 * xc_pow[i] * yc_pow[i] * zc[i] * S0[i];
+            phi_tmp[544 + i] += 18.0 * xc_pow[i] * yc_pow[i] * zc[i] * S0[i];
 
             phi_tmp[576 + i] = xc_pow[32 + i] * yc_pow[i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[576 + i] += 3.0 * xc_pow[i] * yc_pow[i] * zc_pow[32 + i] * SYZ;
@@ -15577,7 +15577,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[576 + i] += 6.0 * xc_pow[i] * yc[i] * zc_pow[32 + i] * SZ;
             phi_tmp[576 + i] += 9.0 * xc_pow[i] * yc_pow[i] * zc_pow[i] * SY;
             phi_tmp[576 + i] += 6.0 * xc_pow[32 + i] * yc[i] * zc_pow[i] * SX;
-            phi_tmp[576 + i] += 12.0 * xc_pow[i] * yc[i] * zc_pow[i] * S0[i];
+            phi_tmp[576 + i] += 18.0 * xc_pow[i] * yc[i] * zc_pow[i] * S0[i];
 
             phi_tmp[608 + i] = xc_pow[32 + i] * yc[i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[608 + i] += 3.0 * xc_pow[i] * yc[i] * zc_pow[64 + i] * SYZ;
@@ -15586,7 +15586,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[608 + i] += 3.0 * xc_pow[i] * zc_pow[64 + i] * SZ;
             phi_tmp[608 + i] += 12.0 * xc_pow[i] * yc[i] * zc_pow[32 + i] * SY;
             phi_tmp[608 + i] += 4.0 * xc_pow[32 + i] * zc_pow[32 + i] * SX;
-            phi_tmp[608 + i] += 3.0 * xc_pow[i] * zc_pow[32 + i] * S0[i];
+            phi_tmp[608 + i] += 12.0 * xc_pow[i] * zc_pow[32 + i] * S0[i];
 
             phi_tmp[640 + i] = xc_pow[32 + i] * zc_pow[96 + i] * SXYZ;
             phi_tmp[640 + i] += 3.0 * xc_pow[i] * zc_pow[96 + i] * SYZ;
@@ -15605,7 +15605,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[704 + i] += 10.0 * xc[i] * yc_pow[64 + i] * zc[i] * SZ;
             phi_tmp[704 + i] += 2.0 * xc[i] * yc_pow[96 + i] * SY;
             phi_tmp[704 + i] += 5.0 * xc_pow[i] * yc_pow[64 + i] * SX;
-            phi_tmp[704 + i] += 50.0 * xc[i] * yc_pow[64 + i] * S0[i];
+            phi_tmp[704 + i] += 10.0 * xc[i] * yc_pow[64 + i] * S0[i];
 
             phi_tmp[736 + i] = xc_pow[i] * yc_pow[64 + i] * zc_pow[i] * SXYZ;
             phi_tmp[736 + i] += 2.0 * xc[i] * yc_pow[64 + i] * zc_pow[i] * SYZ;
@@ -15614,7 +15614,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[736 + i] += 8.0 * xc[i] * yc_pow[32 + i] * zc_pow[i] * SZ;
             phi_tmp[736 + i] += 4.0 * xc[i] * yc_pow[64 + i] * zc[i] * SY;
             phi_tmp[736 + i] += 8.0 * xc_pow[i] * yc_pow[32 + i] * zc[i] * SX;
-            phi_tmp[736 + i] += 32.0 * xc[i] * yc_pow[32 + i] * zc[i] * S0[i];
+            phi_tmp[736 + i] += 16.0 * xc[i] * yc_pow[32 + i] * zc[i] * S0[i];
 
             phi_tmp[768 + i] = xc_pow[i] * yc_pow[32 + i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[768 + i] += 2.0 * xc[i] * yc_pow[32 + i] * zc_pow[32 + i] * SYZ;
@@ -15632,7 +15632,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[800 + i] += 4.0 * xc[i] * yc[i] * zc_pow[64 + i] * SZ;
             phi_tmp[800 + i] += 8.0 * xc[i] * yc_pow[i] * zc_pow[32 + i] * SY;
             phi_tmp[800 + i] += 8.0 * xc_pow[i] * yc[i] * zc_pow[32 + i] * SX;
-            phi_tmp[800 + i] += 8.0 * xc[i] * yc[i] * zc_pow[32 + i] * S0[i];
+            phi_tmp[800 + i] += 16.0 * xc[i] * yc[i] * zc_pow[32 + i] * S0[i];
 
             phi_tmp[832 + i] = xc_pow[i] * yc[i] * zc_pow[96 + i] * SXYZ;
             phi_tmp[832 + i] += 2.0 * xc[i] * yc[i] * zc_pow[96 + i] * SYZ;
@@ -15641,7 +15641,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[832 + i] += 2.0 * xc[i] * zc_pow[96 + i] * SZ;
             phi_tmp[832 + i] += 10.0 * xc[i] * yc[i] * zc_pow[64 + i] * SY;
             phi_tmp[832 + i] += 5.0 * xc_pow[i] * zc_pow[64 + i] * SX;
-            phi_tmp[832 + i] += 2.0 * xc[i] * zc_pow[64 + i] * S0[i];
+            phi_tmp[832 + i] += 10.0 * xc[i] * zc_pow[64 + i] * S0[i];
 
             phi_tmp[864 + i] = xc_pow[i] * zc_pow[128 + i] * SXYZ;
             phi_tmp[864 + i] += 2.0 * xc[i] * zc_pow[128 + i] * SYZ;
@@ -15660,7 +15660,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[928 + i] += 6.0 * yc_pow[96 + i] * zc[i] * SZ;
             phi_tmp[928 + i] += yc_pow[128 + i] * SY;
             phi_tmp[928 + i] += 6.0 * xc[i] * yc_pow[96 + i] * SX;
-            phi_tmp[928 + i] += 36.0 * yc_pow[96 + i] * S0[i];
+            phi_tmp[928 + i] += 6.0 * yc_pow[96 + i] * S0[i];
 
             phi_tmp[960 + i] = xc[i] * yc_pow[96 + i] * zc_pow[i] * SXYZ;
             phi_tmp[960 + i] += yc_pow[96 + i] * zc_pow[i] * SYZ;
@@ -15669,7 +15669,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[960 + i] += 5.0 * yc_pow[64 + i] * zc_pow[i] * SZ;
             phi_tmp[960 + i] += 2.0 * yc_pow[96 + i] * zc[i] * SY;
             phi_tmp[960 + i] += 10.0 * xc[i] * yc_pow[64 + i] * zc[i] * SX;
-            phi_tmp[960 + i] += 25.0 * yc_pow[64 + i] * zc[i] * S0[i];
+            phi_tmp[960 + i] += 10.0 * yc_pow[64 + i] * zc[i] * S0[i];
 
             phi_tmp[992 + i] = xc[i] * yc_pow[64 + i] * zc_pow[32 + i] * SXYZ;
             phi_tmp[992 + i] += yc_pow[64 + i] * zc_pow[32 + i] * SYZ;
@@ -15678,7 +15678,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[992 + i] += 4.0 * yc_pow[32 + i] * zc_pow[32 + i] * SZ;
             phi_tmp[992 + i] += 3.0 * yc_pow[64 + i] * zc_pow[i] * SY;
             phi_tmp[992 + i] += 12.0 * xc[i] * yc_pow[32 + i] * zc_pow[i] * SX;
-            phi_tmp[992 + i] += 16.0 * yc_pow[32 + i] * zc_pow[i] * S0[i];
+            phi_tmp[992 + i] += 12.0 * yc_pow[32 + i] * zc_pow[i] * S0[i];
 
             phi_tmp[1024 + i] = xc[i] * yc_pow[32 + i] * zc_pow[64 + i] * SXYZ;
             phi_tmp[1024 + i] += yc_pow[32 + i] * zc_pow[64 + i] * SYZ;
@@ -15687,7 +15687,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[1024 + i] += 3.0 * yc_pow[i] * zc_pow[64 + i] * SZ;
             phi_tmp[1024 + i] += 4.0 * yc_pow[32 + i] * zc_pow[32 + i] * SY;
             phi_tmp[1024 + i] += 12.0 * xc[i] * yc_pow[i] * zc_pow[32 + i] * SX;
-            phi_tmp[1024 + i] += 9.0 * yc_pow[i] * zc_pow[32 + i] * S0[i];
+            phi_tmp[1024 + i] += 12.0 * yc_pow[i] * zc_pow[32 + i] * S0[i];
 
             phi_tmp[1056 + i] = xc[i] * yc_pow[i] * zc_pow[96 + i] * SXYZ;
             phi_tmp[1056 + i] += yc_pow[i] * zc_pow[96 + i] * SYZ;
@@ -15696,7 +15696,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[1056 + i] += 2.0 * yc[i] * zc_pow[96 + i] * SZ;
             phi_tmp[1056 + i] += 5.0 * yc_pow[i] * zc_pow[64 + i] * SY;
             phi_tmp[1056 + i] += 10.0 * xc[i] * yc[i] * zc_pow[64 + i] * SX;
-            phi_tmp[1056 + i] += 4.0 * yc[i] * zc_pow[64 + i] * S0[i];
+            phi_tmp[1056 + i] += 10.0 * yc[i] * zc_pow[64 + i] * S0[i];
 
             phi_tmp[1088 + i] = xc[i] * yc[i] * zc_pow[128 + i] * SXYZ;
             phi_tmp[1088 + i] += yc[i] * zc_pow[128 + i] * SYZ;
@@ -15705,7 +15705,7 @@ void gg_collocation_L8_deriv3(
             phi_tmp[1088 + i] += zc_pow[128 + i] * SZ;
             phi_tmp[1088 + i] += 6.0 * yc[i] * zc_pow[96 + i] * SY;
             phi_tmp[1088 + i] += 6.0 * xc[i] * zc_pow[96 + i] * SX;
-            phi_tmp[1088 + i] += zc_pow[96 + i] * S0[i];
+            phi_tmp[1088 + i] += 6.0 * zc_pow[96 + i] * S0[i];
 
             phi_tmp[1120 + i] = xc[i] * zc_pow[160 + i] * SXYZ;
             phi_tmp[1120 + i] += zc_pow[160 + i] * SYZ;
