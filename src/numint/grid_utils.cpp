@@ -1,3 +1,4 @@
+#include <array>
 #include <occ/core/parallel.h>
 #include <algorithm>
 #include <cassert>
@@ -522,7 +523,20 @@ Mat becke_weight_hessian(
     return result;
   const Mat R = calculate_interatomic_distances(positions);
   const Mat a = size_adjustment_matrix(radii, treutler_ahlrichs);
-  const Mat3 I3 = Mat3::Identity();
+  // Of the pair C, D in column C: the inverse distance, zero for C = D, and the
+  // unit vector from D to C. All pair quantities below have one element for
+  // each atom D, in loops that vectorize.
+  Mat inv = Mat::Zero(natom, natom);
+  std::array<Mat, 3> axis;
+  axis.fill(Mat::Zero(natom, natom));
+  for (int C = 0; C < natom; C++)
+    for (int D = 0; D < natom; D++)
+      if (C != D) {
+        inv(D, C) = 1.0 / R(D, C);
+        for (int x = 0; x < 3; x++)
+          axis[x](D, C) = (positions(x, C) - positions(x, D)) * inv(D, C);
+      }
+  const Mat shift = a.transpose();
 
   // Per point, with kappa_C = e w0 P_C (delta_CA / Z - P_A / Z^2), the
   // point-fixed second derivative of e w is
@@ -530,25 +544,28 @@ Mat becke_weight_hessian(
   //   sum_C kappa_C (BS_C + gl_C gl_C^T)
   //     - e w0 (gPA gZ^T + gZ gPA^T) / Z^2 + 2 e w0 P_A gZ gZ^T / Z^3,
   //
-  // where BS_C (the d2 ln s terms) touches only the 3x3 blocks of C with
-  // each D. Those blocks are added directly; the rank-1 terms are queued as
-  // column pairs and applied as one GEMM per batch, so no point builds a
-  // dense 3N x 3N matrix.
+  // where BS_C, the second derivatives of ln s_CD for all D, touches only the
+  // 3x3 blocks of C with each D. With the derivatives m_C, m_D, m_CC, m_CD and
+  // m_DD of mu, those of ln s are
+  //
+  //   beta m_X   and   alpha m_X m_Y^T + beta m_XY.
+  //
+  // The rank-1 terms are queued as column pairs and applied as one GEMM per
+  // batch, so no point builds a dense 3N x 3N matrix.
   struct Scratch {
     Mat H, U, V;
     Eigen::Index ncol{0};
-    Vec dist, P;
-    Mat s;
-    std::vector<Vec3> u, gC, gD;
-    std::vector<Mat3> hCC, hCD, hDD;
-    std::vector<Vec> gl;
+    Vec dist, invr, P, alpha, beta, cc;
+    Mat s, s1, s2; ///< (D, C): s and its derivatives with respect to nu
+    Mat u, mC, mD; ///< (D, x)
+    Mat dd;        ///< (D, xy): the blocks D, D
+    Mat cd;        ///< (D + natom * C, xy): the blocks C, D
+    Mat gl;        ///< (3 N, C)
     Vec gZ, gPA;
     // queue the rank-1 term scale * a b^T
-    void push(const Vec &a, const Vec &b, double scale) {
-      if (ncol == U.cols()) {
-        H.noalias() += U * V.transpose();
-        ncol = 0;
-      }
+    void push(const Eigen::Ref<const Vec> &a, const Vec &b, double scale) {
+      if (ncol == U.cols())
+        flush();
       U.col(ncol) = a;
       V.col(ncol) = scale * b;
       ++ncol;
@@ -568,16 +585,15 @@ Mat becke_weight_hessian(
       t.H = Mat::Zero(n3, n3);
       t.U.resize(n3, batch_cols);
       t.V.resize(n3, batch_cols);
-      t.dist.resize(natom);
-      t.P.resize(natom);
-      t.s.resize(natom, natom);
-      t.u.resize(natom);
-      t.gC.resize(natom * natom);
-      t.gD.resize(natom * natom);
-      t.hCC.resize(natom * natom);
-      t.hCD.resize(natom * natom);
-      t.hDD.resize(natom * natom);
-      t.gl.assign(natom, Vec(n3));
+      for (Vec *v : {&t.dist, &t.invr, &t.P, &t.alpha, &t.beta, &t.cc})
+        v->resize(natom);
+      for (Mat *m : {&t.s, &t.s1, &t.s2})
+        m->resize(natom, natom);
+      for (Mat *m : {&t.u, &t.mC, &t.mD})
+        m->resize(natom, 3);
+      t.dd = Mat::Zero(natom, 9);
+      t.cd = Mat::Zero(natom * natom, 9);
+      t.gl.resize(n3, natom);
       t.gZ.resize(n3);
       t.gPA.resize(n3);
       return t;
@@ -588,91 +604,29 @@ Mat becke_weight_hessian(
       if (wg == 0.0 || eg == 0.0)
         return;
       auto &t = tls.local();
-      const Vec3 r = points.col(g);
       for (int C = 0; C < natom; C++) {
-        Vec3 d = r - positions.col(C);
-        t.dist(C) = d.norm();
-        t.u[C] = t.dist(C) > 0 ? Vec3(d / t.dist(C)) : Vec3::Zero();
+        const Vec3 d = points.col(g) - positions.col(C);
+        const double r = d.norm();
+        t.dist(C) = r;
+        t.invr(C) = r > 0 ? 1.0 / r : 0.0;
+        t.u.row(C) = d.transpose() * t.invr(C);
       }
-      // s(C, D) for every pair (the cell functions need them all), then
-      // the derivatives only for pairs whose first atom has a cell that
-      // contributes (P_C >= 1e-18 Z, or the parent): typically a few atoms.
-      t.s.setOnes();
-      for (int C = 0; C < natom; C++)
+      const double *dist = t.dist.data(), *invr = t.invr.data();
+      for (int C = 0; C < natom; C++) {
+        const double *iR = inv.col(C).data(), *aC = shift.col(C).data();
+        double *s = t.s.col(C).data(), *s1 = t.s1.col(C).data(),
+               *s2 = t.s2.col(C).data();
+        const double rC = dist[C];
         for (int D = 0; D < natom; D++) {
-          if (C == D)
-            continue;
-          const double mu = (t.dist(C) - t.dist(D)) / R(C, D);
-          const double nu = mu + a(C, D) * (1.0 - mu * mu);
+          const double mu = (rC - dist[D]) * iR[D];
           double f, df, d2f;
-          becke_f2(nu, f, df, d2f);
-          t.s(C, D) = 0.5 * (1.0 - f);
+          becke_f2(mu + aC[D] * (1.0 - mu * mu), f, df, d2f);
+          s[D] = 0.5 * (1.0 - f);
+          s1[D] = -0.5 * df;
+          s2[D] = -0.5 * d2f;
         }
-      for (int C = 0; C < natom; C++) {
-        double p = 1.0;
-        for (int D = 0; D < natom; D++)
-          if (D != C)
-            p *= t.s(C, D);
-        t.P(C) = p;
-      }
-      {
-        const double Zs = t.P.sum();
-        for (int C = 0; C < natom; C++) {
-          if (t.P(C) == 0.0 || (C != A && t.P(C) < 1e-18 * Zs))
-            continue;
-          for (int D = 0; D < natom; D++) {
-            if (C == D)
-              continue;
-            const double Rcd = R(C, D);
-            const double N = t.dist(C) - t.dist(D);
-            const double mu = N / Rcd;
-            const Vec3 eCD = (positions.col(C) - positions.col(D)) / Rcd;
-            const Vec3 dN_C = -t.u[C], dN_D = t.u[D];
-            const Vec3 dR_C = eCD, dR_D = -eCD;
-            const Mat3 d2N_CC =
-                t.dist(C) > 0
-                    ? Mat3((I3 - t.u[C] * t.u[C].transpose()) / t.dist(C))
-                    : Mat3(Mat3::Zero());
-            const Mat3 d2N_DD =
-                t.dist(D) > 0
-                    ? Mat3(-(I3 - t.u[D] * t.u[D].transpose()) / t.dist(D))
-                    : Mat3(Mat3::Zero());
-            const Mat3 Pe = (I3 - eCD * eCD.transpose()) / Rcd;
-            const Mat3 d2R_CC = Pe, d2R_DD = Pe, d2R_CD = -Pe;
-            const double R2 = Rcd * Rcd, R3 = R2 * Rcd;
-            auto dmu = [&](const Vec3 &dN, const Vec3 &dR) -> Vec3 {
-              return dN / Rcd - N * dR / R2;
-            };
-            auto d2mu = [&](const Mat3 &d2N, const Vec3 &dNx,
-                            const Vec3 &dRx, const Vec3 &dNy,
-                            const Vec3 &dRy, const Mat3 &d2R) -> Mat3 {
-              return d2N / Rcd -
-                     (dNx * dRy.transpose() + dRx * dNy.transpose()) / R2 -
-                     N * d2R / R2 + 2.0 * N * dRx * dRy.transpose() / R3;
-            };
-            const Vec3 mC = dmu(dN_C, dR_C), mD = dmu(dN_D, dR_D);
-            const Mat3 mCC = d2mu(d2N_CC, dN_C, dR_C, dN_C, dR_C, d2R_CC);
-            const Mat3 mDD = d2mu(d2N_DD, dN_D, dR_D, dN_D, dR_D, d2R_DD);
-            const Mat3 mCD =
-                d2mu(Mat3::Zero(), dN_C, dR_C, dN_D, dR_D, d2R_CD);
-            const double acd = a(C, D);
-            const double nu = mu + acd * (1.0 - mu * mu);
-            const double dnu = 1.0 - 2.0 * acd * mu;
-            double f, df, d2f;
-            becke_f2(nu, f, df, d2f);
-            const double s1 = -0.5 * df, s2 = -0.5 * d2f;
-            const Vec3 nC = dnu * mC, nD = dnu * mD;
-            const Mat3 nCC = dnu * mCC - 2.0 * acd * mC * mC.transpose();
-            const Mat3 nDD = dnu * mDD - 2.0 * acd * mD * mD.transpose();
-            const Mat3 nCD = dnu * mCD - 2.0 * acd * mC * mD.transpose();
-            const int k2 = C * natom + D;
-            t.gC[k2] = s1 * nC;
-            t.gD[k2] = s1 * nD;
-            t.hCC[k2] = s2 * nC * nC.transpose() + s1 * nCC;
-            t.hDD[k2] = s2 * nD * nD.transpose() + s1 * nDD;
-            t.hCD[k2] = s2 * nC * nD.transpose() + s1 * nCD;
-          }
-        }
+        s[C] = 1.0;
+        t.P(C) = t.s.col(C).prod();
       }
       const double Z = t.P.sum();
       const double PA = t.P(A);
@@ -691,28 +645,67 @@ Mat becke_weight_hessian(
           continue;
         const double kappa =
             eg * w0 * t.P(C) * ((C == A ? 1.0 / Z : 0.0) - PA / (Z * Z));
-        Vec &gl = t.gl[C];
-        gl.setZero();
+        const double *iR = inv.col(C).data(), *aC = shift.col(C).data();
+        const double *s = t.s.col(C).data(), *s1 = t.s1.col(C).data(),
+                     *s2 = t.s2.col(C).data();
+        double *alpha = t.alpha.data(), *beta = t.beta.data();
+        const double rC = dist[C], irC = invr[C];
         for (int D = 0; D < natom; D++) {
-          if (D == C)
-            continue;
-          const int k2 = C * natom + D;
-          const double sc = t.s(C, D);
-          const Vec3 vC = t.gC[k2] / sc, vD = t.gD[k2] / sc;
-          gl.segment<3>(3 * C) += vC;
-          gl.segment<3>(3 * D) += vD;
-          t.H.block<3, 3>(3 * C, 3 * C) +=
-              kappa * (t.hCC[k2] / sc - vC * vC.transpose());
-          t.H.block<3, 3>(3 * D, 3 * D) +=
-              kappa * (t.hDD[k2] / sc - vD * vD.transpose());
-          const Mat3 cd = kappa * (t.hCD[k2] / sc - vC * vD.transpose());
-          t.H.block<3, 3>(3 * C, 3 * D) += cd;
-          t.H.block<3, 3>(3 * D, 3 * C) += cd.transpose();
+          const double mu = (rC - dist[D]) * iR[D];
+          const double dnu = 1.0 - 2.0 * aC[D] * mu, is = 1.0 / s[D];
+          beta[D] = s1[D] * dnu * is;
+          alpha[D] = (s2[D] * dnu * dnu - 2.0 * aC[D] * s1[D]) * is -
+                     beta[D] * beta[D];
         }
-        t.push(gl, gl, kappa);
-        gZ += t.P(C) * gl;
+        // No term with itself: its inverse distance is zero
+        Vec3 sum = Vec3::Zero();
+        for (int x = 0; x < 3; x++) {
+          const double *ex = axis[x].col(C).data(), *uD = t.u.col(x).data();
+          double *mC = t.mC.col(x).data(), *mD = t.mD.col(x).data();
+          const double uC = uD[C];
+          for (int D = 0; D < natom; D++) {
+            const double muR = (rC - dist[D]) * iR[D] * iR[D];
+            mC[D] = -uC * iR[D] - muR * ex[D];
+            mD[D] = uD[D] * iR[D] + muR * ex[D];
+          }
+          sum(x) = t.mC.col(x).dot(t.beta);
+          for (int D = 0; D < natom; D++)
+            t.gl(3 * D + x, C) = beta[D] * mD[D];
+        }
+        t.gl.col(C).segment<3>(3 * C) += sum;
+
+        for (int x = 0; x < 3; x++)
+          for (int y = 0; y < 3; y++) {
+            const double *ex = axis[x].col(C).data(),
+                         *ey = axis[y].col(C).data();
+            const double *ux = t.u.col(x).data(), *uy = t.u.col(y).data();
+            const double *mCx = t.mC.col(x).data(), *mCy = t.mC.col(y).data(),
+                         *mDx = t.mD.col(x).data(), *mDy = t.mD.col(y).data();
+            double *dd = t.dd.col(3 * x + y).data();
+            double *cd = t.cd.col(3 * x + y).data() + natom * C;
+            const double one = x == y, uCx = ux[C], uCy = uy[C];
+            const double perp = (one - uCx * uCy) * irC;
+            double *cc = t.cc.data();
+            for (int D = 0; D < natom; D++) {
+              const double i = iR[D], i2 = i * i, mu = (rC - dist[D]) * i;
+              const double b = kappa * beta[D], al = kappa * alpha[D];
+              const double both = mu * (3.0 * ex[D] * ey[D] - one);
+              const double mCC =
+                  perp * i + (uCx * ey[D] + ex[D] * uCy + both) * i2;
+              const double mDD =
+                  (ux[D] * uy[D] - one) * invr[D] * i +
+                  (ux[D] * ey[D] + ex[D] * uy[D] + both) * i2;
+              const double mCD = -(uCx * ey[D] + ex[D] * uy[D] + both) * i2;
+              cc[D] = al * mCx[D] * mCy[D] + b * mCC;
+              dd[D] += al * mDx[D] * mDy[D] + b * mDD;
+              cd[D] += al * mCx[D] * mDy[D] + b * mCD;
+            }
+            dd[C] += t.cc.sum();
+          }
+        t.push(t.gl.col(C), t.gl.col(C), kappa);
+        gZ += t.P(C) * t.gl.col(C);
         if (C == A)
-          gPA = t.P(C) * gl;
+          gPA = t.P(C) * t.gl.col(C);
       }
       const double c1 = -eg * w0 / (Z * Z);
       t.push(gPA, gZ, c1);
@@ -723,6 +716,16 @@ Mat becke_weight_hessian(
     for (auto &t : tls) {
       t.flush();
       Hfix += t.H;
+      for (int x = 0; x < 3; x++)
+        for (int y = 0; y < 3; y++)
+          for (int C = 0; C < natom; C++) {
+            Hfix(3 * C + x, 3 * C + y) += t.dd(C, 3 * x + y);
+            for (int D = 0; D < natom; D++) {
+              const double v = t.cd(natom * C + D, 3 * x + y);
+              Hfix(3 * C + x, 3 * D + y) += v;
+              Hfix(3 * D + y, 3 * C + x) += v;
+            }
+          }
     }
     // The points move with A: d_X = d_X|fixed - delta_{XA} sum_E d_E|fixed,
     // per Cartesian direction.
