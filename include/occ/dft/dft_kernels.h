@@ -105,12 +105,13 @@ void spin_density(const BatchDensity &dens, int s,
 /// The factors of the potential matrix (see potential_factors) for a batch of
 /// points with density rho; adds the energy and the number of electrons of
 /// each spin. Returns false, leaving the factors untouched, when the density
-/// is negligible.
+/// is negligible. `energy_density` is the energy of each point over its weight.
 template <int derivative_order, occ::qm::SpinorbitalKind spinorbital_kind>
 bool evaluate_points(const Mat &rho, const Vec &weights,
                      const std::vector<DensityFunctional> &funcs,
                      double density_threshold, Mat &factors, double &energy,
-                     double &total_density_a, double &total_density_b);
+                     double &total_density_a, double &total_density_b,
+                     double *energy_density = nullptr);
 
 // XC energy and potential of one batch of grid points. Assigns K = H, with
 // the batch's V_xc = H + H^T (per spin block for unrestricted), and returns

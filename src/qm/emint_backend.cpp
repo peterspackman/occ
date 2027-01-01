@@ -253,12 +253,12 @@ public:
                                          const Options &o) const override {
     const Orbitals c(C);
     Mat3N g(3, m_natoms);
-    on_cpu("fitted K gradient", o, [&](const EmintEngine *engine) {
-      return emint_grad_ri_k(engine, m_ao.get(), m_aux.get(), C.size(),
-                             c.data.data(), c.count.data(), c_k, m_natoms, op,
-                             o.op.omega, o.op.precision, o.metric_ridge,
-                             g.data());
-    });
+    run("fitted K gradient", o, [&](auto engine, auto cpu_call, auto gpu_call) {
+      return pick(engine, cpu_call, gpu_call)(
+          engine, m_ao.get(), m_aux.get(), C.size(), c.data.data(),
+          c.count.data(), c_k, m_natoms, op, o.op.omega, o.op.precision,
+          o.metric_ridge, g.data());
+    }, emint_grad_ri_k, emint_gpu_grad_ri_k);
     return g;
   }
 
@@ -557,59 +557,46 @@ public:
                                     bool change) const override {
     if (!grid_on_gpu())
       return std::nullopt;
-    // emint's are weight * v_rho / 2, 2 weight * v_sigma * gradient and
-    // weight * v_tau / 4
-    const Eigen::Index n = points.cols();
-    const Vec ones = Vec::Ones(n), halves = Vec::Constant(n, 0.5),
-              v_rho = 2 * c.col(0), v_tau = c.cols() > 4 ? Vec(4 * c.col(4)) : Vec();
-    const bool gradient = c.cols() > 1;
-    auto column = [&](int i) { return gradient ? c.col(i).data() : nullptr; };
+    const Potentials v(c);
     Mat V(m_nbf, m_nbf);
     Gpu gpu;
-    check(emint_gpu_grid_vxc(gpu, m_basis.get(), n, points.data(), ones.data(),
-                             v_rho.data(), gradient ? halves.data() : nullptr,
-                             column(1), column(2), column(3),
-                             v_tau.size() ? v_tau.data() : nullptr, threshold,
-                             change, V.data()),
+    check(emint_gpu_grid_vxc(gpu, m_basis.get(), points.cols(), points.data(),
+                             v.ones.data(), v.rho.data(), v.sigma(),
+                             v.gradient(0), v.gradient(1), v.gradient(2),
+                             v.tau(), threshold, change, V.data()),
           "potential on a grid");
     return V;
   }
 
-  std::optional<MatList>
-  seminumerical_exchange(const Mat3N &points, const Vec &weights,
-                         const MatList &P,
-                         const TwoElectronOperator &o,
-                         bool change) const override {
-    if (!orbital())
+  std::optional<std::vector<Mat>>
+  grid_response(const Mat3N &points, const Mat &kernel, int order, int nspin,
+                const std::vector<Mat> &P1, double threshold) const override {
+    if (!grid_on_gpu())
       return std::nullopt;
-    // The screen is absolute, so densities are scaled to unit size and K
-    // scaled back: small ones, such as late CPHF search directions, would
-    // otherwise lose pairs and K stop being linear.
-    MatList unit;
-    std::vector<double> scale;
-    for (const Mat &d : P) {
-      const double m = d.cwiseAbs().maxCoeff();
-      scale.push_back(m > 0.0 ? m : 1.0);
-      unit.push_back(d / scale.back());
-    }
-    Packed p(unit), k(m_nbf, P.size());
-    const bool single_precision = change && large();
-    auto call = [&](auto function, auto *engine) {
-      check(function(engine, m_basis.get(), points.cols(), points.data(),
-                     weights.data(), P.size(), p.data(), 1, o.omega,
-                     o.precision, single_precision, k.data()),
-            "seminumerical exchange");
-    };
-    if (m_gpu) {
-      Gpu gpu;
-      call(emint_gpu_cosx_k, static_cast<EmintGpuEngine *>(gpu));
-    } else {
-      call(emint_cosx_k, cpu().get());
-    }
-    MatList K = k.unpack();
-    for (size_t i = 0; i < K.size(); i++)
-      K[i] *= scale[i];
-    return K;
+    Packed p(P1), v(m_nbf, P1.size());
+    Gpu gpu;
+    check(emint_gpu_grid_response(gpu, m_basis.get(), points.cols(),
+                                  points.data(), kernel.data(), order, nspin,
+                                  P1.size(), p.data(), threshold, 1, v.data()),
+          "response on a grid");
+    return v.unpack();
+  }
+
+  std::optional<GridGradient> grid_gradient(const Mat3N &points, const Mat &c,
+                                            const Mat &P, double threshold,
+                                            bool points_move) const override {
+    if (!grid_on_gpu())
+      return std::nullopt;
+    const Potentials v(c);
+    GridGradient g{Mat3N(3, m_nbf), Mat3N(3, points.cols())};
+    Gpu gpu;
+    check(emint_gpu_grid_gradient(
+              gpu, m_basis.get(), points.cols(), points.data(), v.ones.data(),
+              P.data(), v.rho.data(), v.sigma(), v.gradient(0), v.gradient(1),
+              v.gradient(2), v.tau(), threshold, points_move,
+              g.functions.data(), g.points.data()),
+          "gradient on a grid");
+    return g;
   }
 
   // emint has this only for GPUs. Single precision changes it by about 1e-8.
@@ -633,6 +620,26 @@ public:
   }
 
 private:
+  /// The potentials of emint for the factors c, which are weight * v_rho / 2,
+  /// 2 weight * v_sigma * gradient and weight * v_tau / 4.
+  struct Potentials {
+    explicit Potentials(const Mat &c)
+        : c(c), ones(Vec::Ones(c.rows())), rho(2 * c.col(0)),
+          halves(Vec::Constant(c.rows(), 0.5)),
+          kinetic(c.cols() > 4 ? Vec(4 * c.col(4)) : Vec()) {}
+    const double *sigma() const {
+      return c.cols() > 1 ? halves.data() : nullptr;
+    }
+    const double *gradient(int i) const {
+      return c.cols() > 1 ? c.col(1 + i).data() : nullptr;
+    }
+    const double *tau() const {
+      return kinetic.size() ? kinetic.data() : nullptr;
+    }
+    const Mat &c;
+    Vec ones, rho, halves, kinetic;
+  };
+
   bool orbital() const { return m_l_max <= max_orbital_l; }
   /// For few functions, loading the kernels of densities and potentials on
   /// grids takes longer than the CPU does, and single precision gains nothing.

@@ -8,6 +8,7 @@
 #include <occ/core/units.h>
 #include <occ/core/util.h>
 #include <occ/dft/dft.h>
+#include <occ/qm/cphf.h>
 #include <occ/qm/io/fchkreader.h>
 #include <occ/qm/io/fchkwriter.h>
 #include <sstream>
@@ -2020,6 +2021,27 @@ TEST_CASE("V_xc from the integral backend", "[dft][integral_backend]") {
         CHECK(std::abs(reference.exchange_correlation_energy() -
                        backend.exchange_correlation_energy()) <
               1e-9 + 1e-6 * change);
+      }
+      {
+        mo.D = scf.ctx.mo.D;
+        const Mat Co = cphf::occupied_orbitals(mo);
+        std::vector<Mat> Cx;
+        for (int k = 0; k < 3; k++)
+          Cx.push_back(0.1 * Mat::Random(n, Co.cols()));
+        const auto R = reference.compute_xc_response_occ(mo, Cx),
+                   S = backend.compute_xc_response_occ(mo, Cx);
+        for (size_t k = 0; k < Cx.size(); k++) {
+          const double scale = R[k].cwiseAbs().maxCoeff();
+          CHECK((R[k] - S[k]).cwiseAbs().maxCoeff() < 1e-6 * scale);
+        }
+      }
+      for (const bool grid_response : {true, false}) {
+        reference.set_grid_response(grid_response);
+        backend.set_grid_response(grid_response);
+        const Mat3N g = reference.compute_xc_gradient(mo),
+                    h = backend.compute_xc_gradient(mo);
+        CHECK(g.cwiseAbs().maxCoeff() > 1e-2);
+        CHECK((g - h).cwiseAbs().maxCoeff() < 1e-7);
       }
     }
   }

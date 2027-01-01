@@ -127,6 +127,14 @@ std::vector<Mat> DFT::compute_xc_response(const MolecularOrbitals &mo,
   const size_t nd = D1.size();
   const Mat D0 = 2.0 * mo.D;
   const auto &funcs = m_method.functionals;
+  std::vector<Mat> P1;
+  for (const Mat &D : D1)
+    P1.push_back(2.0 * D);
+  if (auto V = xc_response_on_backend(D0, P1,
+                                      m_grid.get_molecular_grid_points())) {
+    occ::timing::stop(occ::timing::category::dft_xc);
+    return *std::move(V);
+  }
 
   const auto &grid = m_grid.get_molecular_grid_points();
   const auto &pts = grid.points();
@@ -481,6 +489,33 @@ DFT::compute_xc_response_occ(const MolecularOrbitals &mo,
   const auto &funcs =
       unrestricted ? m_method.functionals_polarized : m_method.functionals;
   const auto &grid = mgrid.get_molecular_grid_points();
+  {
+    // The orbitals of each spin
+    std::vector<std::pair<Eigen::Index, Eigen::Index>> spins{{0, nocc}};
+    if (unrestricted)
+      spins = {{0, mo.n_alpha}, {mo.n_alpha, nocc - mo.n_alpha}};
+    std::vector<Mat> P1;
+    for (const Mat &C : Cx)
+      for (const auto &[first, n] : spins) {
+        const Mat T = (unrestricted ? 1.0 : 2.0) * C.middleCols(first, n) *
+                      Co.middleCols(first, n).transpose();
+        P1.push_back(T + T.transpose());
+      }
+    if (const auto V = xc_response_on_backend(2.0 * mo.D, P1, grid)) {
+      std::vector<Mat> result;
+      for (size_t k = 0; k < nd; k++) {
+        Mat VC(nbf, nocc);
+        for (size_t s = 0; s < spins.size(); s++) {
+          const auto [first, n] = spins[s];
+          VC.middleCols(first, n).noalias() =
+              (*V)[k * spins.size() + s] * Co.middleCols(first, n);
+        }
+        result.push_back(std::move(VC));
+      }
+      occ::timing::stop(occ::timing::category::dft_xc);
+      return result;
+    }
+  }
   const auto &pts = grid.points();
   const auto &wts = grid.weights();
   const size_t npt = pts.cols();

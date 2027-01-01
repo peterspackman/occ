@@ -216,6 +216,32 @@ public:
                                             bool change) const {
     return std::nullopt;
   }
+
+  /// The changes of the potential matrices for the densities P1, where those
+  /// of `nspin` spins follow each other. `kernel` has a matrix for each
+  /// point in its columns [i + m * j], with m = nspin * {1, 4, 5}[order],
+  /// which gives the changes of the factors of all spins from those of the
+  /// densities, in the order of grid_density. Single precision may be used.
+  virtual std::optional<std::vector<Mat>>
+  grid_response(const Mat3N &points, const Mat &kernel, int order, int nspin,
+                const std::vector<Mat> &P1, double threshold) const {
+    return std::nullopt;
+  }
+
+  /// Derivatives of the energy of a functional for the above density and
+  /// factors, at fixed P and weights, with respect to the positions of each
+  /// function and each point. If the `points_move` with their atoms, which both
+  /// are then added to, less accurate ways may be used whose errors cancel.
+  struct GridGradient {
+    Mat3N functions, points;
+  };
+  virtual std::optional<GridGradient> grid_gradient(const Mat3N &points,
+                                                    const Mat &factors,
+                                                    const Mat &P,
+                                                    double threshold,
+                                                    bool points_move) const {
+    return std::nullopt;
+  }
 };
 
 /// The densities of restricted or unrestricted orbitals as backends take them,

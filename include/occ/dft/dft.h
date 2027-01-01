@@ -925,7 +925,14 @@ private:
 
     const bool use_screen = (m_xc_screening_threshold > 0.0) &&
                             (std::getenv("OCC_XC_NO_SCREEN") == nullptr);
-    if (!use_screen) {
+    if (const auto g =
+            use_screen ? xc_gradient_on_backend<derivative_order,
+                                                spinorbital_kind>(
+                             D, molecular_grid, funcs, point_atom,
+                             energy_density)
+                       : std::nullopt) {
+      gradient = *g;
+    } else if (!use_screen) {
       run_dense();
     } else {
       // ---- block-sparse screened gradient (restricted & unrestricted) -----
@@ -1012,6 +1019,35 @@ private:
   std::optional<Mat>
   vxc_on_backend(const Mat &P, const occ::numint::MolecularGridPoints &grid,
                  const std::vector<DensityFunctional> &funcs);
+
+  /// The gradient at fixed weights from the integral backend, if it has it, and
+  /// the energy density of each point.
+  template <int derivative_order, SpinorbitalKind spinorbital_kind>
+  std::optional<Mat3N>
+  xc_gradient_on_backend(const Mat &P,
+                         const occ::numint::MolecularGridPoints &grid,
+                         const std::vector<DensityFunctional> &funcs,
+                         const std::vector<int> &point_atom,
+                         Vec &energy_density) const;
+
+  /// The XC response to changes P1 of the density matrices P, where those of
+  /// the spins follow each other, from the integral backend, if it has it.
+  std::optional<std::vector<Mat>>
+  xc_response_on_backend(const Mat &P, const std::vector<Mat> &P1,
+                         const occ::numint::MolecularGridPoints &grid) const;
+
+  /// The backend, if it can be used for these functionals.
+  const qm::IntegralBackend *
+  xc_backend(const std::vector<DensityFunctional> &funcs) const;
+  /// Whether the reference below is for matrices like P, the same points and
+  /// `columns` factors.
+  bool has_backend_reference(const Mat &P, const Mat3N &points,
+                             Eigen::Index columns) const;
+  /// See IntegralBackend::grid_density, for each spin; with `change`, from the
+  /// change since the reference.
+  std::optional<Mat> density_on_backend(const qm::IntegralBackend &backend,
+                                        const Mat &P, const Mat3N &points,
+                                        int order, bool change) const;
 
   /// The last build on the backend in full precision: later ones add only
   /// the changes since.

@@ -91,7 +91,8 @@ template <int derivative_order, occ::qm::SpinorbitalKind spinorbital_kind>
 bool evaluate_points(const Mat &rho, const Vec &weights,
                      const std::vector<DensityFunctional> &funcs,
                      double density_threshold, Mat &factors, double &energy,
-                     double &total_density_a, double &total_density_b) {
+                     double &total_density_a, double &total_density_b,
+                     double *energy_density) {
   const size_t npt = weights.rows();
   if constexpr (spinorbital_kind == SpinorbitalKind::Restricted) {
     total_density_a += rho.col(0).dot(weights);
@@ -108,6 +109,12 @@ bool evaluate_points(const Mat &rho, const Vec &weights,
   DensityFunctional::Result res(npt, family, spinorbital_kind);
   for (const auto &func : funcs)
     res += func.evaluate(params);
+  if (energy_density) {
+    Eigen::Map<Vec> e(energy_density, npt);
+    e = res.exc.array() * rho.col(0).head(npt).array();
+    if constexpr (spinorbital_kind == SpinorbitalKind::Unrestricted)
+      e.array() += res.exc.array() * rho.col(0).tail(npt).array();
+  }
   res.weight_by(weights);
   factors = potential_factors<spinorbital_kind, derivative_order>(res, rho,
                                                                   energy);
@@ -144,7 +151,7 @@ bool process_grid_block(const BatchDensity &D,
 #define INSTANTIATE(order, kind)                                               \
   template bool evaluate_points<order, SpinorbitalKind::kind>(                 \
       const Mat &, const Vec &, const std::vector<DensityFunctional> &,        \
-      double, Mat &, double &, double &, double &);
+      double, Mat &, double &, double &, double &, double *);
 INSTANTIATE(0, Restricted)
 INSTANTIATE(1, Restricted)
 INSTANTIATE(2, Restricted)
