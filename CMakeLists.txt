@@ -66,7 +66,7 @@ option(USE_SYSTEM_LIBCINT "Use libcint installed on system" OFF)
 # build and libLLVM to run; Linux on x86-64 only.
 option(OCC_USE_EMINT "Include the emint integral library" OFF)
 set(OCC_EMINT_DIR "" CACHE PATH "Local emint source tree, instead of fetching it")
-set(OCC_EMINT_GIT_TAG "36c2af0" CACHE STRING "emint commit to fetch")
+set(OCC_EMINT_GIT_TAG "55a7417" CACHE STRING "emint commit to fetch")
 if(WITH_CCACHE)
     find_program(CCACHE_PROGRAM ccache)
     if(CCACHE_PROGRAM)
