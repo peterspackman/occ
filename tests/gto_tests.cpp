@@ -1,6 +1,7 @@
 #include <Eigen/Geometry>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <fmt/core.h>
 #include <fmt/ostream.h>
@@ -336,5 +337,37 @@ TEST_CASE("Cartesian to spherical matrices give orthonormal harmonics",
     const occ::Mat error =
         c * S * c.transpose() - occ::Mat::Identity(2 * l + 1, 2 * l + 1);
     REQUIRE(error.cwiseAbs().maxCoeff() < 1e-12);
+  }
+}
+
+// Each against differences of those of one order less.
+TEST_CASE("GTO derivatives of high angular momentum vs finite differences",
+          "[gto]") {
+  const int l = GENERATE(2, 3, 4, 5, 6);
+  const occ::core::Atom atom{6, 0.1, -0.2, 0.3};
+  occ::gto::Shell shell(l, {0.8}, {{1.0}}, {atom.x, atom.y, atom.z});
+  occ::gto::AOBasis basis({atom}, {shell}, "single shell");
+  basis.set_pure(true);
+  occ::Mat3N points(3, 4);
+  points << 0.9, -0.7, 1.3, 0.4, 0.5, 0.8, -1.1, 1.2, -0.6, 1.0, 0.9, 1.4;
+  const double h = 1e-4;
+  const auto at = occ::gto::evaluate_basis(basis, points, 3);
+  for (int k = 0; k < 3; k++) {
+    occ::Mat3N up = points, down = points;
+    up.row(k).array() += h;
+    down.row(k).array() -= h;
+    const auto a = occ::gto::evaluate_basis(basis, up, 2),
+               b = occ::gto::evaluate_basis(basis, down, 2);
+    auto close = [&](const Mat &analytic, const Mat &u, const Mat &d) {
+      const double scale = std::max(1.0, analytic.cwiseAbs().maxCoeff());
+      return ((u - d) / (2 * h) - analytic).cwiseAbs().maxCoeff() <
+             1e-5 * scale;
+    };
+    for (int i = 0; i < 3; i++) {
+      INFO("l = " << l << ", axes " << i << " " << k);
+      CHECK(close(at.second(i, k), a.first(i), b.first(i)));
+      for (int j = i; j < 3; j++)
+        CHECK(close(at.third(i, j, k), a.second(i, j), b.second(i, j)));
+    }
   }
 }
