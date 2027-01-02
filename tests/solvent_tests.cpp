@@ -239,6 +239,33 @@ TEST_CASE("SMD CDS energy (naphthol)", "[solvent]") {
   fmt::print("Cl {:.3f}\n", Cl);
 }
 
+TEST_CASE("SMD O,C surface tension (formaldehyde)", "[solvent]") {
+  occ::IVec nums(4);
+  nums << 6, 8, 1, 1;
+  Mat3N pos(3, 4);
+  pos << 0.0, 0.0, 0.94, -0.94, //
+      0.0, 0.0, 0.0, 0.0,       //
+      0.0, 1.21, -0.59, -0.59;
+  const auto params = occ::solvent::get_smd_parameters("water");
+  const Vec tension =
+      occ::solvent::smd::atomic_surface_tension(params, nums, pos);
+  // sigma(O,C) = 68.69, r = 1.33 and dr = 0.10 Angstrom as in NWChem's mnsol.F
+  REQUIRE(tension(1) ==
+          Catch::Approx(68.69 * std::exp(0.10 / (1.21 - 1.33 - 0.10))));
+}
+
+TEST_CASE("SMD solvent descriptors", "[solvent]") {
+  using occ::solvent::get_smd_parameters;
+  // psi is the fraction of non-hydrogen atoms that are F, Cl or Br
+  REQUIRE(get_smd_parameters("1,2-ethanediol").electronegative_halogenicity ==
+          0.0);
+  REQUIRE(get_smd_parameters("1-bromopentane").electronegative_halogenicity ==
+          Catch::Approx(1.0 / 6.0).margin(1e-3));
+  REQUIRE(get_smd_parameters("pentanal").basicity == Catch::Approx(0.45));
+  REQUIRE(get_smd_parameters("1,1,2-trichloroethane").refractive_index_293K ==
+          Catch::Approx(1.4714));
+}
+
 // Cavity construction: probe radius and enclosed volume
 
 namespace {
